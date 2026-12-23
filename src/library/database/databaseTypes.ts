@@ -33,6 +33,10 @@ export interface SetOptions {
   merge?: boolean;
 }
 
+export interface ListenOptions {
+  savedOnly?: boolean;
+}
+
 export interface BatchWriter {
   set(collection: string, id: string, data: DocumentData, options?: SetOptions): void;
   update(collection: string, id: string, data: DocumentData): void;
@@ -52,6 +56,7 @@ export interface Database {
     id: string,
     onData: OnData<StoredDocument<Fields> | null>,
     onError: OnError,
+    options?: ListenOptions,
   ): StopListening;
   getDocument<Fields>(collection: string, id: string): Promise<StoredDocument<Fields> | null>;
   setDocument(

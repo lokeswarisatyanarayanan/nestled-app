@@ -16,6 +16,13 @@ describe('item names', () => {
     expect(isSameItemName('Cre\u0300me', 'Crème')).toBe(true);
   });
 
+  it('keeps a slash out of the id, the same way on both phones', () => {
+    expect(houseItemId('ours', 'Salt/Pepper')).toBe('ours_salt%2Fpepper');
+    expect(houseItemId('ours', 'salt/pepper ')).toBe(houseItemId('ours', 'Salt/Pepper'));
+    expect(houseItemId('ours', 'Salt/Pepper')).not.toContain('/');
+    expect(houseItemId('ours', '50% off')).not.toBe(houseItemId('ours', '50%25 off'));
+  });
+
   it('keeps different houses apart', () => {
     expect(houseItemId('ours', 'Milk')).not.toBe(houseItemId('theirs', 'Milk'));
   });

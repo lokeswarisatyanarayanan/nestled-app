@@ -26,37 +26,40 @@ describe('shop cost', () => {
 });
 
 describe('finishing a shop', () => {
-  it('saves the groceries first, then logs the bill with what was bought', async () => {
-    const order: string[] = [];
-    const finishGroceries = jest.fn(async () => {
-      order.push('groceries');
-      return 3;
-    });
-    const logBill = jest.fn(async () => {
-      order.push('bill');
-    });
+  it('saves the groceries and logs the bill with what was bought', async () => {
+    const finishGroceries = jest.fn(async () => undefined);
+    const logBill = jest.fn(async () => undefined);
 
-    await expect(finishShop({ amountPaise: 64000, finishGroceries, logBill })).resolves.toBe(3);
+    await finishShop({ amountPaise: 64000, thingsBought: 3, finishGroceries, logBill });
 
-    expect(order).toEqual(['groceries', 'bill']);
+    expect(finishGroceries).toHaveBeenCalledTimes(1);
     expect(logBill).toHaveBeenCalledWith({ amountPaise: 64000, thingsBought: 3 });
   });
 
   it('logs no bill when no cost was typed', async () => {
     const logBill = jest.fn();
 
-    await finishShop({ amountPaise: 0, finishGroceries: async () => 2, logBill });
+    await finishShop({
+      amountPaise: 0,
+      thingsBought: 2,
+      finishGroceries: async () => undefined,
+      logBill,
+    });
 
     expect(logBill).not.toHaveBeenCalled();
   });
 
-  it('logs no bill when saving the groceries fails', async () => {
-    const logBill = jest.fn();
-    const finishGroceries = jest.fn(async () => {
-      throw new Error('offline');
+  it('logs the bill without waiting for the server to save the groceries', () => {
+    const logBill = jest.fn(async () => undefined);
+    const neverAnswers = () => new Promise<void>(() => undefined);
+
+    void finishShop({
+      amountPaise: 64000,
+      thingsBought: 3,
+      finishGroceries: neverAnswers,
+      logBill,
     });
 
-    await expect(finishShop({ amountPaise: 64000, finishGroceries, logBill })).rejects.toThrow();
-    expect(logBill).not.toHaveBeenCalled();
+    expect(logBill).toHaveBeenCalledWith({ amountPaise: 64000, thingsBought: 3 });
   });
 });

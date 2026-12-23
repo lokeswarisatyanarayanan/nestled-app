@@ -126,6 +126,42 @@ describe('houseRepository', () => {
     ]);
   });
 
+  it('says the house is full when the rules will not let a stranger read it', async () => {
+    const { store, repository } = setUp('TAPE47');
+    await repository.createHouse({ name: 'Ours', person: MARA });
+    await repository.joinHouse({ code: 'TAPE47', person: DEV });
+    store.setAccessRule(access => access.collection !== 'families');
+
+    expect(await reasonFrom(repository.findInvitation('TAPE47', STRANGER.userId))).toBe(
+      'houseFull',
+    );
+    expect(await reasonFrom(repository.joinHouse({ code: 'TAPE47', person: STRANGER }))).toBe(
+      'houseFull',
+    );
+  });
+
+  it('says the house is full when someone else joined a moment before', async () => {
+    const { store, repository } = setUp('TAPE47');
+    await repository.createHouse({ name: 'Ours', person: MARA });
+    store.setAccessRule(access => access.kind === 'read');
+
+    expect(await reasonFrom(repository.joinHouse({ code: 'TAPE47', person: STRANGER }))).toBe(
+      'houseFull',
+    );
+    store.setAccessRule(null);
+    expect(await store.getDocument('familyMembers', 'stranger')).toBeNull();
+  });
+
+  it('writes only the four fields the rules allow on a member', async () => {
+    const { store, repository } = setUp('TAPE47');
+    await repository.createHouse({ name: 'Ours', person: MARA });
+    await repository.joinHouse({ code: 'TAPE47', person: DEV });
+
+    const { id, ...fields } = (await store.getDocument('familyMembers', 'dev')) ?? { id: '' };
+    expect(id).toBe('dev');
+    expect(Object.keys(fields).sort()).toEqual(['color', 'familyId', 'initials', 'name']);
+  });
+
   it('stops the old code working when a new one is made', async () => {
     const { store, repository } = setUp('TAPE47', 'REEK29');
     const house = await repository.createHouse({ name: 'Ours', person: MARA });

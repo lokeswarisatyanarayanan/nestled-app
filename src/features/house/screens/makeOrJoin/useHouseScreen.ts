@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
+import { isNetworkError, isPermissionDenied } from '@/library/error/errorCodes';
+import { reportError } from '@/library/error/reportError';
 import { haptics } from '@/library/haptics/haptics';
 import { useSessionState } from '@/library/session/useSessionState';
 
@@ -17,6 +19,15 @@ import { useSignOutMutation } from '../../query/useSignOutMutation';
 
 const MINIMUM_FINDING_MILLISECONDS = 1200;
 const COULD_NOT_REACH = 'Could not reach Nestled. Check your signal and try again.';
+const WAS_REFUSED = 'Nestled would not allow that. Sign out, sign in and try again.';
+const DID_NOT_WORK = 'That did not work. Try again.';
+
+function messageFor(error: unknown): string {
+  const reason = reasonOf(error);
+  if (reason) return HOUSE_ERROR_MESSAGES[reason];
+  if (isNetworkError(error)) return COULD_NOT_REACH;
+  return isPermissionDenied(error) ? WAS_REFUSED : DID_NOT_WORK;
+}
 
 function wait(milliseconds: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, milliseconds));
@@ -46,8 +57,8 @@ export function useHouseScreen() {
       haptics.success();
       router.replace(HOUSE_ROUTES.invite);
     } catch (error) {
-      const reason = reasonOf(error);
-      showToast.error({ title: reason ? HOUSE_ERROR_MESSAGES[reason] : COULD_NOT_REACH });
+      reportError('make a house', error);
+      showToast.error({ title: messageFor(error) });
     }
   };
 
@@ -64,8 +75,8 @@ export function useHouseScreen() {
       haptics.success();
       router.push(HOUSE_ROUTES.confirm(code));
     } catch (error) {
-      const reason = reasonOf(error);
-      refuseCode(reason ? HOUSE_ERROR_MESSAGES[reason] : COULD_NOT_REACH);
+      reportError('find a house', error);
+      refuseCode(messageFor(error));
     } finally {
       setIsFinding(false);
     }

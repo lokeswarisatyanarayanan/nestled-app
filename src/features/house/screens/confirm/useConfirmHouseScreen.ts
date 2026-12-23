@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
+import { isNetworkError } from '@/library/error/errorCodes';
 import { haptics } from '@/library/haptics/haptics';
 import { formatTimeAgo } from '@/library/time/formatTime';
 
@@ -13,6 +14,13 @@ import { signedInPersonQueryOptions } from '../../query/signedInPersonQueryOptio
 import { useJoinHouseMutation } from '../../query/useJoinHouseMutation';
 
 const COULD_NOT_JOIN = 'Could not join just now. Try again.';
+const NEEDS_SIGNAL = 'Joining needs a signal. Check it and try again.';
+
+function messageFor(error: unknown): string {
+  const reason = reasonOf(error);
+  if (reason) return HOUSE_ERROR_MESSAGES[reason];
+  return isNetworkError(error) ? NEEDS_SIGNAL : COULD_NOT_JOIN;
+}
 
 function madeItText(invitation: HouseInvitation): string {
   const who = invitation.createdByName || 'Someone';
@@ -31,7 +39,6 @@ export function useConfirmHouseScreen() {
   });
   const joinHouseMutation = useJoinHouseMutation();
   const invitation = invitationQuery.data ?? null;
-  const failureReason = reasonOf(invitationQuery.error);
 
   const goBack = () =>
     router.canGoBack() ? router.back() : router.replace(HOUSE_ROUTES.makeOrJoin);
@@ -43,11 +50,7 @@ export function useConfirmHouseScreen() {
       haptics.success();
       router.replace(HOUSE_ROUTES.firstTime);
     } catch (error) {
-      const reason = reasonOf(error);
-      showToast.error({
-        title: reason ? HOUSE_ERROR_MESSAGES[reason] : COULD_NOT_JOIN,
-        footerButtons: 1,
-      });
+      showToast.error({ title: messageFor(error), footerButtons: 1 });
     }
   };
 
@@ -55,11 +58,7 @@ export function useConfirmHouseScreen() {
     isLoading: invitationQuery.isPending,
     houseName: invitation?.familyName ?? '',
     madeItText: invitation ? madeItText(invitation) : '',
-    errorText: invitationQuery.isError
-      ? failureReason
-        ? HOUSE_ERROR_MESSAGES[failureReason]
-        : COULD_NOT_JOIN
-      : null,
+    errorText: invitationQuery.isError ? messageFor(invitationQuery.error) : null,
     isJoining: joinHouseMutation.isPending,
     joinHouse,
     goBack,

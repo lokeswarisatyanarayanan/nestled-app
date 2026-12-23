@@ -1,6 +1,7 @@
 import type { AuthClient } from '@/library/auth/authTypes';
 import { createDocumentId } from '@/library/database/createDocumentId';
-import type { Database, StoredDocument } from '@/library/database/databaseTypes';
+import type { BatchWriter, Database, StoredDocument } from '@/library/database/databaseTypes';
+import { isPermissionDenied } from '@/library/error/errorCodes';
 
 import {
   FAMILIES_COLLECTION,
@@ -12,13 +13,11 @@ import { isBudgetChoice } from '../domain/houseBudget';
 import { createHouseCode } from '../domain/houseCode';
 import { HouseError } from '../domain/houseErrors';
 import type { HouseInvitation } from '../domain/HouseInvitation';
-import type { HouseMember } from '../domain/HouseMember';
+import { houseMemberFor, type HouseMember } from '../domain/HouseMember';
 import {
-  CREATOR_COLOR,
   DEFAULT_MONTHLY_BUDGET_PAISE,
   houseNameOrDefault,
-  initialsOf,
-  JOINER_COLOR,
+  type HousePerson,
 } from '../domain/housePerson';
 import type { HouseRepository } from '../domain/HouseRepository';
 
@@ -81,11 +80,26 @@ export function createHouseRepository(
     throw new HouseError('noFreeCode');
   }
 
+  async function readHouseIfAllowed(familyId: string): Promise<House | 'notAllowed' | null> {
+    try {
+      const house = await store.getDocument<StoredHouse>(FAMILIES_COLLECTION, familyId);
+      return house ? toHouse(house) : null;
+    } catch (error) {
+      if (isPermissionDenied(error)) return 'notAllowed';
+      throw error;
+    }
+  }
+
   async function houseOf(userId: string): Promise<House | null> {
     const member = await store.getDocument<StoredHouseMember>(FAMILY_MEMBERS_COLLECTION, userId);
     if (!member) return null;
-    const house = await store.getDocument<StoredHouse>(FAMILIES_COLLECTION, member.familyId);
-    return house ? toHouse(house) : null;
+    const house = await readHouseIfAllowed(member.familyId);
+    return house === 'notAllowed' ? null : house;
+  }
+
+  function setMemberInBatch(batch: BatchWriter, person: HousePerson, house: House): void {
+    const { userId, ...member } = houseMemberFor(person, house);
+    batch.set(FAMILY_MEMBERS_COLLECTION, userId, member);
   }
 
   async function readInvitation(code: string): Promise<StoredDocument<StoredHouseCode>> {
@@ -95,9 +109,9 @@ export function createHouseRepository(
   }
 
   async function readJoinableHouse(familyId: string, userId: string): Promise<House> {
-    const stored = await store.getDocument<StoredHouse>(FAMILIES_COLLECTION, familyId);
-    if (!stored) throw new HouseError('codeNotFound');
-    const house = toHouse(stored);
+    const house = await readHouseIfAllowed(familyId);
+    if (house === 'notAllowed') throw new HouseError('houseFull');
+    if (!house) throw new HouseError('codeNotFound');
     if (house.memberIds.includes(userId)) throw new HouseError('alreadyInThisHouse');
     if (isFullHouse(house)) throw new HouseError('houseFull');
     return house;
@@ -110,6 +124,7 @@ export function createHouseRepository(
         userId,
         document => onData(document ? toHouseMember(document) : null),
         onError,
+        { savedOnly: true },
       );
     },
 
@@ -142,17 +157,21 @@ export function createHouseRepository(
       const code = await findFreeCode();
       const familyId = createDocumentId();
       const houseName = houseNameOrDefault(name);
-      const storedHouse: StoredHouse = {
+      const house = toHouse({
+        id: familyId,
         name: houseName,
         code,
         memberIds: [person.userId],
         monthlyBudgetPaise: DEFAULT_MONTHLY_BUDGET_PAISE,
         createdById: person.userId,
-      };
-
+      });
       await store.runBatch(batch => {
         batch.set(FAMILIES_COLLECTION, familyId, {
-          ...storedHouse,
+          name: house.name,
+          code: house.code,
+          memberIds: house.memberIds,
+          monthlyBudgetPaise: house.monthlyBudgetPaise,
+          createdById: house.createdById,
           createdAt: store.serverTime,
         });
         batch.set(FAMILY_CODES_COLLECTION, code, {
@@ -161,15 +180,10 @@ export function createHouseRepository(
           createdByName: person.name,
           houseCreatedAt: store.serverTime,
         });
-        batch.set(FAMILY_MEMBERS_COLLECTION, person.userId, {
-          name: person.name,
-          initials: initialsOf(person.name),
-          color: CREATOR_COLOR,
-          familyId,
-        });
+        setMemberInBatch(batch, person, house);
       });
 
-      return toHouse({ id: familyId, ...storedHouse });
+      return house;
     },
 
     async findInvitation(code, userId): Promise<HouseInvitation> {
@@ -191,19 +205,18 @@ export function createHouseRepository(
       const currentHouse = await houseOf(person.userId);
       const memberIds = [...house.memberIds, person.userId];
 
-      await store.runBatch(batch => {
-        if (currentHouse && isAloneIn(currentHouse, person.userId)) {
-          batch.delete(FAMILIES_COLLECTION, currentHouse.familyId);
-          batch.delete(FAMILY_CODES_COLLECTION, currentHouse.code);
-        }
-        batch.update(FAMILIES_COLLECTION, house.familyId, { memberIds });
-        batch.set(FAMILY_MEMBERS_COLLECTION, person.userId, {
-          name: person.name,
-          initials: initialsOf(person.name),
-          color: person.userId === house.createdById ? CREATOR_COLOR : JOINER_COLOR,
-          familyId: house.familyId,
+      try {
+        await store.runBatch(batch => {
+          if (currentHouse && isAloneIn(currentHouse, person.userId)) {
+            batch.delete(FAMILIES_COLLECTION, currentHouse.familyId);
+            batch.delete(FAMILY_CODES_COLLECTION, currentHouse.code);
+          }
+          batch.update(FAMILIES_COLLECTION, house.familyId, { memberIds });
+          setMemberInBatch(batch, person, house);
         });
-      });
+      } catch (error) {
+        throw isPermissionDenied(error) ? new HouseError('houseFull') : error;
+      }
 
       return { ...house, memberIds };
     },

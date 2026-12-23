@@ -19,11 +19,27 @@ import {
   type BatchWriter,
   type Database,
   type DocumentData,
+  type ListenOptions,
+  type OnError,
   type StoredDocument,
 } from './databaseTypes';
 import { replaceServerTimes } from './documentValues';
+import { toDatabaseError } from './firestoreErrors';
 
 const ESTIMATE_PENDING_TIMES = { serverTimestamps: 'estimate' } as const;
+const WITH_SAVED_CHANGES = { includeMetadataChanges: true } as const;
+
+function reportTo(onError: OnError) {
+  return (error: unknown) => onError(toDatabaseError(error));
+}
+
+async function translatingErrors<Result>(work: () => Promise<Result>): Promise<Result> {
+  try {
+    return await work();
+  } catch (error) {
+    throw toDatabaseError(error);
+  }
+}
 
 function toFirestoreData(data: DocumentData): DocumentData {
   return replaceServerTimes(data, serverTimestamp());
@@ -72,7 +88,7 @@ export const firestoreDatabase: Database = {
     collection: string,
     filters: { field: string; equals: string | number | boolean }[],
     onData: (documents: StoredDocument<Fields>[]) => void,
-    onError: (error: Error) => void,
+    onError: OnError,
   ) {
     const constraints = filters.map(filter => where(filter.field, '==', filter.equals));
     return onSnapshot(
@@ -84,7 +100,7 @@ export const firestoreDatabase: Database = {
           ),
         );
       },
-      onError,
+      reportTo(onError),
     );
   },
 
@@ -92,42 +108,52 @@ export const firestoreDatabase: Database = {
     collection: string,
     id: string,
     onData: (document: StoredDocument<Fields> | null) => void,
-    onError: (error: Error) => void,
+    onError: OnError,
+    options?: ListenOptions,
   ) {
+    const savedOnly = options?.savedOnly ?? false;
     return onSnapshot(
       documentReference(collection, id),
+      savedOnly ? WITH_SAVED_CHANGES : {},
       snapshot => {
+        if (savedOnly && snapshot.metadata.hasPendingWrites) return;
         onData(
           snapshot.exists()
             ? toStored<Fields>(snapshot.id, snapshot.data(ESTIMATE_PENDING_TIMES))
             : null,
         );
       },
-      onError,
+      reportTo(onError),
     );
   },
 
-  async getDocument<Fields>(collection: string, id: string) {
-    const snapshot = await getDoc(documentReference(collection, id));
-    return snapshot.exists()
-      ? toStored<Fields>(snapshot.id, snapshot.data(ESTIMATE_PENDING_TIMES))
-      : null;
+  getDocument<Fields>(collection: string, id: string) {
+    return translatingErrors(async () => {
+      const snapshot = await getDoc(documentReference(collection, id));
+      return snapshot.exists()
+        ? toStored<Fields>(snapshot.id, snapshot.data(ESTIMATE_PENDING_TIMES))
+        : null;
+    });
   },
 
-  async setDocument(collection: string, id: string, data: DocumentData, options) {
-    if (options?.merge) {
-      await setDoc(documentReference(collection, id), toFirestoreData(data), { merge: true });
-      return;
-    }
-    await setDoc(documentReference(collection, id), toFirestoreData(data));
+  setDocument(collection: string, id: string, data: DocumentData, options) {
+    return translatingErrors(async () => {
+      if (options?.merge) {
+        await setDoc(documentReference(collection, id), toFirestoreData(data), { merge: true });
+        return;
+      }
+      await setDoc(documentReference(collection, id), toFirestoreData(data));
+    });
   },
 
-  async updateDocument(collection: string, id: string, data: DocumentData) {
-    await updateDoc(documentReference(collection, id), toFirestoreData(data));
+  updateDocument(collection: string, id: string, data: DocumentData) {
+    return translatingErrors(() =>
+      updateDoc(documentReference(collection, id), toFirestoreData(data)),
+    );
   },
 
-  async deleteDocument(collection: string, id: string) {
-    await deleteDoc(documentReference(collection, id));
+  deleteDocument(collection: string, id: string) {
+    return translatingErrors(() => deleteDoc(documentReference(collection, id)));
   },
 
   runBatch(write: (batch: BatchWriter) => void) {
@@ -149,6 +175,6 @@ export const firestoreDatabase: Database = {
       },
     });
 
-    return batch.commit();
+    return translatingErrors(() => batch.commit());
   },
 };

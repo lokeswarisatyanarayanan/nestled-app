@@ -6,8 +6,12 @@ export function normaliseItemName(name: string): string {
   return tidyItemName(name).toLocaleLowerCase();
 }
 
+function safeInDocumentId(text: string): string {
+  return text.replace(/%/g, '%25').replace(/\//g, '%2F');
+}
+
 export function houseItemId(familyId: string, name: string): string {
-  return `${familyId}_${normaliseItemName(name)}`;
+  return `${familyId}_${safeInDocumentId(normaliseItemName(name))}`;
 }
 
 export function isSameItemName(first: string, second: string): boolean {

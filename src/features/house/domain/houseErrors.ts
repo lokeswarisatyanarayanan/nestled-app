@@ -13,7 +13,7 @@ export class HouseError extends Error {
 
 export const HOUSE_ERROR_MESSAGES: Record<HouseErrorReason, string> = {
   codeNotFound: 'No house uses that code. Check it with the person who sent it.',
-  houseFull: 'That house already has two people in it. Ask them to check who joined.',
+  houseFull: 'This house is full. It already has two people in it.',
   alreadyInThisHouse: 'You are already in that house.',
   noFreeCode: 'Could not make a code just now. Try again.',
 };

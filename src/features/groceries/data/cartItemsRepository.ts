@@ -8,7 +8,7 @@ import type {
 } from '@/library/database/databaseTypes';
 
 import { CART_ITEMS_COLLECTION, whereFamily, type StoredCartItem } from './groceryCollections';
-import { houseItemId, tidyItemName } from '../domain/itemNames';
+import { hasItemName, houseItemId, tidyItemName } from '../domain/itemNames';
 import {
   quantityOrDefault,
   sortOldestFirst,
@@ -60,9 +60,9 @@ export function newCartDocument(
     familyId,
     name: tidyItemName(item.name),
     category: item.category,
-    quantity: quantityOrDefault(item.quantity),
-    unit: textOrNothing(item.unit),
-    memo: textOrNothing(item.memo),
+    ...(item.quantity === undefined ? {} : { quantity: quantityOrDefault(item.quantity) }),
+    ...(item.unit === undefined ? {} : { unit: textOrNothing(item.unit) }),
+    ...(item.memo === undefined ? {} : { memo: textOrNothing(item.memo) }),
     status: item.isPicked ? 'picked' : 'need',
     reason: item.reason,
     addedById,
@@ -87,9 +87,17 @@ export function createCartItemsRepository(database: Database) {
       );
     },
 
-    addItems(familyId: string, addedById: string, items: NewListItem[]): Promise<void> {
+    addItems(
+      familyId: string,
+      addedById: string,
+      items: NewListItem[],
+      namesOnList: string[] = [],
+    ): Promise<void> {
+      const newItems = items.filter(item => !hasItemName(namesOnList, item.name));
+      if (newItems.length === 0) return Promise.resolve();
+
       return database.runBatch(batch => {
-        items.forEach(item => {
+        newItems.forEach(item => {
           batch.set(
             CART_ITEMS_COLLECTION,
             houseItemId(familyId, item.name),

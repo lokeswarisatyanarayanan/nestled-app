@@ -44,6 +44,7 @@ export function useFinishShopScreen() {
     finish: () => {
       void finishShop({
         amountPaise,
+        thingsBought: shopFinish.boughtNames.length,
         finishGroceries: shopFinish.finish,
         logBill: logShopBill.mutateAsync,
       }).catch(() => undefined);

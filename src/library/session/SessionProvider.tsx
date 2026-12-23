@@ -15,11 +15,12 @@ export interface CurrentSession {
   other: SessionPerson | null;
 }
 
-export type SessionStatus = 'loading' | 'signedOut' | 'withoutHouse' | 'ready';
+export type SessionStatus = 'loading' | 'signedOut' | 'withoutHouse' | 'couldNotOpen' | 'ready';
 
 export interface SessionState {
   status: SessionStatus;
   session: CurrentSession | null;
+  tryAgain?: () => void;
 }
 
 export const SessionContext = createContext<SessionState>({ status: 'loading', session: null });

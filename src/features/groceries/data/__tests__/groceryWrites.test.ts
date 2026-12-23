@@ -65,6 +65,70 @@ describe('adding to the list', () => {
   });
 });
 
+describe('adding something that is already on the list', () => {
+  const milk = { name: 'Milk', category: null, reason: null, isPicked: false, gettingById: null };
+
+  it('keeps its quantity and memo, whoever adds it again', async () => {
+    const database = createMemoryDatabase();
+    const cartItems = createCartItemsRepository(database);
+    await cartItems.addItems(FAMILY_ID, MARA, [milk]);
+    await cartItems.setDetails('ours_milk', { quantity: 3, memo: 'the blue one' });
+
+    await cartItems.addItems(FAMILY_ID, 'dev', [{ ...milk, name: 'milk' }]);
+
+    const [onList] = await listOf(database);
+    expect(onList).toMatchObject({ quantity: 3, memo: 'the blue one' });
+  });
+
+  it('changes nothing when the phone already knows it is on the list', async () => {
+    const database = createMemoryDatabase();
+    const cartItems = createCartItemsRepository(database);
+    await cartItems.addItems(FAMILY_ID, MARA, [milk]);
+
+    await cartItems.addItems(FAMILY_ID, 'dev', [{ ...milk, name: 'milk' }], ['Milk']);
+
+    const [onList] = await listOf(database);
+    expect(onList).toMatchObject({ name: 'Milk', addedById: MARA });
+  });
+
+  it('keeps them when the kitchen says it is out', async () => {
+    const database = createMemoryDatabase();
+    const cartItems = createCartItemsRepository(database);
+    await cartItems.addItems(FAMILY_ID, MARA, [milk]);
+    await cartItems.setDetails('ours_milk', { quantity: 2, memo: 'full fat' });
+
+    await createGroceryWrites(database).markOut({
+      familyId: FAMILY_ID,
+      userId: 'dev',
+      name: 'Milk',
+      category: null,
+      gettingById: null,
+    });
+    await createGroceryWrites(database).setKitchenLevel({
+      familyId: FAMILY_ID,
+      userId: 'dev',
+      name: 'Milk',
+      category: null,
+      pressed: 'low',
+      listItem: null,
+    });
+
+    const [onList] = await listOf(database);
+    expect(onList).toMatchObject({ quantity: 2, memo: 'full fat', reason: 'low' });
+  });
+
+  it('saves a name with a slash under one id on both phones', async () => {
+    const database = createMemoryDatabase();
+    const cartItems = createCartItemsRepository(database);
+
+    await cartItems.addItems(FAMILY_ID, MARA, [{ ...milk, name: 'Salt/Pepper' }]);
+    await cartItems.addItems(FAMILY_ID, 'dev', [{ ...milk, name: 'salt/pepper' }]);
+
+    const list = await listOf(database);
+    expect(list.map(item => item.id)).toEqual(['ours_salt%2Fpepper']);
+  });
+});
+
 describe('quantity, unit and memo', () => {
   it('starts a new item at one, with no unit and no memo', async () => {
     const database = createMemoryDatabase();

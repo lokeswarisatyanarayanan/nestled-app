@@ -112,6 +112,7 @@ export function createGroceryWrites(database: Database) {
               isPicked: false,
               gettingById: null,
             }),
+            { merge: true },
           );
         }
         if (listChange.kind === 'setReason') {

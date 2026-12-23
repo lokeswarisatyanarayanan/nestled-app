@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
+import { isNetworkError } from '@/library/error/errorCodes';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 
 import { budgetChoicesFor } from '../../domain/houseBudget';
@@ -57,9 +58,11 @@ export function useSettingsScreen() {
     try {
       await leaveHouseMutation.mutateAsync({ house, userId });
       router.replace(HOUSE_ROUTES.start);
-    } catch {
+    } catch (error) {
       showToast.error({
-        title: 'Could not leave the house. Try again.',
+        title: isNetworkError(error)
+          ? 'No signal. You leave the house when it is back.'
+          : 'Could not leave the house. Try again.',
         footerButtons: FOOTER_BUTTONS,
       });
     }

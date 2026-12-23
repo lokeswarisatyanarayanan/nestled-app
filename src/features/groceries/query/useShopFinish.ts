@@ -11,7 +11,7 @@ export interface ShopFinish {
   isLoading: boolean;
   boughtNames: string[];
   stayingNames: string[];
-  finish: () => Promise<number>;
+  finish: () => Promise<void>;
 }
 
 export function useShopFinish(): ShopFinish {
@@ -25,12 +25,10 @@ export function useShopFinish(): ShopFinish {
     isLoading: listQuery.isPending,
     boughtNames: plan.boughtItems.map(item => item.name),
     stayingNames: plan.stayingItems.map(item => item.name),
-    finish: async () => {
-      await finishShop.mutateAsync({
+    finish: () =>
+      finishShop.mutateAsync({
         boughtItems: plan.boughtItems,
         tripId: tripQuery.data?.id ?? null,
-      });
-      return plan.boughtItems.length;
-    },
+      }),
   };
 }

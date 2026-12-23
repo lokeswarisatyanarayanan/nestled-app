@@ -25,7 +25,23 @@ type PendingWrite =
   | { kind: 'update'; collection: string; id: string; data: DocumentData }
   | { kind: 'delete'; collection: string; id: string };
 
+export interface MemoryAccess {
+  kind: 'read' | 'write';
+  collection: string;
+  id: string | null;
+}
+
+export type MemoryAccessRule = (access: MemoryAccess) => boolean;
+
+function permissionDenied(access: MemoryAccess): AppError {
+  return new AppError({
+    code: 'PERMISSION_DENIED',
+    message: `Not allowed to ${access.kind} ${access.collection}/${access.id ?? '*'}`,
+  });
+}
+
 export interface MemoryDatabase extends Database {
+  setAccessRule(rule: MemoryAccessRule | null): void;
   seed(collection: string, documents: StoredDocument<DocumentData>[]): void;
   clear(): void;
   setLoadingDelay(milliseconds: number): void;
@@ -83,6 +99,11 @@ export function createMemoryDatabase(): MemoryDatabase {
   let collections: Collections = new Map();
   let loadingDelay = 0;
   let failure: Error | null = null;
+  let accessRule: MemoryAccessRule | null = null;
+
+  function denialOf(access: MemoryAccess): AppError | null {
+    return accessRule && !accessRule(access) ? permissionDenied(access) : null;
+  }
   const subscribers = new Set<Subscriber>();
 
   function toStored<Fields>(id: string, data: DocumentData): StoredDocument<Fields> {
@@ -98,6 +119,11 @@ export function createMemoryDatabase(): MemoryDatabase {
   function commit(writes: PendingWrite[]): Promise<void> {
     if (failure) return Promise.reject(failure);
 
+    const denial = writes
+      .map(write => denialOf({ kind: 'write', collection: write.collection, id: write.id }))
+      .find(Boolean);
+    if (denial) return Promise.reject(denial);
+
     try {
       const workingCopy = copyCollections(collections);
       const now = new Date();
@@ -111,14 +137,15 @@ export function createMemoryDatabase(): MemoryDatabase {
     return Promise.resolve();
   }
 
-  function subscribe(collection: string, deliver: () => void, onError: OnError) {
+  function subscribe(collection: string, id: string | null, deliver: () => void, onError: OnError) {
     const subscriber: Subscriber = { collection, deliver, onError };
     let isListening = true;
 
     const start = () => {
       if (!isListening) return;
-      if (failure) {
-        onError(failure);
+      const refusal = failure ?? denialOf({ kind: 'read', collection, id });
+      if (refusal) {
+        onError(refusal);
         return;
       }
       subscribers.add(subscriber);
@@ -155,7 +182,7 @@ export function createMemoryDatabase(): MemoryDatabase {
         });
         onData(matching);
       };
-      return subscribe(collection, deliver, onError);
+      return subscribe(collection, null, deliver, onError);
     },
 
     subscribeToDocument<Fields>(
@@ -168,11 +195,13 @@ export function createMemoryDatabase(): MemoryDatabase {
         const data = documentsOf(collections, collection).get(id);
         onData(data ? toStored<Fields>(id, data) : null);
       };
-      return subscribe(collection, deliver, onError);
+      return subscribe(collection, id, deliver, onError);
     },
 
     async getDocument<Fields>(collection: string, id: string) {
       await waitForLoading();
+      const denial = denialOf({ kind: 'read', collection, id });
+      if (denial) throw denial;
       const data = documentsOf(collections, collection).get(id);
       return data ? toStored<Fields>(id, data) : null;
     },
@@ -213,6 +242,10 @@ export function createMemoryDatabase(): MemoryDatabase {
       const changedCollections = new Set(collections.keys());
       collections = new Map();
       notify(changedCollections);
+    },
+
+    setAccessRule(rule: MemoryAccessRule | null) {
+      accessRule = rule;
     },
 
     setLoadingDelay(milliseconds: number) {

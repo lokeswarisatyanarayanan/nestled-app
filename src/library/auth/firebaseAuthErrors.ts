@@ -1,4 +1,5 @@
 import { AppError, type ErrorCode } from '@/library/error/AppError';
+import { reportError } from '@/library/error/reportError';
 
 const ERROR_CODES: Record<string, ErrorCode> = {
   'auth/invalid-credential': 'AUTH_INVALID_CREDENTIALS',
@@ -26,6 +27,7 @@ function readCode(error: unknown): string {
 
 export function toAuthError(error: unknown): AppError {
   const firebaseCode = readCode(error);
+  reportError('sign in', error);
   return new AppError({
     code: ERROR_CODES[firebaseCode] ?? 'UNKNOWN_ERROR',
     message: error instanceof Error ? error.message : 'Sign in failed',

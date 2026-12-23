@@ -1,5 +1,8 @@
+import { useQueryClient } from '@tanstack/react-query';
+
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 
+import { listItemsQueryOptions } from './listItemsQueryOptions';
 import { useGroceryMutation } from './useGroceryMutation';
 import type { ListItemDetails, NewListItem } from '../data/cartItemsRepository';
 import { cartItemsRepository } from '../data/groceryData';
@@ -7,9 +10,16 @@ import type { ListItem } from '../domain/ListItem';
 
 export function useAddListItemsMutation() {
   const { familyId, userId } = useCurrentSession();
-  return useGroceryMutation((items: NewListItem[]) =>
-    cartItemsRepository.addItems(familyId, userId, items),
-  );
+  const queryClient = useQueryClient();
+  return useGroceryMutation((items: NewListItem[]) => {
+    const onList = queryClient.getQueryData(listItemsQueryOptions(familyId).queryKey) ?? [];
+    return cartItemsRepository.addItems(
+      familyId,
+      userId,
+      items,
+      onList.map(item => item.name),
+    );
+  });
 }
 
 export function useSetPickedMutation() {

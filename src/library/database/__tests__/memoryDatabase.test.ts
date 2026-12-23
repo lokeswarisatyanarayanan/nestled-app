@@ -58,4 +58,34 @@ describe('memoryDatabase development options', () => {
       name: 'Milk',
     });
   });
+
+  it('refuses reads and writes the access rule does not allow, like the security rules', async () => {
+    const database = createMemoryDatabase();
+    database.seed('families', [{ id: 'ours', memberIds: ['mara', 'dev'] }]);
+    database.setAccessRule(access => access.collection !== 'families');
+    const errors: Error[] = [];
+    const stopListening = database.subscribeToDocument(
+      'families',
+      'ours',
+      () => undefined,
+      error => errors.push(error),
+    );
+    await settle();
+    stopListening();
+
+    expect(errors).toHaveLength(1);
+    await expect(database.getDocument('families', 'ours')).rejects.toMatchObject({
+      code: 'PERMISSION_DENIED',
+    });
+    await expect(
+      database.runBatch(batch => {
+        batch.set('notes', 'one', { text: 'hello' });
+        batch.update('families', 'ours', { memberIds: ['mara', 'dev', 'sam'] });
+      }),
+    ).rejects.toMatchObject({ code: 'PERMISSION_DENIED' });
+    expect(await database.getDocument('notes', 'one')).toBeNull();
+
+    database.setAccessRule(null);
+    expect(await database.getDocument('families', 'ours')).toMatchObject({ id: 'ours' });
+  });
 });

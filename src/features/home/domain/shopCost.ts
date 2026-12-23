@@ -23,18 +23,18 @@ export function stayingLine(names: string[]): string {
 
 export interface ShopFinishSteps {
   amountPaise: number;
-  finishGroceries: () => Promise<number>;
+  thingsBought: number;
+  finishGroceries: () => Promise<unknown>;
   logBill: (bill: { amountPaise: number; thingsBought: number }) => Promise<unknown>;
 }
 
 export async function finishShop({
   amountPaise,
+  thingsBought,
   finishGroceries,
   logBill,
-}: ShopFinishSteps): Promise<number> {
-  const thingsBought = await finishGroceries();
-  if (amountPaise > 0) {
-    await logBill({ amountPaise, thingsBought });
-  }
-  return thingsBought;
+}: ShopFinishSteps): Promise<void> {
+  const writes = [finishGroceries()];
+  if (amountPaise > 0) writes.push(logBill({ amountPaise, thingsBought }));
+  await Promise.all(writes);
 }
