@@ -216,6 +216,17 @@ export function createHouseRepository(
       return { ...house, memberIds };
     },
 
+    async comeBackIn({ code, person }) {
+      const invitation = await readInvitation(code);
+      const house = await readHouseIfAllowed(invitation.familyId);
+      if (!house || house === 'notAllowed' || !house.memberIds.includes(person.userId)) {
+        throw new HouseError('codeNotFound');
+      }
+      await store.runBatch(batch => setMemberInBatch(batch, person, house));
+
+      return house;
+    },
+
     async makeNewCode(house) {
       const oldInvitation = await store.getDocument<StoredHouseCode>(
         FAMILY_CODES_COLLECTION,

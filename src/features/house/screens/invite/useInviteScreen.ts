@@ -69,7 +69,7 @@ export function useInviteScreen() {
     sendCode,
     copyCode,
     makeNewCode,
-    joinAnotherHouse: () => router.push(HOUSE_ROUTES.makeOrJoin),
+    joinAnotherHouse: () => router.push(HOUSE_ROUTES.joinAnotherHouse),
     planTheMonth: () => router.push(HOUSE_ROUTES.planTheMonth),
     goBack: () => (router.canGoBack() ? router.back() : router.replace(HOUSE_ROUTES.home)),
   };

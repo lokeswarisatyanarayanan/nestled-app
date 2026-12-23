@@ -103,7 +103,7 @@ function useSessionFromAccountAndHouse(): SessionState {
   const house = houseQuery.data;
   const members = membersQuery.data;
   const me = members.find(member => member.userId === userId);
-  if (!house || !me) return { status: 'withoutHouse', session: null };
+  if (!house || !me) return { status: 'loading', session: null, tryAgain };
 
   const other = members.find(member => member.userId !== userId);
 

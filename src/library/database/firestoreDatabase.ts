@@ -117,6 +117,7 @@ export const firestoreDatabase: Database = {
       savedOnly ? WITH_SAVED_CHANGES : {},
       snapshot => {
         if (savedOnly && snapshot.metadata.hasPendingWrites) return;
+        if (savedOnly && !snapshot.exists() && snapshot.metadata.fromCache) return;
         onData(
           snapshot.exists()
             ? toStored<Fields>(snapshot.id, snapshot.data(ESTIMATE_PENDING_TIMES))

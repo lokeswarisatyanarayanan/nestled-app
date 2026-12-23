@@ -38,6 +38,7 @@ export interface HouseRepository {
   createHouse(newHouse: NewHouse): Promise<House>;
   findInvitation(code: string, userId: string): Promise<HouseInvitation>;
   joinHouse(request: JoinRequest): Promise<House>;
+  comeBackIn(request: JoinRequest): Promise<House>;
   makeNewCode(house: House): Promise<string>;
   renameHouse(house: House, name: string): Promise<void>;
   leaveHouse(house: House, userId: string): Promise<void>;

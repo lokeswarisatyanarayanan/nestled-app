@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
 import { isNetworkError, isPermissionDenied } from '@/library/error/errorCodes';
@@ -15,6 +15,7 @@ import { HOUSE_ROUTES } from '../../domain/houseRoutes';
 import { invitationQueryOptions } from '../../query/invitationQueryOptions';
 import { signedInPersonQueryOptions } from '../../query/signedInPersonQueryOptions';
 import { useCreateHouseMutation } from '../../query/useCreateHouseMutation';
+import { useComeBackInMutation } from '../../query/useJoinHouseMutation';
 import { useSignOutMutation } from '../../query/useSignOutMutation';
 
 const MINIMUM_FINDING_MILLISECONDS = 1200;
@@ -37,12 +38,14 @@ export function useHouseScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { status } = useSessionState();
+  const { another } = useLocalSearchParams<{ another?: string }>();
   const person = useQuery(signedInPersonQueryOptions()).data ?? null;
   const [houseName, setHouseName] = useState('');
   const [code, setCode] = useState('');
   const [codeError, setCodeError] = useState<string | null>(null);
   const [isFinding, setIsFinding] = useState(false);
   const createHouseMutation = useCreateHouseMutation();
+  const comeBackInMutation = useComeBackInMutation();
   const signOutMutation = useSignOutMutation();
 
   const refuseCode = (message: string) => {
@@ -62,6 +65,18 @@ export function useHouseScreen() {
     }
   };
 
+  const comeBackIn = async () => {
+    if (!person) return;
+    try {
+      await comeBackInMutation.mutateAsync({ code, person });
+      haptics.success();
+      router.replace(HOUSE_ROUTES.start);
+    } catch (error) {
+      reportError('come back in', error);
+      refuseCode(messageFor(error));
+    }
+  };
+
   const findHouse = async () => {
     if (!person) return;
     if (!isWholeHouseCode(code)) return refuseCode(HOUSE_ERROR_MESSAGES.codeNotFound);
@@ -75,6 +90,7 @@ export function useHouseScreen() {
       haptics.success();
       router.push(HOUSE_ROUTES.confirm(code));
     } catch (error) {
+      if (reasonOf(error) === 'alreadyInThisHouse') return await comeBackIn();
       reportError('find a house', error);
       refuseCode(messageFor(error));
     } finally {
@@ -88,7 +104,11 @@ export function useHouseScreen() {
     router.replace(HOUSE_ROUTES.start);
   };
 
+  const isMakingAHouse = createHouseMutation.isPending || createHouseMutation.isSuccess;
+
   return {
+    isAlreadyHome: status === 'ready' && another !== '1' && !isMakingAHouse,
+    homeRoute: HOUSE_ROUTES.home,
     canCreateHouse: status !== 'ready',
     houseName,
     code,

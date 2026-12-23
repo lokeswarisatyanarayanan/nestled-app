@@ -4,6 +4,7 @@ export const HOUSE_ROUTES = {
   start: '/' as Href,
   home: '/(tabs)/home' as Href,
   makeOrJoin: '/(getting-in)/house' as Href,
+  joinAnotherHouse: '/(getting-in)/house?another=1' as Href,
   invite: '/invite' as Href,
   inviteFromSettings: '/invite?from=settings' as Href,
   firstTime: '/first-time' as Href,

@@ -205,6 +205,28 @@ describe('houseRepository', () => {
     );
   });
 
+  it('lets someone back into their own house with its code, and mends a lost member', async () => {
+    const { store, repository } = setUp('TAPE47');
+    const house = await repository.createHouse({ name: 'Ours', person: MARA });
+    await store.runBatch(batch => batch.delete('familyMembers', 'mara'));
+
+    const sameHouse = await repository.comeBackIn({ code: 'TAPE47', person: MARA });
+
+    expect(sameHouse.familyId).toBe(house.familyId);
+    expect(await store.getDocument<StoredMember>('familyMembers', 'mara')).toMatchObject({
+      familyId: house.familyId,
+    });
+  });
+
+  it('does not let a stranger come back into a house they were never in', async () => {
+    const { repository } = setUp('TAPE47');
+    await repository.createHouse({ name: 'Ours', person: MARA });
+
+    expect(await reasonFrom(repository.comeBackIn({ code: 'TAPE47', person: STRANGER }))).toBe(
+      'codeNotFound',
+    );
+  });
+
   it('renames the house and what the code shows', async () => {
     const { store, repository } = setUp('TAPE47');
     const house = await repository.createHouse({ name: 'Ours', person: MARA });

@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { Redirect } from 'expo-router';
+
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { HouseLoaderScreen } from '@/library/design/components/feedback/HouseLoaderScreen';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
@@ -25,6 +27,10 @@ function CodeNote() {
 
 export function HouseScreen() {
   const house = useHouseScreen();
+
+  if (house.isAlreadyHome) {
+    return <Redirect href={house.homeRoute} />;
+  }
 
   if (house.isFinding) {
     return <HouseLoaderScreen message={house.findingMessage} />;
