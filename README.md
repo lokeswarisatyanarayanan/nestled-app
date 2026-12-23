@@ -66,10 +66,12 @@ None of these are in a release build.
 
 ```
 app/                      routes only, each file re-exports a screen
-  (getting-in)/           welcome, tour, sign-in, house, confirm, first-time, invite, pick, seed
+  (getting-in)/           welcome, tour, sign-in, house, confirm
+    (with-house)/         invite, first-time, pick, seed. Waits for the session
   (tabs)/                 home, list, money
-  ...                     shop, aisle, live, put-away, add, sweep, item-history, write-note,
-                          notifications, settings, total, bill, split, settle, question
+  (house)/                shop, aisle, live, put-away, add, sweep, item-history, write-note,
+                          notifications, settings, total, bill, split, settle, question.
+                          Waits for the session, and leaves when you sign out
 src/
   features/
     onboarding/  account/  house/  groceries/  notes/  money/  home/
