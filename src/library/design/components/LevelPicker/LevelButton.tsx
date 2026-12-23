@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback } from 'react';
 import { Image, Pressable, StyleSheet } from 'react-native';
 
 import Animated, {
@@ -13,6 +13,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { haptics } from '@/library/haptics';
 
 import { IDLE_APPEARANCE, LEVEL_APPEARANCE, type Level } from './levels';
+import { useChangeAfterMount } from '../../hooks/useChangeAfterMount';
 import { animation, radius } from '../../theme';
 
 const REEL_HUB_IMAGE = require('@assets/theme/reel.png');
@@ -35,14 +36,14 @@ export function LevelButton({ level, selected, itemName, onSelect }: LevelButton
   const rotation = useSharedValue(0);
   const appearance = LEVEL_APPEARANCE[level];
 
-  useEffect(() => {
-    if (!selected || reducedMotion) return;
+  useChangeAfterMount(selected, isSelected => {
+    if (!isSelected || reducedMotion) return;
     rotation.value = TURN_START_DEGREES;
     rotation.value = withTiming(0, {
       duration: animation.duration.turn,
       easing: Easing.out(Easing.cubic),
     });
-  }, [reducedMotion, rotation, selected]);
+  });
 
   const wellStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],

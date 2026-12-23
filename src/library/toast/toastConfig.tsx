@@ -9,6 +9,13 @@ interface NestledToastProps {
   onUndo?: () => void;
 }
 
+type ToastTone = 'fine' | 'needsYou';
+
+const TONE_COLORS: Record<ToastTone, { background: string; text: string }> = {
+  fine: { background: colors.meaning.fine, text: colors.meaning.onFine },
+  needsYou: { background: colors.meaning.needsYou, text: colors.meaning.onNeedsYou },
+};
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
@@ -22,7 +29,6 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.large + spacing.xxsmall,
     paddingRight: spacing.xsmall + spacing.xxsmall,
     borderRadius: radius.medium,
-    backgroundColor: colors.meaning.needsYou,
   },
   textContainer: {
     flex: 1,
@@ -31,12 +37,10 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: typography.fonts.primary.medium,
     fontSize: typography.sizes.large,
-    color: colors.meaning.onNeedsYou,
   },
   message: {
     fontFamily: typography.fonts.primary.regular,
     fontSize: typography.sizes.small,
-    color: colors.meaning.onNeedsYou,
   },
   undoButton: {
     minHeight: layout.control.small,
@@ -48,28 +52,42 @@ const styles = StyleSheet.create({
   undoText: {
     fontFamily: typography.fonts.primary.bold,
     fontSize: typography.sizes.large,
-    color: colors.meaning.onNeedsYou,
     textDecorationLine: 'underline',
   },
 });
 
-function NestledToast({ text1, text2, props }: ToastConfigParams<NestledToastProps>) {
+function NestledToast({
+  text1,
+  text2,
+  props,
+  tone,
+}: ToastConfigParams<NestledToastProps> & { tone: ToastTone }) {
+  const toneColors = TONE_COLORS[tone];
+  const textColor = { color: toneColors.text };
+
   const handleUndo = () => {
     props.onUndo?.();
     Toast.hide();
   };
 
   return (
-    <View style={styles.container} accessibilityRole="alert" accessibilityLiveRegion="polite">
+    <View
+      style={[styles.container, { backgroundColor: toneColors.background }]}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+    >
       <View style={styles.textContainer}>
         {text1 ? (
-          <Text style={styles.title} maxFontSizeMultiplier={typography.maxFontSizeMultiplier.title}>
+          <Text
+            style={[styles.title, textColor]}
+            maxFontSizeMultiplier={typography.maxFontSizeMultiplier.title}
+          >
             {text1}
           </Text>
         ) : null}
         {text2 ? (
           <Text
-            style={styles.message}
+            style={[styles.message, textColor]}
             maxFontSizeMultiplier={typography.maxFontSizeMultiplier.title}
           >
             {text2}
@@ -83,7 +101,7 @@ function NestledToast({ text1, text2, props }: ToastConfigParams<NestledToastPro
           accessibilityRole="button"
           accessibilityLabel="Undo"
         >
-          <Text style={styles.undoText} maxFontSizeMultiplier={1.2}>
+          <Text style={[styles.undoText, textColor]} maxFontSizeMultiplier={1.2}>
             Undo
           </Text>
         </Pressable>
@@ -93,7 +111,7 @@ function NestledToast({ text1, text2, props }: ToastConfigParams<NestledToastPro
 }
 
 export const toastConfig: ToastConfig = {
-  success: props => <NestledToast {...props} />,
-  error: props => <NestledToast {...props} />,
-  info: props => <NestledToast {...props} />,
+  success: props => <NestledToast {...props} tone="fine" />,
+  error: props => <NestledToast {...props} tone="needsYou" />,
+  info: props => <NestledToast {...props} tone="fine" />,
 };

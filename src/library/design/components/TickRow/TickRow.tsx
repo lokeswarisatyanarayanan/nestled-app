@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import Animated, {
@@ -12,6 +12,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { haptics } from '@/library/haptics';
 
+import { useChangeAfterMount } from '../../hooks/useChangeAfterMount';
 import { animation, colors, layout, spacing, typography } from '../../theme';
 import { NestledText } from '../Core/NestledText';
 
@@ -57,13 +58,13 @@ export function TickRow({
   const needsYouColor = onDark ? colors.onInverse.needsYou : colors.meaning.needsYou;
   const lineColor = onDark ? colors.onInverse.line : colors.border.default;
 
-  useEffect(() => {
-    if (!checked || reducedMotion) return;
+  useChangeAfterMount(checked, isChecked => {
+    if (!isChecked || reducedMotion) return;
     pop.value = withSequence(
       withTiming(animation.scale.pop, { duration: animation.duration.pop * 0.4 }),
       withTiming(1, { duration: animation.duration.pop * 0.6 }),
     );
-  }, [checked, pop, reducedMotion]);
+  });
 
   const ringStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
 
