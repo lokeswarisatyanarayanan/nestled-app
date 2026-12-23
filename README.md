@@ -2,8 +2,7 @@
 
 A house app for two people: one shared list, the kitchen, notes and money.
 
-It runs on mock data by default, so it works with no network and no Firebase project. One setting
-switches it to Firebase.
+The app runs on Firebase. Tests run on a memory database with sample data, so they need no network.
 
 ## Tech
 
@@ -13,7 +12,7 @@ switches it to Firebase.
 | Language | TypeScript, strict |
 | Server data | TanStack Query with live listeners |
 | Client state | Zustand, for the onboarded flag only |
-| Database and sign in | In-memory by default, React Native Firebase 27 behind a switch |
+| Database and sign in | React Native Firebase 27. A memory version for tests |
 | Animation | React Native Reanimated 4 |
 | Tests | Jest, jest-expo, React Native Testing Library |
 
@@ -35,28 +34,21 @@ npm run lint
 npm test
 ```
 
-## Mock data or Firebase
+## Firebase and tests
 
-```bash
-EXPO_PUBLIC_DATA_SOURCE=mock       # the default
-EXPO_PUBLIC_DATA_SOURCE=firebase
-```
+The app always uses Firebase: Firestore for the house and Email/Password for sign in. The project
+is `nestled-d3ed5`, and the config files are in `src/library/firebase/configuration`.
+`firestore.rules` is a copy of the published security rules.
 
-The setting is read in `src/library/dataSource.ts` and nowhere else. Screens, hooks, queries and
-repositories are the same in both modes.
+`src/library/database/database.ts` and `src/library/auth/authClient.ts` are the only doors. In Jest,
+`jest.setup.ts` swaps both for `memoryDatabase` and `memoryAuthClient`, and `src/mocks` holds the
+sample house. Nothing in the app imports `src/mocks` or the memory versions, and a test checks that.
 
-In mock mode the app starts signed in as Mara, in the house "Ours" with Dev. Mock sign in takes any
-finished email with a password of 8 or more characters; the password `wrongpass` shows the wrong
-password state.
-
-Firebase is not switched on yet. Before it is: write and test the security rules on the emulator,
-turn on Email/Password sign in, then set the variable and rebuild. The Firebase project is
-`nestled-d3ed5`, and the config files are in `src/library/firebase/configuration`.
+Never run a Firebase command from this machine.
 
 ## Development tools
 
-- **Panel:** long press the house name on Home. See the app as either person, let Dev join, empty
-  the house, slow loading, show an error, or start again from welcome.
+- **Panel:** long press the house name on Home. It opens the gallery.
 - **Gallery:** `/gallery` shows every component on paper and ink, at normal and largest text.
 - **Start route:** `EXPO_PUBLIC_START_ROUTE=/gallery npx expo start` opens straight on a route.
 
@@ -78,7 +70,7 @@ src/
   library/
     design/  database/  auth/  query/  session/  haptics/  storage/  error/
     money/  time/  text/  activity/  navigation/
-  mocks/                  all sample data
+  mocks/                  sample data, for tests only
   development/            panel and gallery
 design/                   reference only: design-source.html, screens/*.jpg and system/*.jpg (the kit)
 ```

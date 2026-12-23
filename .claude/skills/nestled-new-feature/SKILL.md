@@ -23,7 +23,8 @@ Read `nestled-architecture` first. Copy the shape of `src/features/notes` (data 
    Example: `src/features/home/screens/writeNote`.
 6. Export the screen from the feature's `index.ts` and add a one line route file in `app/`:
    `export { XScreen as default } from '@/features/<name>';`
-7. Add sample documents in `src/mocks` and seed them in `src/mocks/seedMemoryDatabase.ts`.
+7. Add sample documents for tests in `src/mocks` and seed them in `src/mocks/seedMemoryDatabase.ts`.
+   Check every read and write against `firestore.rules`.
 8. If the feature writes something the other person should hear about, add it to the same batch
    with `addActivityToBatch` from `src/library/activity/activityWrites.ts`.
 9. Run the checks in `nestled-check`.

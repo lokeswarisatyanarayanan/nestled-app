@@ -1,6 +1,6 @@
 ---
 name: nestled-data
-description: Collections, the mock and Firebase switch, live queries, offline behaviour and the security rules checklist for Nestled. Use for any work on repositories, queries, mocks or Firestore.
+description: Collections, Firebase in the app and the memory database in tests, live queries, offline behaviour and the security rules checklist for Nestled. Use for any work on repositories, queries, mocks or Firestore.
 ---
 
 # Nestled data
@@ -10,11 +10,11 @@ Nestled is `nestled-d3ed5`. Spark plan only.
 
 ## The switch
 
-- `EXPO_PUBLIC_DATA_SOURCE` is `mock` by default or `firebase`. Read only in `src/library/dataSource.ts`.
-- `src/library/database/database.ts` picks `memoryDatabase.ts` or `firestoreDatabase.ts`.
-  `src/library/auth/authClient.ts` picks `memoryAuthClient.ts` or `firebaseAuthClient.ts`.
+- The app always uses Firebase. `src/library/database/database.ts` is `firestoreDatabase` and
+  `src/library/auth/authClient.ts` is `firebaseAuthClient`.
+- Jest always uses the memory versions. `jest.setup.ts` swaps both modules for `memoryDatabase` and
+  `memoryAuthClient`. `dataSwitch.test.ts` checks the swap and that the app imports neither.
 - Only `firestoreDatabase.ts` and `firebaseAuthClient.ts` may import `@react-native-firebase`.
-  They open Firebase inside functions, so mock mode makes no Firebase calls.
 - The interface is in `src/library/database/databaseTypes.ts`: `subscribeToQuery`,
   `subscribeToDocument`, `getDocument`, `setDocument`, `updateDocument`, `deleteDocument`,
   `runBatch` and `serverTime`.
@@ -61,10 +61,13 @@ Nestled is `nestled-d3ed5`. Spark plan only.
 ## Mocks
 
 `src/mocks` holds people, house, groceries, notes, money and activity with the same field names.
-`seedMemoryDatabase.ts` loads them. No mock arrays in features. The development panel
-(`src/development/panel`) switches person, empties the house, slows loading and forces errors.
+`seedMemoryDatabase.ts` loads them. Tests only: no mock arrays in features, nothing from
+`src/mocks` in the app.
 
-## Security rules checklist, for when Firebase is turned on
+## Security rules
+
+`firestore.rules` is a copy of the published rules. Never change it here. Every new read or write
+must be allowed by it. The points below are what the rules are expected to hold.
 
 - Signed in people can read the master list. Nobody writes it from the app.
 - `familyCodes`: get one at a time when signed in, never list, create only by that house's creator.

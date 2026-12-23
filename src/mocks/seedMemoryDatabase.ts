@@ -42,20 +42,3 @@ export function seedMemoryDatabase(): void {
   registerPeople();
   memoryAuthClient.signInAs(MARA);
 }
-
-export function seedEmptyHouse(): void {
-  memoryDatabase.clear();
-  seedHouse();
-  seedMasterList();
-
-  registerPeople();
-  memoryAuthClient.signInAs(MARA);
-}
-
-export function seedBeforeAnyHouse(): void {
-  memoryDatabase.clear();
-  seedMasterList();
-
-  registerPeople();
-  memoryAuthClient.signInAs(null);
-}

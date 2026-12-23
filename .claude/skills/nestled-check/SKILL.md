@@ -20,17 +20,17 @@ All three must be clean, with no new warnings.
 ```bash
 grep -rnE "MaterialCommunityIcons|Feather|assets/icons|assets/images|user-1|default-family|Nila's Family|Roommates" src app
 grep -rn "@react-native-firebase" src app | grep -v "firestoreDatabase.ts\|firebaseAuthClient.ts"
+grep -rnE "EXPO_PUBLIC_DATA_SOURCE|startMocks|dataSource" src app
 ```
 
-## In the app, on mock data
+## In the app
 
-- `npx expo start`, then open the app. Mock mode works with no network and makes no Firebase calls.
-- Long press the house name on Home for the development panel: see the app as either person,
-  empty the house, slow loading, show an error, start again from welcome.
+- `npx expo start`, then open the app. It always uses Firebase, so it needs a signal to sign in.
+- Long press the house name on Home for the development panel, which opens the gallery.
 - Each picture in `design/screens` should be reachable and match.
 - Native changes (a new native package, icons, splash) need `npx expo run:ios` again.
 
-## Two phones, only once Firebase is on
+## Two phones
 
 1. Sign up on both, create a house on one, join with the code on the other.
 2. Add something on one phone and see it on the other.

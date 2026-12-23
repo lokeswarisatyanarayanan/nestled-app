@@ -13,7 +13,6 @@ import { Stack } from 'expo-router';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { applyDevelopmentStartState } from '@/development/developmentStartState';
 import { accountQueryOptions } from '@/features/account';
 import {
   houseMembersQueryOptions,
@@ -31,10 +30,6 @@ import {
 } from '@/library/session/SessionProvider';
 import { hydrateStoreFromSecureStorage } from '@/library/state/hydrate';
 import { useAppStore } from '@/library/state/useAppStore';
-import { startMocks } from '@/mocks/startMocks';
-
-startMocks();
-applyDevelopmentStartState();
 
 const OPENING_MESSAGE = 'Opening the house';
 

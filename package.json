@@ -89,6 +89,9 @@
       "^@/(.*)$": "<rootDir>/src/$1",
       "^@assets/(.*)$": "<rootDir>/assets/$1"
     },
+    "setupFilesAfterEnv": [
+      "<rootDir>/jest.setup.ts"
+    ],
     "testMatch": [
       "**/__tests__/**/*.test.[jt]s?(x)"
     ]

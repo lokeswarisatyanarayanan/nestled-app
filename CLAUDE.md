@@ -1,8 +1,8 @@
 # Nestled
 
 A two person house app: one shared list, the kitchen, notes and money. Expo, React Native,
-TypeScript strict, expo-router, TanStack Query, Zustand for client state only. It runs on mock data
-by default and switches to Firebase with one setting.
+TypeScript strict, expo-router, TanStack Query, Zustand for client state only. The app always runs
+on Firebase. Jest runs on the memory database and the sample data.
 
 ## Rules
 
@@ -25,13 +25,16 @@ by default and switches to Firebase with one setting.
 - `src/features/<name>` is one product area: onboarding, account, house, groceries, notes, money, home.
 - `src/library/<name>` is shared: design, database, auth, query, session, haptics, storage, error,
   money, time, text, activity, navigation.
-- `src/mocks` holds all sample data. `src/development` holds the panel and gallery, never in a release.
+- `src/mocks` holds sample data for tests only, never imported by the app. `src/development` holds
+  the panel and gallery, never in a release.
 - app imports features. Features import library. Library imports neither. Features do not import
   each other, except `home`, which may import the `index.ts` of groceries, notes, money and house.
 
 ## Data
 
-- `EXPO_PUBLIC_DATA_SOURCE` is `mock` (default) or `firebase`, read only in `src/library/dataSource.ts`.
+- The app always uses Firebase. `jest.setup.ts` swaps `database` and `authClient` for the memory
+  versions, so tests never touch Firebase.
+- `firestore.rules` is a copy of the published rules. Never change it here.
 - Repositories are written once on `database` and `authClient`. Only `firestoreDatabase.ts` and
   `firebaseAuthClient.ts` import `@react-native-firebase`.
 - Anything from the database lives in TanStack Query through `liveQueryOptions`. Never copy it into

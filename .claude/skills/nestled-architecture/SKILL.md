@@ -11,7 +11,7 @@ description: Layers, folders, import rules and naming in the Nestled app. Use be
 app/                     routes only, each file re-exports a screen
 src/features/<name>      one product area
 src/library/<name>       shared code that knows nothing about a feature
-src/mocks                sample data for mock mode
+src/mocks                sample data for tests only
 src/development          panel and gallery, development builds only
 ```
 

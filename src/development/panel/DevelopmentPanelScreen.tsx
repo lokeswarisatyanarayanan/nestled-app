@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { Screen } from '@/library/design/components/foundation/Screen';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
@@ -14,7 +13,6 @@ export function DevelopmentPanelScreen() {
     <Screen
       header={<ScreenHeader title="Development" back={{ label: 'Back', onPress: panel.goBack }} />}
     >
-      {panel.note ? <NestledText variant="note">{panel.note}</NestledText> : null}
       {panel.rows.map(row => (
         <ListRow
           key={row.key}
