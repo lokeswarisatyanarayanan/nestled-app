@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 
@@ -34,6 +34,10 @@ export function useMonthScreen() {
       setBudget(typedBudgetPaise);
     }
   };
+  const saveBudgetWhenLeaving = useRef(saveBudget);
+  saveBudgetWhenLeaving.current = saveBudget;
+
+  useEffect(() => () => saveBudgetWhenLeaving.current(), []);
 
   const pickRegulars = () => {
     saveBudget();
