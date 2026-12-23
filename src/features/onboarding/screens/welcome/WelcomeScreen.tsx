@@ -1,0 +1,126 @@
+import React from 'react';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Path } from 'react-native-svg';
+
+import { NestledButton } from '@/library/design/components/actions/NestledButton';
+import { ReelLoader } from '@/library/design/components/feedback/ReelLoader';
+import { NestledText } from '@/library/design/components/foundation/NestledText';
+import { PaperBackground } from '@/library/design/components/foundation/PaperBackground';
+import { TransportIcon } from '@/library/design/icons/TransportIcon';
+import { SurfaceProvider } from '@/library/design/surface/SurfaceProvider';
+import { colors } from '@/library/design/theme/colors';
+import { layout } from '@/library/design/theme/constants';
+import { spacing } from '@/library/design/theme/spacing';
+
+import { useWelcomeScreen } from './useWelcomeScreen';
+
+const FRAME_IMAGE = require('@assets/objects/frame.png');
+
+const DESIGN_HEIGHT = 844;
+const SLOPE_LEFT_Y = 700;
+const SLOPE_RIGHT_Y = 440;
+const FRAME_SIZE = 320;
+const REEL_SIZE = 92;
+const REEL_TOP = 159;
+const LEFT_REEL_LEFT = 58;
+const RIGHT_REEL_LEFT = 170;
+const SIDE_PADDING = 24;
+const TOP_GAP = 18;
+const BOTTOM_GAP = 10;
+
+export function WelcomeScreen() {
+  const welcome = useWelcomeScreen();
+  const insets = useSafeAreaInsets();
+  const slopeLeftY = (SLOPE_LEFT_Y / DESIGN_HEIGHT) * welcome.height;
+  const slopeRightY = (SLOPE_RIGHT_Y / DESIGN_HEIGHT) * welcome.height;
+  const frameScale = Math.min(1, (welcome.width - SIDE_PADDING * 2) / FRAME_SIZE);
+
+  return (
+    <PaperBackground>
+      <StatusBar style="dark" />
+      <Svg width={welcome.width} height={welcome.height} style={StyleSheet.absoluteFill}>
+        <Path
+          d={`M0 ${slopeLeftY}L${welcome.width} ${slopeRightY}V${welcome.height}H0z`}
+          fill={colors.meaning.needsYou}
+        />
+      </Svg>
+      <View
+        style={[
+          styles.content,
+          { paddingTop: insets.top + TOP_GAP, paddingBottom: insets.bottom + BOTTOM_GAP },
+        ]}
+      >
+        <NestledText variant="wordmark">Nestled</NestledText>
+        <NestledText variant="tagline" style={styles.tagline}>
+          One house, two phones.
+        </NestledText>
+        <View style={styles.stage}>
+          <View
+            style={[styles.frame, { transform: [{ scale: frameScale }] }]}
+            accessible
+            accessibilityRole="image"
+            accessibilityLabel="Nestled logo, a chrome house with two tape reels inside"
+          >
+            <Image source={FRAME_IMAGE} style={styles.frame} />
+            <View style={[styles.reel, { left: LEFT_REEL_LEFT }]}>
+              <ReelLoader size={REEL_SIZE} />
+            </View>
+            <View style={[styles.reel, { left: RIGHT_REEL_LEFT }]}>
+              <ReelLoader size={REEL_SIZE} />
+            </View>
+          </View>
+        </View>
+        <SurfaceProvider surface="ink">
+          <NestledButton
+            label="Press play"
+            leftIcon={<TransportIcon name="play" color={colors.meaning.needsYou} />}
+            onPress={welcome.pressPlay}
+          />
+          <Pressable
+            style={styles.textButton}
+            onPress={welcome.begin}
+            accessibilityRole="button"
+            accessibilityLabel="I have an account or a code"
+          >
+            <NestledText variant="bodyStrong" color={colors.meaning.onNeedsYou}>
+              I have an account or a code
+            </NestledText>
+          </Pressable>
+        </SurfaceProvider>
+      </View>
+    </PaperBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    flex: 1,
+    paddingHorizontal: SIDE_PADDING,
+  },
+  tagline: {
+    marginTop: spacing.medium,
+  },
+  stage: {
+    flex: 1,
+    minHeight: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  frame: {
+    width: FRAME_SIZE,
+    height: FRAME_SIZE,
+  },
+  reel: {
+    position: 'absolute',
+    top: REEL_TOP,
+  },
+  textButton: {
+    minHeight: layout.touchTarget.minimum + spacing.xsmall + spacing.xxsmall,
+    marginTop: spacing.small + spacing.xxsmall,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

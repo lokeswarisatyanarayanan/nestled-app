@@ -1,6 +1,8 @@
 import { colors } from '@/library/design/theme/colors';
 
-export type Level = 'plenty' | 'low' | 'out';
+import { LEVELS, type Level } from '../domain/Level';
+
+export { LEVELS, type Level };
 
 export interface LevelAppearance {
   label: string;
@@ -9,8 +11,6 @@ export interface LevelAppearance {
   outline: string;
   reel: string;
 }
-
-export const LEVELS: Level[] = ['plenty', 'low', 'out'];
 
 export const LEVEL_APPEARANCE: Record<Level, LevelAppearance> = {
   plenty: {

@@ -5,10 +5,10 @@ export function minutesAgo(minutes: number): Date {
   return new Date(Date.now() - minutes * MINUTE);
 }
 
-export function daysAgo(days: number): Date {
-  return new Date(Date.now() - days * DAY);
+export function hoursAgo(hours: number): Date {
+  return new Date(Date.now() - hours * 60 * MINUTE);
 }
 
-export function dayOfAugust(day: number): Date {
-  return new Date(2026, 7, day, 18, 0, 0);
+export function daysAgo(days: number): Date {
+  return new Date(Date.now() - days * DAY);
 }

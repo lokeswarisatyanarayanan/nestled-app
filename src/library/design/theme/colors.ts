@@ -105,42 +105,6 @@ export const colors = {
     empty: palette.barEmpty,
   },
   disabledText: palette.disabledInk,
-  background: {
-    primary: palette.paper,
-    secondary: palette.card,
-    surface: palette.label,
-    card: palette.label,
-    elevated: palette.bone,
-    inverse: palette.ink,
-    field: palette.label,
-    tabBar: palette.paper,
-    sidebar: palette.transparent,
-    overlay: palette.inkOverlay,
-  },
-  text: {
-    primary: palette.ink,
-    secondary: palette.quiet,
-    muted: palette.quiet,
-    inverse: palette.bone,
-    placeholder: palette.inkPlaceholder,
-  },
-  border: {
-    default: palette.line,
-    soft: palette.line,
-    field: palette.outline,
-    highlight: palette.ink,
-    active: palette.ink,
-    subtle: palette.line,
-  },
-  icon: {
-    active: palette.ink,
-    inactive: palette.quiet,
-  },
-  button: {
-    primary: palette.ink,
-    secondary: palette.bone,
-    text: palette.bone,
-  },
   meaning: {
     needsYou: palette.oxblood,
     needsYouSoft: palette.blush,
@@ -149,14 +113,6 @@ export const colors = {
     onFine: palette.bone,
     fineSoft: palette.card,
     selectedFill: palette.blushFill,
-  },
-  onInverse: {
-    text: palette.bone,
-    muted: palette.quietOnInk,
-    line: palette.inkLine,
-    field: palette.inkField,
-    needsYou: palette.blushOnInk,
-    placeholder: palette.bonePlaceholder,
   },
   chrome: {
     base: palette.chromeBase,
@@ -173,5 +129,4 @@ export const colors = {
     soft: palette.inkShadow,
     card: palette.ink,
   },
-  palette,
 };

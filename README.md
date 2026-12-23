@@ -1,364 +1,117 @@
 # Nestled
 
-A household management app for families — shared grocery lists, home inventory tracking, and family messaging.
+A house app for two people: one shared list, the kitchen, notes on the board and money.
 
-Built with Expo (bare workflow via prebuild), React Native, Firebase, and Zustand.
+It runs on mock data by default, so it works with no network and no Firebase project. One setting
+switches it to Firebase.
 
----
+## Tech
 
-## Tech Stack
+| Part | Library |
+| --- | --- |
+| Framework | Expo SDK 58, React Native 0.88, expo-router |
+| Language | TypeScript, strict |
+| Server data | TanStack Query with live listeners |
+| Client state | Zustand, for the onboarded flag only |
+| Database and sign in | In-memory by default, React Native Firebase 27 behind a switch |
+| Animation | React Native Reanimated 4 |
+| Tests | Jest, jest-expo, React Native Testing Library |
 
-| Layer | Library |
-|---|---|
-| Framework | Expo SDK 55 + Expo Router v6 |
-| Language | TypeScript (strict) |
-| State | Zustand + Immer |
-| Database | Firebase Firestore |
-| Auth | Firebase Auth (`@react-native-firebase`) |
-| Storage | `expo-secure-store` |
-| Navigation | Expo Router (file-based) |
-| Animations | React Native Reanimated 4 |
-| Gestures | React Native Gesture Handler |
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- Node 20+
-- Xcode (iOS) or Android Studio (Android)
-- Firebase project with Firestore and Auth enabled
-
-### Setup
+## Running it
 
 ```bash
 npm install
+npx expo run:ios        # or: npx expo run:android
 ```
 
-Add your Firebase config files (gitignored — get from Firebase console → Project Settings → Your Apps):
+`npm ci` may fail on the lock file; `npm install` works. A new native package, icon or splash
+needs `npx expo run:ios` again. For everyday work, `npx expo start` is enough.
 
-```
-src/library/firebase/configuration/GoogleService-Info.plist   # iOS
-src/library/firebase/configuration/google-services.json       # Android
-```
-
-### Running
+Other scripts:
 
 ```bash
-# Generate native projects (required after cloning or changing plugins/native deps)
-npx expo prebuild --clean
-
-# iOS
-npx expo run:ios
-
-# Android
-npx expo run:android
+npm run typecheck
+npm run lint
+npm test
 ```
 
-### Other scripts
+## Mock data or Firebase
 
 ```bash
-npm run lint          # ESLint check
-npm run lint:fix      # ESLint auto-fix
-npm run format        # Prettier format all files
+EXPO_PUBLIC_DATA_SOURCE=mock       # the default
+EXPO_PUBLIC_DATA_SOURCE=firebase
 ```
 
----
+The setting is read in `src/library/dataSource.ts` and nowhere else. Screens, hooks, queries and
+repositories are the same in both modes.
 
-## Architecture
+In mock mode the app starts signed in as Mara, in the house "Ours" with Dev. Mock sign in takes any
+finished email with a password of 8 or more characters; the password `wrongpass` shows the wrong
+password state.
 
-Nestled follows **Clean Architecture** with the **Repository Pattern**. Every feature is self-contained and structured in four layers: Domain → Data → State → Hook/Screen.
+Firebase is not switched on yet. Before it is: write and test the security rules on the emulator,
+turn on Email/Password sign in, then set the variable and rebuild. The Firebase project is
+`nestled-d3ed5`, and the config files are in `src/library/firebase/configuration`.
 
-```
-feature/
-├── domain/          # What the feature knows about (types, contracts)
-│   ├── entities/    # TypeScript interfaces for domain objects
-│   └── repository/  # Repository interface (IXxxRepository)
-├── data/            # How the feature fetches data (Firestore implementation)
-│   └── repository/  # Concrete repository implementation
-├── state/           # Zustand slice (actions + state shape)
-├── hook/            # React hook — the screen's only entry point to data
-├── components/      # Feature-specific UI components
-├── screen/          # Screen component(s)
-└── index.ts         # Barrel export for the feature's public API
-```
+## Development tools
 
-### Dependency rule
+- **Panel:** long press the house name on Home. See the app as either person, let Dev join, empty
+  the house, slow loading, show an error, or start again from welcome.
+- **Gallery:** `/gallery` shows every component on paper and ink, at normal and largest text.
+- **Start route:** `EXPO_PUBLIC_START_ROUTE=/gallery npx expo start` opens straight on a route.
 
-Dependencies only point **inward**:
+None of these are in a release build.
+
+## Structure
 
 ```
-Screen → Hook → State → Data → Domain
-                                  ↑
-                          nothing depends on this
+app/                      routes only, each file re-exports a screen
+  (getting-in)/           welcome, tour, sign-in, house, confirm, first-time, invite, pick, seed
+  (tabs)/                 home, list, money
+  ...                     shop, aisle, live, put-away, add, sweep, item-history, write-note,
+                          notifications, settings, total, bill, split, settle, question
+src/
+  features/
+    onboarding/  account/  house/  groceries/  notes/  money/  home/
+  library/
+    design/  database/  auth/  query/  session/  haptics/  storage/  error/
+    money/  time/  text/  activity/  navigation/
+  mocks/                  all sample data
+  development/            panel and gallery
+design/                   reference only: design-source.html and screens/*.jpg
 ```
 
-- **Domain** has zero dependencies on anything else. It just defines interfaces.
-- **Data** implements those interfaces against Firestore (or any backend).
-- **State** (Zustand slice) calls the data layer and manages loading/error/data.
-- **Hook** wraps the store — screens never import from `state/` directly.
-- **Screen** only imports from the hook. It has no knowledge of Firestore, Zustand, or repositories.
-
-Swapping out Firestore for a REST API means touching only `data/repository/`. Nothing else changes.
-
----
-
-## Repository Pattern
-
-Each feature defines a contract and an implementation separately.
-
-**1. Repository interface** — `domain/repository/IXxxRepository.ts`
-
-```typescript
-export interface ICartRepository {
-  getCartItems(familyId: string): Promise<CartItem[]>;
-  addToCart(input: AddToCartInput): Promise<CartItem>;
-  removeFromCart(itemId: string): Promise<void>;
-}
-```
-
-**2. Concrete implementation** — `data/repository/XxxRepository.ts`
-
-```typescript
-export const cartRepository: ICartRepository = {
-  async getCartItems(familyId) {
-    const docs = await queryCollection<FirestoreCartItem>(COLLECTION, [
-      queryHelpers.where('familyId', '==', familyId),
-    ]);
-    return docs.map(mapCartItem);
-  },
-};
-```
-
-Each implementation handles Firestore → domain type mapping. Firestore document types are private to the data layer — domain entities are never aware of them.
-
-**3. Zustand slice calls the repository** — `state/slice.ts`
-
-```typescript
-fetchCartItems: async () => {
-  set(state => { state.cart.isLoading = true; });
-  try {
-    const items = await cartRepository.getCartItems(get().cart.currentFamilyId);
-    set(state => { state.cart.cartItems = items; });
-  } catch (error) {
-    set(state => { state.cart.error = error.message; });
-  } finally {
-    set(state => { state.cart.isLoading = false; });
-  }
-},
-```
-
-**4. Hook exposes a clean API to screens** — `hook/useXxx.ts`
-
-```typescript
-export function useCart() {
-  const cartItems = useAppStore(state => state.cart.cartItems);
-  const addToCart = useAppStore(state => state.cart.addToCart);
-  return { cartItems, addToCart, ... };
-}
-```
-
----
-
-## Folder Structure
+Inside a feature, only the folders it needs:
 
 ```
-nestled-app/
-├── app/                              # Expo Router — navigation structure only
-│   ├── _layout.tsx                   # Root layout (providers, font loading, hydration)
-│   ├── index.tsx                     # Auth routing guard
-│   ├── (tabs)/                       # Authenticated tab group
-│   │   ├── _layout.tsx               # Tab bar config
-│   │   ├── home/index.tsx            # → HomeScreen
-│   │   ├── cart/index.tsx            # → CartScreen
-│   │   ├── inventory/index.tsx       # → InventoryScreen
-│   │   └── letters/index.tsx         # → LettersScreen
-│   └── (unauthenticated)/            # Pre-auth screens
-│       ├── _layout.tsx
-│       ├── login.tsx                 # → LoginScreen
-│       └── onboarding.tsx            # → OnboardingScreen
-│
-├── src/
-│   ├── features/                     # One folder per product feature
-│   │   ├── cart/                     # Shopping list
-│   │   ├── home/                     # Grocery catalog
-│   │   ├── inventory/                # Household inventory
-│   │   ├── letters/                  # Family messages
-│   │   ├── login/                    # Authentication
-│   │   └── onboarding/               # First-run onboarding flow
-│   │
-│   ├── library/                      # Shared, feature-agnostic utilities
-│   │   ├── design/                   # Design system
-│   │   │   ├── components/           # Shared UI components
-│   │   │   │   ├── Core/             # NestledButton, NestledText, NestledTextInput
-│   │   │   │   ├── AppBar/           # Top bar with family selector
-│   │   │   │   ├── Screen/           # Safe area wrapper
-│   │   │   │   └── Tab/              # Custom tab bar components
-│   │   │   ├── hooks/                # useTheme
-│   │   │   ├── providers/            # ThemeProvider
-│   │   │   └── theme/                # colors, typography, spacing, radius, shadows
-│   │   ├── error/                    # AppError class, Result<T> type, error codes
-│   │   ├── firebase/                 # Firestore client helpers
-│   │   ├── state/                    # createStore wrapper, Zustand types
-│   │   ├── storage/                  # expo-secure-store wrapper
-│   │   └── toast/                    # showToast API + toast config
-│   │
-│   ├── navigation/                   # Route constants, useAppRouter
-│   │
-│   └── state/                        # Global app store composition
-│       ├── useAppStore.ts            # The single Zustand store
-│       ├── createSlices.ts           # Composes all feature slices into AppState
-│       ├── appStateSlice.ts          # app.authenticated, app.onboarded flags
-│       └── hydrate.ts                # Reads SecureStore → populates store on boot
-│
-├── assets/                           # Icons, images, fonts
-├── plugins/                          # Custom Expo config plugins
-│   └── withFmtFix.js                 # Patches Podfile for fmt/Xcode 15 compatibility
-│
-├── app.config.ts                     # Expo config (plugins, bundle IDs, Firebase paths)
-├── tsconfig.json                     # TypeScript config (strict, path aliases)
-├── eslint.config.cjs                 # ESLint flat config
-└── .prettierrc                       # Prettier config
+domain/                   types and rules, plain TypeScript
+data/                     one repository per collection, plus batches across collections
+query/                    keys, query options, mutations
+screens/<name>/           the screen, one hook for it, components only it uses
+components/               shared by two or more screens of the feature
+index.ts                  its public door
 ```
 
----
+Import rules: app imports features, features import library, library imports neither. Features do
+not import each other, except `home`, which puts groceries, notes, money and house together.
 
-## Global State
+## Data
 
-All state lives in a single Zustand store (`useAppStore`) composed from per-feature slices.
+- Anything from the database is a TanStack query built with `liveQueryOptions`. It is never copied
+  into Zustand or SecureStore.
+- List actions never wait for the server and never show a spinner. Errors show a toast.
+- Writes to more than one document use a batch.
+- Items on the list and in the kitchen use the id `familyId` plus the normalised name, so both
+  phones adding milk make one row.
+- Money is rupees only, stored as whole paise, shown with `formatMoney`.
 
-```
-useAppStore
-├── app         → AppStateSlice     (authenticated, onboarded)
-├── auth        → AuthSlice         (login form state, loading)
-├── home        → HomeSlice         (grocery catalog, search, category filter)
-├── cart        → CartSlice         (shopping list, members, suggested items)
-├── inventory   → InventorySlice    (household items by room)
-└── letters     → LettersSlice      (family messages)
-```
+## Design
 
-**Defining a slice:**
+Paper and ink. Oxblood means it needs you, ink means fine, chrome means you can press it. The
+tokens and components are in `src/library/design`. `design/design-source.html` is the playable
+design and the source of truth for copy, sizes and behaviour.
 
-```typescript
-// src/features/xxx/state/slice.ts
-import type { CreateSlice } from '@src/library/state';
-import type { AppState } from '@src/state/createSlices';
+## For Claude
 
-export interface XxxSlice {
-  items: Item[];
-  isLoading: boolean;
-  error: string | null;
-  fetchItems: () => Promise<void>;
-}
-
-export const createXxxSlice: CreateSlice<XxxSlice, AppState> = set => ({
-  items: [],
-  isLoading: false,
-  error: null,
-  fetchItems: async () => { ... },
-});
-```
-
-**Immer** is enabled globally via `createStore` — mutate state directly inside `set()`:
-
-```typescript
-set(state => {
-  state.cart.cartItems.push(newItem);   // direct mutation — Immer handles immutability
-});
-```
-
----
-
-## Firestore Client
-
-`src/library/firebase/firestore/client.ts` exposes a thin typed wrapper around `@react-native-firebase/firestore`:
-
-```typescript
-getCollection<T>(path)                        // fetch all docs
-getDocById<T>(path, id)                       // fetch single doc
-queryCollection<T>(path, constraints)         // fetch with filters
-addDocument<T>(path, data)                    // add doc, returns id
-updateDocument(path, id, data)                // partial update
-deleteDocument(path, id)                      // delete
-
-queryHelpers.where(field, op, value)
-queryHelpers.orderBy(field, direction)
-queryHelpers.limit(n)
-```
-
-All return typed `WithId<T>` — domain type merged with Firestore `id`.
-
----
-
-## Path Aliases
-
-Defined in `tsconfig.json`:
-
-```typescript
-import { NestledButton } from '@components';            // src/library/design/components
-import { useTheme } from '@library/design/hooks';       // src/library/design/hooks
-import { useAppStore } from '@src/state';               // src/state
-import { showToast } from '@src/library/toast';         // src/library/toast
-import { cartRepository } from '@/features/cart/data';  // src/ root via @/
-```
-
----
-
-## Adding a New Feature
-
-1. Create `src/features/<name>/` with the standard folder structure
-2. Define entities in `domain/entities/`
-3. Define the repository interface in `domain/repository/IXxxRepository.ts`
-4. Implement it in `data/repository/XxxRepository.ts` using the Firestore client
-5. Create the Zustand slice in `state/slice.ts`
-6. Register the slice in `src/state/createSlices.ts` (add to `AppState` + `createSlices`)
-7. Create `hook/useXxx.ts` — selects from store, exposes the screen's API
-8. Build `screen/XxxScreen.tsx` — imports only from the hook
-9. Add the route in `app/(tabs)/<name>/index.tsx`:
-   ```typescript
-   export { XxxScreen as default } from '@src/features/xxx/screen';
-   ```
-10. Export the public API from `index.ts`
-
----
-
-## Design System
-
-All shared UI components and tokens live in `src/library/design/`.
-
-**Theme tokens:**
-
-```typescript
-import { useTheme } from '@library/design/hooks';
-
-const { theme } = useTheme();
-// theme.colors.primary
-// theme.spacing.md
-// theme.typography.body1
-// theme.radius.md
-// theme.shadows.card
-```
-
-**Core components:**
-
-```typescript
-import { NestledButton, NestledText, NestledTextInput } from '@components';
-
-<NestledText variant="h2">Title</NestledText>
-<NestledButton variant="solid" size="large" onPress={submit}>Submit</NestledButton>
-<NestledTextInput label="Email" value={email} onChangeText={setEmail} />
-```
-
----
-
-## Feature Status
-
-| Feature | Domain | Data (Firestore) | State | Screen |
-|---|---|---|---|---|
-| Home — grocery catalog | ✅ | ✅ | ✅ | ✅ |
-| Cart — shopping list | ✅ | ✅ | ✅ | ✅ |
-| Inventory | ✅ | stub (mock data) | ✅ | ✅ |
-| Login / Auth | ✅ | stub (mock) | ✅ | ✅ |
-| Onboarding | ✅ | static (no backend) | n/a | ✅ |
-| Letters | ✅ | ✅ | ✅ | stub |
+`CLAUDE.md` has the rules. `.claude/skills` has five skills: architecture, new feature, data,
+design system and check.

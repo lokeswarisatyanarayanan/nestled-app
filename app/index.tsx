@@ -1,43 +1,34 @@
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { Redirect, type Href } from 'expo-router';
 
-import { Redirect } from 'expo-router';
-
-import { useSessionState } from '@src/library/session/useSessionState';
-import { useAppStore } from '@src/state';
-
-import { developmentStartRoute } from '@/development/developmentStartRoute';
+import { takeDevelopmentStartRoute } from '@/development/developmentStartRoute';
+import { HouseLoaderScreen } from '@/library/design/components/feedback/HouseLoaderScreen';
+import { useSessionState } from '@/library/session/useSessionState';
+import { useAppStore } from '@/library/state/useAppStore';
 
 export default function Index() {
   const { status } = useSessionState();
   const onboarded = useAppStore(state => state.app.onboarded);
 
+  if (status === 'loading') {
+    return <HouseLoaderScreen message="Opening the house" />;
+  }
+
+  const developmentStartRoute = takeDevelopmentStartRoute();
   if (developmentStartRoute) {
     return <Redirect href={developmentStartRoute} />;
   }
 
   if (!onboarded) {
-    return <Redirect href="/(unauthenticated)/onboarding" />;
+    return <Redirect href={'/(getting-in)/welcome' as Href} />;
   }
 
-  if (status === 'loading') {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
+  if (status === 'signedOut') {
+    return <Redirect href={'/(getting-in)/sign-in' as Href} />;
   }
 
-  if (status !== 'ready') {
-    return <Redirect href="/(unauthenticated)/login" />;
+  if (status === 'withoutHouse') {
+    return <Redirect href={'/(getting-in)/house' as Href} />;
   }
 
   return <Redirect href="/(tabs)/home" />;
 }
-
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});

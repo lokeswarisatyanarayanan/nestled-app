@@ -1,2 +1,10 @@
+export type { House } from './domain/House';
+export { facesForHouse, type HouseFace } from './domain/houseFaces';
 export type { HouseMember } from './domain/HouseMember';
+export { houseMembersQueryOptions } from './query/houseMembersQueryOptions';
+export { houseQueryOptions } from './query/houseQueryOptions';
 export { membershipQueryOptions } from './query/membershipQueryOptions';
+export { ConfirmHouseScreen } from './screens/confirm/ConfirmHouseScreen';
+export { InviteScreen } from './screens/invite/InviteScreen';
+export { HouseScreen } from './screens/makeOrJoin/HouseScreen';
+export { SettingsScreen } from './screens/settings/SettingsScreen';

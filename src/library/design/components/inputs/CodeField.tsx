@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useShake } from '../../motion/useShake';
-import { colors } from '../../theme/colors';
+import { colors, surfaceColors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
 import { shadows } from '../../theme/shadows';
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: layout.control.codeCell,
     borderWidth: layout.border.medium,
-    borderColor: colors.border.field,
+    borderColor: surfaceColors.paper.fieldBorder,
     borderRadius: radius.medium,
     backgroundColor: colors.label.background,
     alignItems: 'center',

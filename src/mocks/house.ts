@@ -23,6 +23,7 @@ export const MOCK_FAMILY_CODES = [
     familyId: MOCK_FAMILY_ID,
     familyName: 'Ours',
     createdByName: MARA_FULL_NAME,
+    houseCreatedAt: daysAgo(3),
   },
 ];
 

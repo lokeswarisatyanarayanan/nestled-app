@@ -1,8 +1,18 @@
 import React, { createContext } from 'react';
 
+export interface SessionPerson {
+  userId: string;
+  name: string;
+  initial: string;
+  faceTone: 'needsYou' | 'fine';
+}
+
 export interface CurrentSession {
   userId: string;
   familyId: string;
+  houseName: string;
+  me: SessionPerson;
+  other: SessionPerson | null;
 }
 
 export type SessionStatus = 'loading' | 'signedOut' | 'withoutHouse' | 'ready';

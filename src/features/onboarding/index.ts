@@ -1,3 +1,2 @@
-export * from './domain';
-export { OnboardingScreen } from './screen';
-export { useOnboarding } from './hook';
+export { TourScreen } from './screens/tour/TourScreen';
+export { WelcomeScreen } from './screens/welcome/WelcomeScreen';

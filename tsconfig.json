@@ -4,39 +4,8 @@
     "strict": true,
     "paths": {
       "@/*": ["./src/*"],
-      "@src/*": ["./src/*"],
-      "@app/*": ["./app/*"],
-      "@assets/*": ["./assets/*"],
-      "@library/*": ["./src/library/*"],
-
-      "@components": ["./src/library/design/components/index.ts"],
-      "@components/*": ["./src/library/design/components/*"],
-
-      "@core": ["./src/library/design/components/Core/index.ts"],
-      "@core/*": ["./src/library/design/components/Core/*"],
-
-      "@providers": ["./src/library/design/providers/index.ts"],
-      "@providers/*": ["./src/library/design/providers/*"],
-
-      "@theme": ["./src/library/design/theme/index.ts"],
-      "@theme/*": ["./src/library/design/theme/*"],
-
-      "@utils": ["./src/library/utils/index.ts"],
-      "@utils/*": ["./src/library/utils/*"],
-
-      "@api": ["./src/library/api/index.ts"],
-      "@api/*": ["./src/library/api/*"],
-
-      "@state": ["./src/library/state/index.ts"],
-      "@state/*": ["./src/library/state/*"],
-
-      "@storage": ["./src/library/storage/index.ts"],
-      "@storage/*": ["./src/library/storage/*"],
-
-      "@navigation": ["./src/navigation/index.ts"],
-      "@navigation/*": ["./src/navigation/*"]
+      "@assets/*": ["./assets/*"]
     },
-    "typeRoots": ["src/library/types", "./node_modules/@types"],
     "types": ["jest"],
     "jsx": "react-native",
     "esModuleInterop": true,

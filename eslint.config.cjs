@@ -83,6 +83,51 @@ module.exports = [
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'react/react-in-jsx-scope': 'off',
       'react-native/no-raw-text': 'off',
+      'import/no-cycle': ['error', { ignoreExternal: true }],
+      'import/no-restricted-paths': [
+        'error',
+        {
+          zones: [
+            {
+              target: './src/library',
+              from: ['./src/features', './app', './src/development'],
+              message: 'Library imports neither features nor routes.',
+            },
+            {
+              target: './src/library/!(navigation)/**/*',
+              from: './src/mocks',
+              message: 'Only app and development start the mocks.',
+            },
+            {
+              target: './src/features',
+              from: ['./app', './src/development'],
+              message: 'Features import library only.',
+            },
+            ...['onboarding', 'account', 'house', 'groceries', 'notes', 'money'].map(feature => ({
+              target: `./src/features/${feature}`,
+              from: './src/features',
+              except: [`./${feature}`],
+              message: 'Features do not import each other. Only home puts them together.',
+            })),
+            {
+              target: './src/features/home',
+              from: ['./src/features/onboarding', './src/features/account'],
+              message: 'Home may import groceries, notes, money and house only.',
+            },
+            {
+              target: './src/features',
+              from: './src/features/home',
+              except: ['../home'],
+              message: 'Nothing imports home.',
+            },
+            {
+              target: ['./src', './app'],
+              from: './design',
+              message: 'design/ is reference only.',
+            },
+          ],
+        },
+      ],
       'import/order': [
         'warn',
         {

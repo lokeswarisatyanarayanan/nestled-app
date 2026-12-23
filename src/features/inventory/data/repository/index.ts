@@ -1,1 +1,0 @@
-export { inventoryRepository } from './InventoryRepository';
