@@ -9,11 +9,11 @@ export function useComponentStyles() {
   return {
     illustration: StyleSheet.create({
       card: {
-        backgroundColor: theme.colors.palette.white,
+        backgroundColor: theme.colors.palette.label,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: layout.border.thick,
-        borderColor: theme.colors.palette.pink200,
+        borderColor: theme.colors.palette.card,
         ...theme.shadows.large,
       },
     }),

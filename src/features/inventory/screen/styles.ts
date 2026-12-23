@@ -37,7 +37,7 @@ export function useStyles() {
         borderRadius: theme.radius.xlarge,
         padding: theme.spacing.medium,
         // Softer shadow
-        shadowColor: theme.colors.palette.black,
+        shadowColor: theme.colors.palette.ink,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.04,
         shadowRadius: 8,

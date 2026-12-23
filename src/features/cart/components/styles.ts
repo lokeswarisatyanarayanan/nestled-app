@@ -14,7 +14,7 @@ export function useComponentStyles() {
         borderRadius: theme.radius.large,
         padding: theme.spacing.medium,
         marginBottom: theme.spacing.medium,
-        shadowColor: theme.colors.palette.black,
+        shadowColor: theme.colors.palette.ink,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.06,
         shadowRadius: 4,
@@ -48,7 +48,7 @@ export function useComponentStyles() {
       },
       quantityButton: {
         padding: theme.spacing.xsmall,
-        backgroundColor: theme.colors.palette.pink100,
+        backgroundColor: theme.colors.palette.label,
         borderRadius: theme.radius.medium,
       },
       quantity: {
@@ -65,7 +65,7 @@ export function useComponentStyles() {
         alignItems: 'center',
       },
       memberInitials: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
         fontWeight: '700',
         fontSize: 11,
       },
@@ -74,7 +74,7 @@ export function useComponentStyles() {
     modeToggle: StyleSheet.create({
       container: {
         flexDirection: 'row',
-        backgroundColor: theme.colors.palette.pink100,
+        backgroundColor: theme.colors.palette.label,
         borderRadius: theme.radius.pill,
         padding: theme.spacing.xxsmall,
         gap: theme.spacing.xxsmall,
@@ -95,7 +95,7 @@ export function useComponentStyles() {
         fontWeight: '600',
       },
       pillTextActive: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
       },
     }),
 
@@ -131,7 +131,7 @@ export function useComponentStyles() {
         fontWeight: '600',
       },
       chipTextSelected: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
       },
     }),
 
@@ -141,7 +141,7 @@ export function useComponentStyles() {
         borderRadius: theme.radius.large,
         padding: theme.spacing.medium,
         marginBottom: theme.spacing.large,
-        shadowColor: theme.colors.palette.black,
+        shadowColor: theme.colors.palette.ink,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.12,
         shadowRadius: 12,
@@ -156,7 +156,7 @@ export function useComponentStyles() {
         width: 28,
         height: 28,
         borderRadius: 14,
-        backgroundColor: theme.colors.palette.pink100,
+        backgroundColor: theme.colors.palette.label,
         justifyContent: 'center',
         alignItems: 'center',
       },
@@ -187,13 +187,13 @@ export function useComponentStyles() {
         paddingBottom: theme.spacing.medium,
       },
       containerPickedUp: {
-        backgroundColor: theme.colors.palette.pink50,
+        backgroundColor: theme.colors.palette.label,
         marginHorizontal: -theme.spacing.medium,
         paddingHorizontal: theme.spacing.medium,
         borderRadius: theme.radius.medium,
       },
       containerAssigned: {
-        backgroundColor: theme.colors.palette.pink50,
+        backgroundColor: theme.colors.palette.label,
         marginHorizontal: -theme.spacing.medium,
         paddingHorizontal: theme.spacing.medium,
         borderRadius: theme.radius.medium,
@@ -248,7 +248,7 @@ export function useComponentStyles() {
       },
       quantityButton: {
         padding: theme.spacing.xsmall,
-        backgroundColor: theme.colors.palette.pink100,
+        backgroundColor: theme.colors.palette.label,
         borderRadius: theme.radius.medium,
       },
       quantity: {
@@ -315,7 +315,7 @@ export function useComponentStyles() {
         backgroundColor: theme.colors.background.card,
         borderRadius: theme.radius.medium,
         borderWidth: 1.5,
-        borderColor: theme.colors.palette.neutral400,
+        borderColor: theme.colors.palette.quiet,
         padding: theme.spacing.small,
         color: theme.colors.text.primary,
         fontSize: 13,
@@ -333,14 +333,14 @@ export function useComponentStyles() {
       doneButtonText: {
         fontSize: 12,
         fontWeight: '600',
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
       },
     }),
 
     noteSheet: StyleSheet.create({
       overlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+        backgroundColor: theme.colors.background.overlay,
         justifyContent: 'flex-end',
       },
       keyboardView: {
@@ -392,7 +392,7 @@ export function useComponentStyles() {
         marginBottom: theme.spacing.small,
       },
       input: {
-        backgroundColor: theme.colors.palette.pink50,
+        backgroundColor: theme.colors.palette.label,
         borderRadius: theme.radius.medium,
         padding: theme.spacing.medium,
         color: theme.colors.text.primary,
@@ -408,7 +408,7 @@ export function useComponentStyles() {
         flex: 1,
         paddingVertical: theme.spacing.medium,
         borderRadius: theme.radius.medium,
-        backgroundColor: theme.colors.palette.pink50,
+        backgroundColor: theme.colors.palette.label,
         alignItems: 'center',
       },
       cancelText: {
@@ -423,7 +423,7 @@ export function useComponentStyles() {
         alignItems: 'center',
       },
       saveText: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
         fontWeight: '600',
       },
     }),
@@ -489,7 +489,7 @@ export function useComponentStyles() {
     shareSheet: StyleSheet.create({
       overlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.4)',
+        backgroundColor: theme.colors.background.overlay,
         justifyContent: 'flex-end',
       },
       sheet: {
@@ -526,7 +526,7 @@ export function useComponentStyles() {
         paddingVertical: theme.spacing.medium,
         paddingHorizontal: theme.spacing.large,
         borderRadius: theme.radius.large,
-        backgroundColor: theme.colors.palette.pink50,
+        backgroundColor: theme.colors.palette.label,
         minWidth: 90,
       },
       avatar: {
@@ -538,7 +538,7 @@ export function useComponentStyles() {
         marginBottom: theme.spacing.small,
       },
       avatarText: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
         fontWeight: '700',
         fontSize: 16,
       },
@@ -555,7 +555,7 @@ export function useComponentStyles() {
       cancelButton: {
         paddingVertical: theme.spacing.medium,
         borderRadius: theme.radius.medium,
-        backgroundColor: theme.colors.palette.pink100,
+        backgroundColor: theme.colors.palette.label,
         alignItems: 'center',
       },
       cancelText: {

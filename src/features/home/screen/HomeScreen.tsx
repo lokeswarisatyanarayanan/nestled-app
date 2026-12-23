@@ -5,7 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { NestledText } from '@components/Core/NestledText';
 import { NestledTextInput } from '@components/Core/NestledTextInput';
-import { AppHeader, GradientBackground } from '@library/design/components';
+import { AppHeader, PaperBackground } from '@library/design/components';
 import type { Family } from '@library/design/components';
 
 import { useTheme } from '@/library';
@@ -49,14 +49,13 @@ function HomeScreen() {
   }, []);
 
   return (
-    <GradientBackground>
+    <PaperBackground>
       <AppHeader
         currentFamily={currentFamily}
         families={MOCK_FAMILIES}
         onFamilyChange={setCurrentFamily}
         onProfilePress={() => {}}
         profileInitials="S"
-        profileColor="#e86d92"
         style={styles.header}
       />
 
@@ -112,7 +111,7 @@ function HomeScreen() {
           />
         </View>
       </View>
-    </GradientBackground>
+    </PaperBackground>
   );
 }
 

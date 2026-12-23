@@ -1,0 +1,16 @@
+import * as Haptics from 'expo-haptics';
+
+function play(effect: () => Promise<void>): void {
+  effect().catch(() => undefined);
+}
+
+export const haptics = {
+  select: () => play(() => Haptics.selectionAsync()),
+  light: () => play(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
+  medium: () => play(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
+  success: () => play(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
+  warning: () => play(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)),
+  error: () => play(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)),
+};
+
+export type HapticName = keyof typeof haptics;

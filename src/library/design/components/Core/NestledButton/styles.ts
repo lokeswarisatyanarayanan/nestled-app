@@ -1,28 +1,30 @@
 import { StyleSheet } from 'react-native';
 
-import type { Theme } from '@theme';
+import { layout, type Theme } from '@theme';
 
 import type { ButtonSize } from './types';
 
-export const createButtonStyles = (theme: Theme, size: ButtonSize = 'medium') => {
+export const createButtonStyles = (theme: Theme, size: ButtonSize = 'large') => {
+  const { palette } = theme.colors;
+
   const sizeStyles = {
     small: {
-      paddingVertical: theme.spacing.small,
-      paddingHorizontal: theme.spacing.medium,
-      fontSize: theme.typography.sizes.small,
-      borderRadius: theme.radius.small,
+      minHeight: layout.control.small,
+      paddingHorizontal: theme.spacing.large - 1,
+      fontSize: theme.typography.sizes.medium,
+      borderRadius: theme.radius.control,
     },
     medium: {
-      paddingVertical: theme.spacing.medium,
+      minHeight: layout.control.medium,
       paddingHorizontal: theme.spacing.large,
-      fontSize: theme.typography.sizes.medium,
+      fontSize: theme.typography.sizes.large,
       borderRadius: theme.radius.medium,
     },
     large: {
-      paddingVertical: theme.spacing.large,
-      paddingHorizontal: theme.spacing.xlarge,
-      fontSize: theme.typography.sizes.large,
-      borderRadius: theme.radius.large,
+      minHeight: layout.control.large,
+      paddingHorizontal: theme.spacing.large,
+      fontSize: theme.typography.sizes.xlarge,
+      borderRadius: theme.radius.medium,
     },
   };
 
@@ -33,65 +35,82 @@ export const createButtonStyles = (theme: Theme, size: ButtonSize = 'medium') =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
+      minHeight: currentSize.minHeight,
       borderRadius: currentSize.borderRadius,
-      paddingVertical: currentSize.paddingVertical,
+      borderWidth: layout.border.medium,
+      borderColor: palette.transparent,
+      paddingVertical: theme.spacing.small,
       paddingHorizontal: currentSize.paddingHorizontal,
+    },
+    content: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing.small + theme.spacing.xxsmall,
+      flexShrink: 1,
     },
     fullWidth: {
       width: '100%',
     },
     solid: {
-      backgroundColor: theme.colors.button.primary,
-      ...theme.shadows.small,
-    },
-    secondary: {
-      backgroundColor: theme.colors.palette.pink100,
-      ...theme.shadows.small,
-    },
-    danger: {
-      backgroundColor: theme.colors.palette.red500,
-      ...theme.shadows.small,
-    },
-    success: {
-      backgroundColor: theme.colors.palette.green500,
-      ...theme.shadows.small,
+      backgroundColor: palette.ink,
+      borderColor: palette.ink,
     },
     outlined: {
-      borderWidth: 1.5,
-      borderColor: theme.colors.button.primary,
-      backgroundColor: 'transparent',
+      backgroundColor: palette.transparent,
+      borderColor: palette.ink,
+    },
+    outlinedOnDark: {
+      backgroundColor: palette.transparent,
+      borderColor: palette.bone,
+    },
+    attention: {
+      backgroundColor: palette.oxblood,
+      borderColor: palette.oxblood,
+    },
+    danger: {
+      backgroundColor: palette.transparent,
+    },
+    light: {
+      backgroundColor: palette.bone,
+      borderColor: palette.bone,
     },
     link: {
-      backgroundColor: 'transparent',
+      backgroundColor: palette.transparent,
       paddingHorizontal: 0,
     },
     text: {
-      fontFamily: theme.typography.fonts.primary.bold,
+      fontFamily: theme.typography.fonts.primary.semiBold,
       fontSize: currentSize.fontSize,
+      textAlign: 'center',
+      flexShrink: 1,
     },
     solidText: {
-      color: theme.colors.button.text,
-    },
-    secondaryText: {
-      color: theme.colors.button.primary,
-    },
-    dangerText: {
-      color: theme.colors.palette.white,
-    },
-    successText: {
-      color: theme.colors.palette.white,
+      color: palette.bone,
     },
     outlinedText: {
-      color: theme.colors.button.primary,
+      color: palette.ink,
+    },
+    outlinedOnDarkText: {
+      color: palette.bone,
+    },
+    attentionText: {
+      color: palette.bone,
+    },
+    dangerText: {
+      color: palette.oxblood,
+    },
+    dangerOnDarkText: {
+      color: palette.blushOnInk,
+    },
+    lightText: {
+      color: palette.ink,
     },
     linkText: {
-      color: theme.colors.button.primary,
-    },
-    icon: {
-      marginHorizontal: theme.spacing.xsmall,
+      color: palette.oxblood,
     },
     disabled: {
-      opacity: 0.6,
+      opacity: 0.5,
     },
   });
 };

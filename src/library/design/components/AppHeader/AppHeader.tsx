@@ -4,7 +4,7 @@ import { View, Pressable, Modal } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { NestledText } from '@components/Core/NestledText';
-import { layout } from '@library/design/theme';
+import { colors, layout } from '@library/design/theme';
 
 import { useHeaderStyles } from './styles';
 import type { AppHeaderProps, Family } from './types';
@@ -15,7 +15,7 @@ export function AppHeader({
   onFamilyChange,
   onProfilePress,
   profileInitials = 'U',
-  profileColor = '#e86d92',
+  profileColor = colors.meaning.needsYou,
   style,
 }: AppHeaderProps) {
   const { styles, theme } = useHeaderStyles();

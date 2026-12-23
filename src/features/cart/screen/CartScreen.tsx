@@ -4,7 +4,7 @@ import { View, ScrollView, Pressable, Linking } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { NestledText } from '@components/Core/NestledText';
-import { AppHeader, GradientBackground } from '@library/design/components';
+import { AppHeader, PaperBackground } from '@library/design/components';
 import type { Family } from '@library/design/components';
 import { layout } from '@library/design/theme';
 
@@ -159,7 +159,7 @@ function CartScreen() {
   const hasSuggestions = suggestedItems.length > 0;
 
   return (
-    <GradientBackground>
+    <PaperBackground>
       <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
         <AppHeader
           currentFamily={currentFamily}
@@ -167,7 +167,6 @@ function CartScreen() {
           onFamilyChange={setCurrentFamily}
           onProfilePress={() => {}}
           profileInitials="S"
-          profileColor="#e86d92"
           style={styles.header}
         />
 
@@ -271,7 +270,7 @@ function CartScreen() {
               { opacity: pressed ? layout.opacity.pressed : 1 },
             ]}
           >
-            <MaterialCommunityIcons name="send" size={18} color={theme.colors.palette.white} />
+            <MaterialCommunityIcons name="send" size={18} color={theme.colors.palette.bone} />
             <NestledText variant="body1" style={styles.shareFloatingButtonText}>
               Share ({selectedIds.size})
             </NestledText>
@@ -289,7 +288,7 @@ function CartScreen() {
             <MaterialCommunityIcons
               name="check-circle"
               size={20}
-              color={theme.colors.palette.white}
+              color={theme.colors.palette.bone}
             />
             <NestledText variant="body1" style={styles.finishButtonText}>
               Finish Shopping ({pickedUpCount})
@@ -305,7 +304,7 @@ function CartScreen() {
         onClose={() => setShowShareSheet(false)}
         onShare={handleShare}
       />
-    </GradientBackground>
+    </PaperBackground>
   );
 }
 

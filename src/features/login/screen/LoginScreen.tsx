@@ -22,7 +22,7 @@ import Animated, {
 import { NestledButton } from '@components/Core/NestledButton';
 import { NestledText } from '@components/Core/NestledText';
 import { NestledTextInput } from '@components/Core/NestledTextInput';
-import { GradientBackground } from '@library/design/components';
+import { PaperBackground } from '@library/design/components';
 import { layout } from '@library/design/theme';
 import { showToast } from '@src/library/toast';
 
@@ -252,7 +252,7 @@ function LoginScreen() {
   ];
 
   return (
-    <GradientBackground>
+    <PaperBackground>
       <View style={styles.container}>
         <View style={styles.topHeader}>
           <NestledText variant="h1" style={styles.heroTitleAccent}>
@@ -318,7 +318,7 @@ function LoginScreen() {
           />
         </Animated.View>
       </View>
-    </GradientBackground>
+    </PaperBackground>
   );
 }
 

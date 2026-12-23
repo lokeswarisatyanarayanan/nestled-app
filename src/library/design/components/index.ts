@@ -10,6 +10,21 @@ export type { BaseProps } from './Base/types';
 export { Screen } from './Screen';
 export type { ScreenProps } from './Screen/types';
 
-export { GradientBackground } from './GradientBackground';
+export { PaperBackground } from './PaperBackground';
+export type { BackgroundTone } from './PaperBackground';
+
+export { ReelLoader } from './ReelLoader';
+export { HouseLoader } from './HouseLoader';
+export { ChromeSkeleton, ChromeSkeletonList } from './ChromeSkeleton';
+export type { ChromeSkeletonShape } from './ChromeSkeleton';
+
+export { TickRow } from './TickRow';
+export type { TickRowProps } from './TickRow';
+
+export { LevelPicker, LevelPickerHeader } from './LevelPicker';
+export type { Level, LevelPickerProps } from './LevelPicker';
+
+export { CodeField } from './CodeField';
+export type { CodeFieldProps } from './CodeField';
 
 export * from './Core';

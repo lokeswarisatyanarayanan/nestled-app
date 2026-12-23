@@ -131,7 +131,7 @@ export const GroceryCard = memo(function GroceryCard({
               <MaterialCommunityIcons
                 name="cart"
                 size={layout.icon.xsmall}
-                color={theme.colors.palette.white}
+                color={theme.colors.palette.bone}
               />
               <NestledText variant="caption" style={styles.collapsedBadgeText}>
                 {quantity}
@@ -170,7 +170,7 @@ export const GroceryCard = memo(function GroceryCard({
             <MaterialCommunityIcons
               name="cart"
               size={layout.icon.xsmall}
-              color={theme.colors.palette.white}
+              color={theme.colors.palette.bone}
               style={styles.cartIcon}
             />
             <NestledText variant="caption" style={styles.quantityText}>

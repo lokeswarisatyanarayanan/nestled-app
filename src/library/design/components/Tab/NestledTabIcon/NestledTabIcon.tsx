@@ -12,7 +12,7 @@ import Animated, {
 
 import { NestledText } from '@components/Core';
 import { useTheme } from '@library/design/hooks';
-import { layout, animation } from '@library/design/theme';
+import { layout, animation, typography } from '@library/design/theme';
 
 import { tabIconStyles } from './styles';
 
@@ -52,7 +52,7 @@ export function NestledTabIcon({ routeName, focused }: NestledTabIconProps) {
     textAlign: 'center' as const,
     minWidth: layout.tabBar.labelWidth.min,
     maxWidth: layout.tabBar.labelWidth.max,
-    fontFamily: focused ? 'Quicksand_600SemiBold' : 'Quicksand_400Regular',
+    fontFamily: focused ? typography.fonts.primary.semiBold : typography.fonts.primary.regular,
   };
 
   const triggerAnimation = () => {

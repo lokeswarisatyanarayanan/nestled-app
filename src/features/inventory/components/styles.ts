@@ -66,13 +66,13 @@ export function useComponentStyles() {
         borderRadius: 4,
       },
       stateConfident: {
-        backgroundColor: theme.colors.palette.green500,
+        backgroundColor: theme.colors.palette.ink,
       },
       stateLow: {
-        backgroundColor: theme.colors.palette.warning500,
+        backgroundColor: theme.colors.palette.oxblood,
       },
       stateOut: {
-        backgroundColor: theme.colors.palette.neutral400,
+        backgroundColor: theme.colors.palette.quiet,
       },
     }),
 
@@ -85,7 +85,7 @@ export function useComponentStyles() {
         paddingHorizontal: theme.spacing.medium,
         alignItems: 'center',
         // Softer shadow
-        shadowColor: theme.colors.palette.black,
+        shadowColor: theme.colors.palette.ink,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.04,
         shadowRadius: 8,
@@ -95,7 +95,7 @@ export function useComponentStyles() {
         width: 56,
         height: 56,
         borderRadius: 28,
-        backgroundColor: theme.colors.palette.pink50,
+        backgroundColor: theme.colors.palette.label,
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: theme.spacing.medium,
@@ -135,7 +135,7 @@ export function useComponentStyles() {
         paddingBottom: theme.spacing.small,
         paddingHorizontal: theme.spacing.medium,
         // Softer shadow
-        shadowColor: theme.colors.palette.black,
+        shadowColor: theme.colors.palette.ink,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.04,
         shadowRadius: 8,
@@ -156,7 +156,7 @@ export function useComponentStyles() {
         width: 32,
         height: 32,
         borderRadius: 16,
-        backgroundColor: theme.colors.palette.pink50,
+        backgroundColor: theme.colors.palette.label,
         justifyContent: 'center',
         alignItems: 'center',
       },
@@ -193,7 +193,7 @@ export function useComponentStyles() {
     actionSheet: StyleSheet.create({
       overlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        backgroundColor: theme.colors.background.overlay,
         justifyContent: 'flex-end',
       },
       sheet: {
@@ -255,9 +255,9 @@ export function useComponentStyles() {
         paddingVertical: theme.spacing.small + 2,
         paddingHorizontal: theme.spacing.medium,
         borderRadius: theme.radius.large,
-        backgroundColor: theme.colors.palette.neutral50,
+        backgroundColor: theme.colors.palette.label,
         borderWidth: 1,
-        borderColor: theme.colors.palette.neutral100,
+        borderColor: theme.colors.palette.label,
       },
       optionChipSelected: {
         backgroundColor: theme.colors.button.primary,
@@ -269,7 +269,7 @@ export function useComponentStyles() {
         fontSize: 13,
       },
       optionTextSelected: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
       },
       hideButton: {
         flexDirection: 'row',
@@ -278,7 +278,7 @@ export function useComponentStyles() {
         gap: theme.spacing.small,
         paddingVertical: theme.spacing.medium,
         borderRadius: theme.radius.large,
-        backgroundColor: theme.colors.palette.neutral50,
+        backgroundColor: theme.colors.palette.label,
         marginTop: theme.spacing.small,
       },
       hideText: {

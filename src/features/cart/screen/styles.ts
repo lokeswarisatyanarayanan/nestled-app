@@ -56,7 +56,7 @@ export function useStyles() {
         elevation: 6,
       },
       shareFloatingButtonText: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
         fontWeight: '700',
       },
       bottomSpacer: {
@@ -84,7 +84,7 @@ export function useStyles() {
         elevation: 6,
       },
       finishButtonText: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
         fontWeight: '700',
       },
       emptyState: {

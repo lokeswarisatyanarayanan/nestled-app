@@ -87,7 +87,7 @@ export const CartItemRow = memo(function CartItemRow({
         {isSelectionMode && item.status === 'need' && (
           <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
             {isSelected && (
-              <MaterialCommunityIcons name="check" size={14} color={theme.colors.palette.white} />
+              <MaterialCommunityIcons name="check" size={14} color={theme.colors.palette.bone} />
             )}
           </View>
         )}

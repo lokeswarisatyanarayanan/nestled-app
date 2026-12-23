@@ -1,11 +1,13 @@
 import React from 'react';
 import { View, ScrollView, KeyboardAvoidingView, Platform, type ViewStyle } from 'react-native';
 
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@library/design/hooks';
 import { getSpacingValue, getBackgroundColor } from '@library/design/utils';
 
+import { PaperBackground } from '../PaperBackground';
 import { screenStyles } from './styles';
 import type { ScreenProps } from './types';
 
@@ -32,7 +34,6 @@ export const Screen: React.FC<ScreenProps> = ({
     padding: resolvedPadding,
     paddingHorizontal: getSpacingValue(theme, paddingHorizontal),
     paddingVertical: getSpacingValue(theme, paddingVertical),
-    backgroundColor: getBackgroundColor(theme, backgroundColor),
     paddingTop: safeArea ? insets.top + Number(resolvedPadding) : resolvedPadding,
     paddingBottom: safeArea ? insets.bottom + Number(resolvedPadding) : resolvedPadding,
   };
@@ -64,11 +65,23 @@ export const Screen: React.FC<ScreenProps> = ({
     content
   );
 
+  const isInverse = backgroundColor === 'inverse';
+
+  if (backgroundColor === 'secondary') {
+    return (
+      <View
+        style={[screenStyles.root, { backgroundColor: getBackgroundColor(theme, backgroundColor) }]}
+      >
+        <StatusBar style="dark" />
+        {wrappedContent}
+      </View>
+    );
+  }
+
   return (
-    <View
-      style={[screenStyles.root, { backgroundColor: getBackgroundColor(theme, backgroundColor) }]}
-    >
+    <PaperBackground tone={isInverse ? 'ink' : 'paper'}>
+      <StatusBar style={isInverse ? 'light' : 'dark'} />
       {wrappedContent}
-    </View>
+    </PaperBackground>
   );
 };

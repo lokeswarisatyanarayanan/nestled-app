@@ -1,17 +1,10 @@
 import type { ReactNode } from 'react';
-import type { ViewProps, ViewStyle, ScrollViewProps, StatusBarStyle } from 'react-native';
+import type { ViewProps, ViewStyle, ScrollViewProps } from 'react-native';
 
 export type SpacingKey =
-  | 'xxsmall'
-  | 'xsmall'
-  | 'small'
-  | 'medium'
-  | 'large'
-  | 'xlarge'
-  | 'xxlarge'
-  | 'screenPadding';
+  'xxsmall' | 'xsmall' | 'small' | 'medium' | 'large' | 'xlarge' | 'xxlarge' | 'screenPadding';
 
-export type BackgroundColorKey = 'primary' | 'secondary';
+export type BackgroundColorKey = 'primary' | 'secondary' | 'inverse';
 
 export interface ScreenProps extends Omit<ViewProps, 'style'> {
   children: ReactNode;
@@ -21,8 +14,6 @@ export interface ScreenProps extends Omit<ViewProps, 'style'> {
   backgroundColor?: BackgroundColorKey;
   scroll?: boolean;
   keyboardAvoiding?: boolean;
-  statusBar?: boolean;
-  statusBarStyle?: StatusBarStyle;
   safeArea?: boolean;
   style?: ViewStyle;
   contentContainerStyle?: ViewStyle;

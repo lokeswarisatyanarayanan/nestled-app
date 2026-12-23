@@ -1,11 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { NestledButton } from '@components/Core/NestledButton';
-import { NestledText } from '@components/Core/NestledText';
-import { GradientBackground } from '@library/design/components';
-import { layout } from '@library/design/theme';
 import Animated, {
   useSharedValue,
   useAnimatedScrollHandler,
@@ -14,6 +9,12 @@ import Animated, {
   Extrapolation,
   type SharedValue,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { NestledButton } from '@components/Core/NestledButton';
+import { NestledText } from '@components/Core/NestledText';
+import { PaperBackground } from '@library/design/components';
+import { layout } from '@library/design/theme';
 
 import { OnboardingSlide } from '../components';
 import type { OnboardingSlide as SlideType } from '../domain';
@@ -104,7 +105,7 @@ function OnboardingScreen() {
   };
 
   return (
-    <GradientBackground>
+    <PaperBackground>
       <View style={[styles.container, { paddingTop: insets.top }]}>
         <View style={styles.header}>
           {!isLastSlide && (
@@ -158,7 +159,7 @@ function OnboardingScreen() {
           </View>
         </View>
       </View>
-    </GradientBackground>
+    </PaperBackground>
   );
 }
 

@@ -2,7 +2,7 @@ import React from 'react';
 import { Text } from 'react-native';
 
 import { useTheme } from '@library/design/hooks';
-import { textVariants } from '@theme';
+import { textVariants, titleVariantNames, typography } from '@theme';
 
 import { createTextStyles } from './styles';
 import { NestledTextProps } from './types';
@@ -19,12 +19,15 @@ export const NestledText = ({
   fontWeight,
   italic,
   style,
+  accessibilityRole,
+  maxFontSizeMultiplier,
   ...props
 }: NestledTextProps) => {
   const theme = useTheme();
   const styles = createTextStyles(theme);
 
   const baseStyle = textVariants[variant];
+  const isTitle = titleVariantNames.includes(variant);
 
   const dynamicStyles = {
     color: color ?? theme.colors.text.primary,
@@ -32,14 +35,18 @@ export const NestledText = ({
     fontWeight,
     textAlignVertical: alignVertical,
     textTransform,
-    letterSpacing,
+    ...(letterSpacing === undefined ? null : { letterSpacing }),
   };
 
   return (
     <Text
-      allowFontScaling={false}
+      accessibilityRole={accessibilityRole ?? (isTitle ? 'header' : undefined)}
+      maxFontSizeMultiplier={
+        maxFontSizeMultiplier ??
+        (isTitle ? typography.maxFontSizeMultiplier.title : typography.maxFontSizeMultiplier.text)
+      }
       numberOfLines={numberOfLines}
-      style={[baseStyle, styles.base, italic && styles.italic, dynamicStyles, style]}
+      style={[styles.base, baseStyle, italic && styles.italic, dynamicStyles, style]}
       {...props}
     >
       {children}

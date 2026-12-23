@@ -44,6 +44,25 @@ export const layout = {
   hitSlop: {
     small: 8,
   },
+  touchTarget: {
+    minimum: 44,
+  },
+  control: {
+    small: 46,
+    medium: 54,
+    large: 56,
+    field: 58,
+    codeCell: 74,
+  },
+  row: {
+    compact: 58,
+    regular: 64,
+    large: 78,
+  },
+  reelStrip: {
+    frames: 12,
+    frameSize: 132,
+  },
   icon: {
     xsmall: 12,
     small: 14,
@@ -89,6 +108,15 @@ export const animation = {
   scale: {
     pressed: 0.97,
     active: 1.18,
+    pop: 1.22,
+  },
+  duration: {
+    press: 100,
+    pop: 220,
+    turn: 360,
+    shake: 300,
+    reel: 1000,
+    shine: 1300,
   },
   rotation: {
     wiggle: 6,

@@ -1,74 +1,99 @@
-import React from 'react';
-import { Text, TouchableOpacity, ActivityIndicator, View } from 'react-native';
+import React, { useCallback } from 'react';
+import { Pressable, Text, View, type GestureResponderEvent } from 'react-native';
 
-import { useTheme } from '@library/design/hooks';
+import Animated from 'react-native-reanimated';
+
+import { usePressScale, useTheme } from '@library/design/hooks';
+
+import { haptics } from '@/library/haptics';
 
 import { createButtonStyles } from './styles';
 import type { NestledButtonProps } from './types';
+import { ReelLoader } from '../../ReelLoader';
+
+const LOADER_SIZE = 28;
 
 export const NestledButton = ({
   label,
   onPress,
   variant = 'solid',
-  size = 'medium',
+  size = 'large',
   loading = false,
+  loadingLabel = 'One moment',
   disabled = false,
   fullWidth = false,
+  onDark = false,
   leftIcon,
   rightIcon,
+  accessibilityLabel,
+  accessibilityHint,
   style,
   textStyle,
 }: NestledButtonProps) => {
   const theme = useTheme();
   const styles = createButtonStyles(theme, size);
+  const { animatedStyle, onPressIn, onPressOut } = usePressScale();
+  const isInactive = disabled || loading;
+
+  const handlePress = useCallback(
+    (event: GestureResponderEvent) => {
+      if (variant === 'danger') {
+        haptics.warning();
+      } else {
+        haptics.light();
+      }
+      onPress(event);
+    },
+    [onPress, variant],
+  );
 
   const containerStyle = [
     styles.base,
     fullWidth && styles.fullWidth,
     variant === 'solid' && styles.solid,
-    variant === 'secondary' && styles.secondary,
+    variant === 'outlined' && (onDark ? styles.outlinedOnDark : styles.outlined),
+    variant === 'attention' && styles.attention,
     variant === 'danger' && styles.danger,
-    variant === 'success' && styles.success,
-    variant === 'outlined' && styles.outlined,
+    variant === 'light' && styles.light,
     variant === 'link' && styles.link,
     disabled && styles.disabled,
-    style,
   ];
 
   const labelStyle = [
     styles.text,
     variant === 'solid' && styles.solidText,
-    variant === 'secondary' && styles.secondaryText,
-    variant === 'danger' && styles.dangerText,
-    variant === 'success' && styles.successText,
-    variant === 'outlined' && styles.outlinedText,
+    variant === 'outlined' && (onDark ? styles.outlinedOnDarkText : styles.outlinedText),
+    variant === 'attention' && styles.attentionText,
+    variant === 'danger' && (onDark ? styles.dangerOnDarkText : styles.dangerText),
+    variant === 'light' && styles.lightText,
     variant === 'link' && styles.linkText,
     textStyle,
   ];
 
-  const getLoaderColor = () => {
-    if (variant === 'outlined' || variant === 'link' || variant === 'secondary') {
-      return theme.colors.button.primary;
-    }
-    return theme.colors.button.text;
-  };
-
   return (
-    <TouchableOpacity
-      style={containerStyle}
-      onPress={onPress}
-      disabled={disabled || loading}
-      activeOpacity={0.8}
-    >
-      {loading ? (
-        <ActivityIndicator color={getLoaderColor()} />
-      ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          {leftIcon ? <View style={styles.icon}>{leftIcon}</View> : null}
-          <Text style={labelStyle}>{label}</Text>
-          {rightIcon ? <View style={styles.icon}>{rightIcon}</View> : null}
+    <Animated.View style={[fullWidth && styles.fullWidth, animatedStyle, style]}>
+      <Pressable
+        style={containerStyle}
+        onPress={handlePress}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
+        disabled={isInactive}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ disabled: isInactive, busy: loading }}
+      >
+        <View style={styles.content}>
+          {loading ? <ReelLoader size={LOADER_SIZE} /> : leftIcon}
+          <Text
+            style={labelStyle}
+            maxFontSizeMultiplier={theme.typography.maxFontSizeMultiplier.title}
+          >
+            {loading ? loadingLabel : label}
+          </Text>
+          {loading ? null : rightIcon}
         </View>
-      )}
-    </TouchableOpacity>
+      </Pressable>
+    </Animated.View>
   );
 };

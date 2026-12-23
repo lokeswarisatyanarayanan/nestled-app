@@ -67,13 +67,13 @@ export function useHeaderStyles() {
         alignItems: 'center',
       },
       profileInitials: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
         fontWeight: '700',
         fontSize: 11,
       },
       dropdownOverlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.3)',
+        backgroundColor: theme.colors.background.overlay,
       },
       dropdown: {
         position: 'absolute',
@@ -82,7 +82,7 @@ export function useHeaderStyles() {
         borderRadius: theme.radius.large,
         paddingVertical: theme.spacing.small,
         minWidth: 200,
-        shadowColor: theme.colors.palette.black,
+        shadowColor: theme.colors.palette.ink,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.15,
         shadowRadius: 12,
@@ -96,7 +96,7 @@ export function useHeaderStyles() {
         gap: theme.spacing.small,
       },
       dropdownItemActive: {
-        backgroundColor: theme.colors.palette.pink50,
+        backgroundColor: theme.colors.palette.label,
       },
       dropdownItemContent: {
         flex: 1,

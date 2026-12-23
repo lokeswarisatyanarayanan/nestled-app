@@ -27,12 +27,12 @@ export function useComponentStyles() {
         marginBottom: theme.spacing.xsmall,
       },
       iconCircleSelected: {
-        backgroundColor: theme.colors.palette.white,
+        backgroundColor: theme.colors.palette.label,
         borderWidth: layout.border.medium,
-        borderColor: theme.colors.palette.pink300,
+        borderColor: theme.colors.palette.line,
       },
       iconCircleUnselected: {
-        backgroundColor: theme.colors.palette.pink200,
+        backgroundColor: theme.colors.palette.card,
         borderWidth: 0,
         borderColor: theme.colors.palette.transparent,
       },
@@ -59,7 +59,7 @@ export function useComponentStyles() {
       },
       cardShadow: {
         borderRadius: theme.radius.large,
-        shadowColor: theme.colors.palette.black,
+        shadowColor: theme.colors.palette.ink,
         shadowOffset: { width: 0, height: 4 },
         shadowRadius: 8,
         elevation: 4,
@@ -105,7 +105,7 @@ export function useComponentStyles() {
         gap: theme.spacing.xxsmall,
       },
       collapsedBadgeText: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
         fontWeight: '700',
         fontSize: 10,
       },
@@ -130,7 +130,7 @@ export function useComponentStyles() {
         borderRadius: theme.radius.medium,
       },
       quantityText: {
-        color: theme.colors.palette.white,
+        color: theme.colors.palette.bone,
         fontWeight: '700',
       },
       cartIcon: {
@@ -138,7 +138,7 @@ export function useComponentStyles() {
       },
       quantityButton: {
         padding: theme.spacing.xsmall,
-        backgroundColor: theme.colors.palette.pink100,
+        backgroundColor: theme.colors.palette.label,
         borderRadius: theme.radius.medium,
       },
       fact: {

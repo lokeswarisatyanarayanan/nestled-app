@@ -39,11 +39,11 @@ function StateDots({
   const getColor = (state: 'confident' | 'low' | 'out') => {
     switch (state) {
       case 'confident':
-        return theme.colors.palette.green500;
+        return theme.colors.palette.ink;
       case 'low':
-        return theme.colors.palette.warning500;
+        return theme.colors.palette.oxblood;
       case 'out':
-        return theme.colors.palette.neutral400;
+        return theme.colors.palette.quiet;
     }
   };
 

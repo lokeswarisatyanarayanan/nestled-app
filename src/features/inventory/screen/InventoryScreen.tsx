@@ -5,8 +5,9 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import { NestledText } from '@components/Core/NestledText';
 import { NestledTextInput } from '@components/Core/NestledTextInput';
-import { AppHeader, GradientBackground } from '@library/design/components';
+import { AppHeader, PaperBackground } from '@library/design/components';
 import type { Family } from '@library/design/components';
+
 import { useTheme } from '@/library';
 
 import { RoomCard, RoomSection, ItemActionSheet, InventoryItemRow } from '../components';
@@ -71,7 +72,7 @@ function InventoryScreen() {
   const isSearching = searchText.trim().length > 0;
 
   return (
-    <GradientBackground>
+    <PaperBackground>
       <ScrollView
         style={styles.container}
         showsVerticalScrollIndicator={false}
@@ -83,7 +84,6 @@ function InventoryScreen() {
           onFamilyChange={setCurrentFamily}
           onProfilePress={() => {}}
           profileInitials="S"
-          profileColor="#e86d92"
           style={styles.header}
         />
 
@@ -171,7 +171,7 @@ function InventoryScreen() {
         onSetRhythm={updateItemRhythm}
         onHide={hideItem}
       />
-    </GradientBackground>
+    </PaperBackground>
   );
 }
 

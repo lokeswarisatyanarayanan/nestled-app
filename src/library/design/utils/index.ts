@@ -16,7 +16,7 @@ export const getBackgroundColor = (
 ): string | undefined => {
   if (!colorKey) return undefined;
   if (typeof colorKey === 'string') {
-    if (colorKey === 'primary' || colorKey === 'secondary') {
+    if (colorKey === 'primary' || colorKey === 'secondary' || colorKey === 'inverse') {
       return theme.colors.background[colorKey as BackgroundColorKey];
     }
     return colorKey;

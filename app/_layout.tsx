@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 
 import {
-  Nunito_400Regular,
-  Nunito_600SemiBold,
-  Nunito_700Bold,
-  Nunito_800ExtraBold,
-} from '@expo-google-fonts/nunito';
-import { Quicksand_400Regular, Quicksand_600SemiBold } from '@expo-google-fonts/quicksand';
+  DMSans_400Regular,
+  DMSans_500Medium,
+  DMSans_600SemiBold,
+  DMSans_700Bold,
+} from '@expo-google-fonts/dm-sans';
+import { IMFellDWPica_400Regular } from '@expo-google-fonts/im-fell-dw-pica';
+import { NanumPenScript_400Regular } from '@expo-google-fonts/nanum-pen-script';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Slot } from 'expo-router';
@@ -22,12 +23,12 @@ import { hydrateStoreFromSecureStorage, useAppStore } from '@src/state';
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const [fontsLoaded] = useFonts({
-    Nunito_400Regular,
-    Nunito_600SemiBold,
-    Nunito_700Bold,
-    Nunito_800ExtraBold,
-    Quicksand_400Regular,
-    Quicksand_600SemiBold,
+    DMSans_400Regular,
+    DMSans_500Medium,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+    IMFellDWPica_400Regular,
+    NanumPenScript_400Regular,
   });
 
   useEffect(() => {
