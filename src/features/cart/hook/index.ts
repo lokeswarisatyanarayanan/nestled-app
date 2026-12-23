@@ -1,1 +1,1 @@
-export { useCart, type UseCartReturn } from './useCart';
+export { useCart, type UseCartReturn, type AddToCartRequest } from './useCart';

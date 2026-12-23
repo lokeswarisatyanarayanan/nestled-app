@@ -1,11 +1,13 @@
+import type { QueryConstraint } from '@react-native-firebase/firestore';
+
 import {
   addDocument,
   deleteDocument,
   queryCollection,
   updateDocument,
   queryHelpers,
-} from '@/library/firebase/firestore/client';
-import type { QueryConstraint } from '@react-native-firebase/firestore';
+  toDate,
+} from '@/library/firebase/firestore';
 
 import type { Letter, ILettersRepository, CreateLetterInput } from '../../domain';
 
@@ -20,14 +22,6 @@ interface FirestoreLetter {
   status: 'unread' | 'read';
   createdAt: Date;
   updatedAt: Date;
-}
-
-function toDate(value: unknown): Date {
-  if (value instanceof Date) return value;
-  if (value && typeof value === 'object' && 'toDate' in value) {
-    return (value as { toDate: () => Date }).toDate();
-  }
-  return new Date(value as string | number);
 }
 
 function mapLetter(doc: FirestoreLetter & { id: string }): Letter {

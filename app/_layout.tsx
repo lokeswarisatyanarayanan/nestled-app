@@ -8,12 +8,14 @@ import {
   Nunito_800ExtraBold,
 } from '@expo-google-fonts/nunito';
 import { Quicksand_400Regular, Quicksand_600SemiBold } from '@expo-google-fonts/quicksand';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Slot } from 'expo-router';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import Toast from 'react-native-toast-message';
 
 import { Base } from '@components';
+import { queryClient } from '@src/library/query';
 import { toastConfig } from '@src/library/toast';
 import { hydrateStoreFromSecureStorage, useAppStore } from '@src/state';
 
@@ -47,12 +49,14 @@ export default function RootLayout() {
   }
 
   return (
-    <Base>
-      <KeyboardProvider>
-        <Slot />
-        <Toast config={toastConfig} />
-      </KeyboardProvider>
-    </Base>
+    <QueryClientProvider client={queryClient}>
+      <Base>
+        <KeyboardProvider>
+          <Slot />
+          <Toast config={toastConfig} />
+        </KeyboardProvider>
+      </Base>
+    </QueryClientProvider>
   );
 }
 

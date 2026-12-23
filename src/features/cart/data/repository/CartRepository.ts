@@ -1,11 +1,11 @@
 import {
   addDocument,
-  updateDocument,
-  deleteDocument,
-  queryCollection,
+  commitBatch,
   queryHelpers,
-} from '@/library/firebase/firestore/client';
-import type { QueryConstraint } from '@react-native-firebase/firestore';
+  subscribeToQuery,
+  toDate,
+  updateDocument,
+} from '@/library/firebase/firestore';
 
 import type {
   CartItem,
@@ -15,12 +15,12 @@ import type {
   ICartRepository,
   AddToCartInput,
 } from '../../domain';
+import { sortNewestFirst } from '../../domain';
 
 const CART_ITEMS_COLLECTION = 'cartItems';
 const MEMBERS_COLLECTION = 'familyMembers';
 const SUGGESTED_ITEMS_COLLECTION = 'suggestedItems';
 
-// Firestore document types
 interface FirestoreCartItem {
   groceryItemId: string;
   name: string;
@@ -53,17 +53,6 @@ interface FirestoreSuggestedItem {
   familyId: string;
 }
 
-// Helper to convert Firestore timestamp to Date
-function toDate(value: unknown): Date {
-  if (value instanceof Date) return value;
-  // Firestore Timestamp has toDate() method
-  if (value && typeof value === 'object' && 'toDate' in value) {
-    return (value as { toDate: () => Date }).toDate();
-  }
-  return new Date(value as string | number);
-}
-
-// Mappers
 function mapCartItem(doc: FirestoreCartItem & { id: string }): CartItem {
   return {
     id: doc.id,
@@ -103,25 +92,41 @@ function mapSuggestedItem(doc: FirestoreSuggestedItem & { id: string }): Suggest
   };
 }
 
+function whereFamily(familyId: string) {
+  return [queryHelpers.where('familyId', '==', familyId)];
+}
+
 export const cartRepository: ICartRepository = {
-  async getCartItems(familyId: string): Promise<CartItem[]> {
-    // Note: Using where + orderBy requires a composite index in Firestore
-    // For now, just filter by familyId and sort client-side
-    const docs = await queryCollection<FirestoreCartItem>(CART_ITEMS_COLLECTION, [
-      queryHelpers.where('familyId', '==', familyId),
-    ] as QueryConstraint[]);
-    const items = docs.map(mapCartItem);
-    // Sort by createdAt descending client-side
-    return items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  subscribeToCartItems(familyId, onData, onError) {
+    return subscribeToQuery<FirestoreCartItem>(
+      CART_ITEMS_COLLECTION,
+      whereFamily(familyId),
+      documents => onData(sortNewestFirst(documents.map(mapCartItem))),
+      onError,
+    );
   },
 
-  async addToCart(input: AddToCartInput): Promise<CartItem> {
+  subscribeToMembers(familyId, onData, onError) {
+    return subscribeToQuery<FirestoreMember>(
+      MEMBERS_COLLECTION,
+      whereFamily(familyId),
+      documents => onData(documents.map(mapMember)),
+      onError,
+    );
+  },
+
+  subscribeToSuggestedItems(familyId, onData, onError) {
+    return subscribeToQuery<FirestoreSuggestedItem>(
+      SUGGESTED_ITEMS_COLLECTION,
+      whereFamily(familyId),
+      documents => onData(documents.map(mapSuggestedItem)),
+      onError,
+    );
+  },
+
+  async addToCart(input: AddToCartInput): Promise<void> {
     const now = new Date();
-    const docData: Omit<FirestoreCartItem, 'note' | 'isOnline' | 'assignedToId'> & {
-      note?: string;
-      isOnline?: boolean;
-      assignedToId?: string;
-    } = {
+    const document: FirestoreCartItem = {
       groceryItemId: input.groceryItemId,
       name: input.name,
       iconUrl: input.iconUrl,
@@ -134,26 +139,11 @@ export const cartRepository: ICartRepository = {
       updatedAt: now,
     };
 
-    // Only add optional fields if they have values (Firestore doesn't accept undefined)
     if (input.note) {
-      docData.note = input.note;
+      document.note = input.note;
     }
 
-    const id = await addDocument(CART_ITEMS_COLLECTION, docData);
-    return {
-      id,
-      groceryItemId: docData.groceryItemId,
-      name: docData.name,
-      iconUrl: docData.iconUrl,
-      quantity: docData.quantity,
-      addedById: docData.addedById,
-      category: docData.category,
-      familyId: docData.familyId,
-      status: docData.status,
-      createdAt: docData.createdAt,
-      updatedAt: docData.updatedAt,
-      note: docData.note,
-    };
+    await addDocument(CART_ITEMS_COLLECTION, { ...document });
   },
 
   async updateQuantity(itemId: string, quantity: number): Promise<void> {
@@ -177,37 +167,20 @@ export const cartRepository: ICartRepository = {
     });
   },
 
-  async assignToMember(itemId: string, memberId: string | undefined): Promise<void> {
-    await updateDocument(CART_ITEMS_COLLECTION, itemId, {
-      assignedToId: memberId || null,
-      updatedAt: new Date(),
+  async assignToMember(itemIds: string[], memberId: string): Promise<void> {
+    const updatedAt = new Date();
+    await commitBatch(batch => {
+      itemIds.forEach(itemId => {
+        batch.update(CART_ITEMS_COLLECTION, itemId, { assignedToId: memberId, updatedAt });
+      });
     });
   },
 
-  async removeFromCart(itemId: string): Promise<void> {
-    await deleteDocument(CART_ITEMS_COLLECTION, itemId);
-  },
-
-  async removePickedUpItems(familyId: string): Promise<void> {
-    const pickedUpItems = await queryCollection<FirestoreCartItem>(CART_ITEMS_COLLECTION, [
-      queryHelpers.where('familyId', '==', familyId),
-      queryHelpers.where('status', '==', 'picked_up'),
-    ] as QueryConstraint[]);
-
-    await Promise.all(pickedUpItems.map(item => deleteDocument(CART_ITEMS_COLLECTION, item.id)));
-  },
-
-  async getMembers(familyId: string): Promise<CartMember[]> {
-    const docs = await queryCollection<FirestoreMember>(MEMBERS_COLLECTION, [
-      queryHelpers.where('familyId', '==', familyId),
-    ] as QueryConstraint[]);
-    return docs.map(mapMember);
-  },
-
-  async getSuggestedItems(familyId: string): Promise<SuggestedItem[]> {
-    const docs = await queryCollection<FirestoreSuggestedItem>(SUGGESTED_ITEMS_COLLECTION, [
-      queryHelpers.where('familyId', '==', familyId),
-    ] as QueryConstraint[]);
-    return docs.map(mapSuggestedItem);
+  async removeFromCart(itemIds: string[]): Promise<void> {
+    await commitBatch(batch => {
+      itemIds.forEach(itemId => {
+        batch.delete(CART_ITEMS_COLLECTION, itemId);
+      });
+    });
   },
 };

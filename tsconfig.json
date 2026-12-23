@@ -37,6 +37,7 @@
       "@navigation/*": ["./src/navigation/*"]
     },
     "typeRoots": ["src/library/types", "./node_modules/@types"],
+    "types": ["jest"],
     "jsx": "react-native",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,

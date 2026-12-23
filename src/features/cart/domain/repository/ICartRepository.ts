@@ -11,20 +11,33 @@ export interface AddToCartInput {
   note?: string;
 }
 
+export type StopListening = () => void;
+
+export type OnData<T> = (data: T) => void;
+
+export type OnError = (error: Error) => void;
+
 export interface ICartRepository {
-  // Cart items
-  getCartItems(familyId: string): Promise<CartItem[]>;
-  addToCart(input: AddToCartInput): Promise<CartItem>;
+  subscribeToCartItems(
+    familyId: string,
+    onData: OnData<CartItem[]>,
+    onError: OnError,
+  ): StopListening;
+  subscribeToMembers(
+    familyId: string,
+    onData: OnData<CartMember[]>,
+    onError: OnError,
+  ): StopListening;
+  subscribeToSuggestedItems(
+    familyId: string,
+    onData: OnData<SuggestedItem[]>,
+    onError: OnError,
+  ): StopListening;
+
+  addToCart(input: AddToCartInput): Promise<void>;
   updateQuantity(itemId: string, quantity: number): Promise<void>;
   updateStatus(itemId: string, status: CartItemStatus): Promise<void>;
   updateNote(itemId: string, note: string | undefined): Promise<void>;
-  assignToMember(itemId: string, memberId: string | undefined): Promise<void>;
-  removeFromCart(itemId: string): Promise<void>;
-  removePickedUpItems(familyId: string): Promise<void>;
-
-  // Members
-  getMembers(familyId: string): Promise<CartMember[]>;
-
-  // Suggestions
-  getSuggestedItems(familyId: string): Promise<SuggestedItem[]>;
+  assignToMember(itemIds: string[], memberId: string): Promise<void>;
+  removeFromCart(itemIds: string[]): Promise<void>;
 }

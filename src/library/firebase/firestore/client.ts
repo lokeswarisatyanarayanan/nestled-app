@@ -1,5 +1,4 @@
 import {
-  getFirestore,
   collection,
   doc,
   getDocs,
@@ -7,6 +6,7 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
+  setDoc,
   query as buildQuery,
   where,
   orderBy,
@@ -17,11 +17,13 @@ import {
   type QueryConstraint,
   type QueryDocumentSnapshot,
   type QuerySnapshot,
+  type SetOptions,
 } from '@react-native-firebase/firestore';
 
-export type WithId<T> = T & { id: string };
+import { database as db } from './database';
+import type { WithId } from './types';
 
-const db = getFirestore();
+export type { WithId };
 
 function mapSnapshot<T>(snapshot: QuerySnapshot): WithId<T>[] {
   return snapshot.docs.map((docSnap: QueryDocumentSnapshot) => ({
@@ -52,6 +54,20 @@ export async function updateDocument(
   data: Partial<DocumentData>,
 ): Promise<void> {
   await updateDoc(doc(db, path, id), data);
+}
+
+export async function setDocument<T extends DocumentData>(
+  path: string,
+  id: string,
+  data: T,
+  options?: SetOptions,
+): Promise<void> {
+  const reference = doc(db, path, id);
+  if (options) {
+    await setDoc(reference, data, options);
+    return;
+  }
+  await setDoc(reference, data);
 }
 
 export async function deleteDocument(path: string, id: string): Promise<void> {

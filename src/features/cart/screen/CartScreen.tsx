@@ -18,9 +18,6 @@ const MOCK_FAMILIES: Family[] = [
   { id: '2', name: 'Roommates', tag: 'Work' },
 ];
 
-// TODO: Get from auth context
-const CURRENT_USER_ID = 'user-1';
-
 function CartScreen() {
   const { styles, theme } = useStyles();
 
@@ -29,6 +26,8 @@ function CartScreen() {
     sections,
     members,
     suggestedItems,
+    errorMessage,
+    retry,
     totalItems,
     pickedUpCount,
     hasPickedUpItems,
@@ -88,7 +87,7 @@ function CartScreen() {
 
   const handleAddSuggested = useCallback(
     (suggested: SuggestedItem) => {
-      addSuggestedItem(suggested, CURRENT_USER_ID);
+      addSuggestedItem(suggested);
     },
     [addSuggestedItem],
   );
@@ -130,9 +129,9 @@ function CartScreen() {
   }, [selectedIds.size]);
 
   const handleShare = useCallback(
-    async (member: CartMember) => {
+    (member: CartMember) => {
       // Assign selected items to member
-      await assignMultipleToMember(Array.from(selectedIds), member.id);
+      assignMultipleToMember(Array.from(selectedIds), member.id);
 
       // Build WhatsApp message
       const selectedItems = cartItems.filter(item => selectedIds.has(item.id));
@@ -172,7 +171,28 @@ function CartScreen() {
           style={styles.header}
         />
 
-        {isEmpty ? (
+        {errorMessage ? (
+          <View style={styles.emptyState}>
+            <MaterialCommunityIcons
+              name="cloud-alert-outline"
+              size={64}
+              color={theme.colors.text.placeholder}
+            />
+            <NestledText variant="h3" style={styles.emptyTitle}>
+              We couldn't load your list
+            </NestledText>
+            <Pressable
+              onPress={retry}
+              hitSlop={layout.hitSlop.small}
+              accessibilityRole="button"
+              accessibilityLabel="Try loading the list again"
+            >
+              <NestledText variant="body2" style={styles.selectButtonText}>
+                Try again
+              </NestledText>
+            </Pressable>
+          </View>
+        ) : isEmpty ? (
           <View style={styles.emptyState}>
             <MaterialCommunityIcons
               name="cart-outline"

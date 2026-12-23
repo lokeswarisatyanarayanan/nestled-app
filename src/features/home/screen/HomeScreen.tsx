@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { View, FlatList } from 'react-native';
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -8,21 +8,18 @@ import { NestledTextInput } from '@components/Core/NestledTextInput';
 import { AppHeader, GradientBackground } from '@library/design/components';
 import type { Family } from '@library/design/components';
 
+import { useCart } from '@/features/cart';
 import { useTheme } from '@/library';
-import { useAppStore } from '@src/state';
 
+import { useStyles } from './styles';
 import { CategorySidebar } from '../components/CategorySideBar';
 import { GroceryCard } from '../components/GroceryCard';
 import { useHome } from '../hook';
-import { useStyles } from './styles';
 
 const MOCK_FAMILIES: Family[] = [
   { id: '1', name: "Nila's Family", tag: 'Home' },
   { id: '2', name: 'Roommates', tag: 'Work' },
 ];
-
-// TODO: Get from auth context
-const CURRENT_USER_ID = 'user-1';
 
 function HomeScreen() {
   const {
@@ -36,17 +33,7 @@ function HomeScreen() {
     groceryItems,
   } = useHome();
 
-  // Use cart items from cart slice
-  const cartItems = useAppStore(state => state.cart.cartItems);
-  const addToCartAction = useAppStore(state => state.cart.addToCart);
-  const incrementQuantity = useAppStore(state => state.cart.incrementQuantity);
-  const decrementQuantity = useAppStore(state => state.cart.decrementQuantity);
-  const fetchCartItems = useAppStore(state => state.cart.fetchCartItems);
-
-  // Fetch cart items on mount to sync with Firestore
-  useEffect(() => {
-    fetchCartItems();
-  }, [fetchCartItems]);
+  const { cartItems, addToCart, incrementQuantity, decrementQuantity } = useCart();
 
   // Create a map of groceryItemId -> quantity for quick lookup
   const cartQuantityMap = useMemo(() => {
@@ -71,34 +58,33 @@ function HomeScreen() {
   }, [cartItems]);
 
   const handleAddToCart = useCallback(
-    async (groceryItemId: string) => {
+    (groceryItemId: string) => {
       const existingCartItemId = cartItemIdMap[groceryItemId];
       if (existingCartItemId) {
         // Item already in cart, increment quantity
-        await incrementQuantity(existingCartItemId);
+        incrementQuantity(existingCartItemId);
       } else {
         // Add new item to cart
         const groceryItem = groceryItems.find(item => item.id === groceryItemId);
         if (groceryItem) {
-          await addToCartAction({
+          addToCart({
             groceryItemId: groceryItem.id,
             name: groceryItem.name,
             iconUrl: groceryItem.iconUrl ?? '',
             category: groceryItem.category,
-            addedById: CURRENT_USER_ID,
             quantity: 1,
           });
         }
       }
     },
-    [cartItemIdMap, groceryItems, addToCartAction, incrementQuantity],
+    [cartItemIdMap, groceryItems, addToCart, incrementQuantity],
   );
 
   const handleRemoveFromCart = useCallback(
-    async (groceryItemId: string) => {
+    (groceryItemId: string) => {
       const cartItemId = cartItemIdMap[groceryItemId];
       if (cartItemId) {
-        await decrementQuantity(cartItemId);
+        decrementQuantity(cartItemId);
       }
     },
     [cartItemIdMap, decrementQuantity],

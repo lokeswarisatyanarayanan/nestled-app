@@ -1,3 +1,4 @@
+const pluginQuery = require('@tanstack/eslint-plugin-query');
 const pluginTs = require('@typescript-eslint/eslint-plugin');
 const tsParser = require('@typescript-eslint/parser');
 const pluginImport = require('eslint-plugin-import');
@@ -7,6 +8,13 @@ const pluginReactHooks = require('eslint-plugin-react-hooks');
 const pluginReactNative = require('eslint-plugin-react-native');
 
 module.exports = [
+  ...pluginQuery.configs['flat/recommended'],
+  {
+    files: ['src/library/query/**/*.{ts,tsx}'],
+    rules: {
+      '@tanstack/query/exhaustive-deps': 'off',
+    },
+  },
   {
     ignores: [
       'commitlint.config.js',
