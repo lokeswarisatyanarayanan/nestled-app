@@ -30,6 +30,7 @@ export const layout = {
   boxPadding: space.boxPadding,
   speakingToTape: space.speakingToTape,
   underGreetingTop: 5,
+  authorRowToTape: 12,
   redBand: {
     startsFromTopOfTape: tokens.redBand.behindTape.startsFromTopOfTape,
     endsBelowTape: tokens.redBand.behindTape.endsBelowTape,

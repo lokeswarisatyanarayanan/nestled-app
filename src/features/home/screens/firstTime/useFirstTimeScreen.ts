@@ -15,7 +15,6 @@ export function useFirstTimeScreen() {
   const note = (notesQuery.data ?? []).find(each => !people.isMe(each.authorId)) ?? null;
 
   return {
-    subtitle: note ? `${people.otherName} left you a note.` : undefined,
     note,
     noteSpeaking: note ? speakingOfNote(note, people, 'Just for you') : undefined,
     advice: `If something runs out, add it to the list. ${people.otherName} sees it straight away.`,

@@ -11,6 +11,8 @@ const TAPE_IMAGE = require('@assets/objects/tape.png');
 
 const TAPE = layout.tape;
 
+const HEADROOM_FOR_TALL_LETTERS = 0.3;
+
 export interface CassetteTapeProps {
   text: string;
   placeholder?: string;
@@ -52,9 +54,12 @@ export function CassetteTape({
     height: TAPE.label.height * scale,
     paddingHorizontal: TAPE.label.sidePadding * scale,
   };
+  const noteHeadroom = textVariants[noteVariant].fontSize * scale * HEADROOM_FOR_TALL_LETTERS;
   const noteStyle = {
     fontSize: textVariants[noteVariant].fontSize * scale,
     lineHeight: textVariants[noteVariant].lineHeight * scale,
+    paddingTop: noteHeadroom,
+    marginTop: -noteHeadroom,
   };
   const writingStyle = {
     left: layout.tapeWriting.left * scale,
@@ -103,7 +108,7 @@ export function CassetteTape({
           <View style={[styles.part, styles.label, labelStyle]}>
             <NestledText
               variant={noteVariant}
-              color={hasText ? colors.label.text : colors.disabledText}
+              color={colors.label.text}
               style={noteStyle}
               numberOfLines={3}
             >

@@ -20,8 +20,12 @@ export function speakingOfNote(note: Note, people: People, under?: string): Tape
 }
 
 export function ownNoteAuthor(note: Note, people: People, now?: Date): TapeNoteAuthor {
+  const person = people.personOf(note.authorId);
+
   return {
     name: whoSaidIt(note, people),
+    initial: person?.initial ?? '?',
+    faceTone: person?.faceTone ?? 'ink',
     when: formatShortTimeAgo(note.createdAt, now),
   };
 }

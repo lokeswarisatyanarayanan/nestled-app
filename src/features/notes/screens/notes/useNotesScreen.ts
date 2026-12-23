@@ -33,7 +33,9 @@ export function useNotesScreen() {
           }
         : undefined,
     earlier: view.earlier,
-    emptyLine: `Leave ${people.otherName} the first one. It shows on both phones.`,
+    emptyLine: people.other
+      ? `Nobody has said a word. ${people.other.name} is right there.`
+      : 'Nobody has said a word.',
     openNote: (noteId: string) => router.push(NOTE_ROUTES.edit(noteId)),
     writeNote: () => router.push(NOTE_ROUTES.write),
   };

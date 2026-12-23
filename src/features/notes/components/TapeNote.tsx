@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: layout.gap.together,
-    paddingBottom: layout.speakingToTape,
+    paddingBottom: layout.authorRowToTape,
   },
   speaking: {
     paddingBottom: layout.speakingToTape,
