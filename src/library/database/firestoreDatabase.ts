@@ -6,6 +6,7 @@ import {
   getFirestore,
   onSnapshot,
   query as buildQuery,
+  serverTimestamp,
   setDoc,
   updateDoc,
   where,
@@ -13,7 +14,20 @@ import {
   type DocumentData as FirestoreDocumentData,
 } from '@react-native-firebase/firestore';
 
-import type { BatchWriter, Database, DocumentData, StoredDocument } from './databaseTypes';
+import {
+  SERVER_TIME,
+  type BatchWriter,
+  type Database,
+  type DocumentData,
+  type StoredDocument,
+} from './databaseTypes';
+import { replaceServerTimes } from './documentValues';
+
+const ESTIMATE_PENDING_TIMES = { serverTimestamps: 'estimate' } as const;
+
+function toFirestoreData(data: DocumentData): DocumentData {
+  return replaceServerTimes(data, serverTimestamp());
+}
 
 interface TimestampLike {
   toDate: () => Date;
@@ -52,6 +66,8 @@ function documentReference(collection: string, id: string) {
 }
 
 export const firestoreDatabase: Database = {
+  serverTime: SERVER_TIME,
+
   subscribeToQuery<Fields>(
     collection: string,
     filters: { field: string; equals: string | number | boolean }[],
@@ -64,7 +80,7 @@ export const firestoreDatabase: Database = {
       snapshot => {
         onData(
           snapshot.docs.map(documentSnapshot =>
-            toStored<Fields>(documentSnapshot.id, documentSnapshot.data()),
+            toStored<Fields>(documentSnapshot.id, documentSnapshot.data(ESTIMATE_PENDING_TIMES)),
           ),
         );
       },
@@ -81,7 +97,11 @@ export const firestoreDatabase: Database = {
     return onSnapshot(
       documentReference(collection, id),
       snapshot => {
-        onData(snapshot.exists() ? toStored<Fields>(snapshot.id, snapshot.data()) : null);
+        onData(
+          snapshot.exists()
+            ? toStored<Fields>(snapshot.id, snapshot.data(ESTIMATE_PENDING_TIMES))
+            : null,
+        );
       },
       onError,
     );
@@ -89,19 +109,21 @@ export const firestoreDatabase: Database = {
 
   async getDocument<Fields>(collection: string, id: string) {
     const snapshot = await getDoc(documentReference(collection, id));
-    return snapshot.exists() ? toStored<Fields>(snapshot.id, snapshot.data()) : null;
+    return snapshot.exists()
+      ? toStored<Fields>(snapshot.id, snapshot.data(ESTIMATE_PENDING_TIMES))
+      : null;
   },
 
   async setDocument(collection: string, id: string, data: DocumentData, options) {
     if (options?.merge) {
-      await setDoc(documentReference(collection, id), data, { merge: true });
+      await setDoc(documentReference(collection, id), toFirestoreData(data), { merge: true });
       return;
     }
-    await setDoc(documentReference(collection, id), data);
+    await setDoc(documentReference(collection, id), toFirestoreData(data));
   },
 
   async updateDocument(collection: string, id: string, data: DocumentData) {
-    await updateDoc(documentReference(collection, id), data);
+    await updateDoc(documentReference(collection, id), toFirestoreData(data));
   },
 
   async deleteDocument(collection: string, id: string) {
@@ -114,13 +136,13 @@ export const firestoreDatabase: Database = {
     write({
       set(collection, id, data, options) {
         if (options?.merge) {
-          batch.set(documentReference(collection, id), data, { merge: true });
+          batch.set(documentReference(collection, id), toFirestoreData(data), { merge: true });
           return;
         }
-        batch.set(documentReference(collection, id), data);
+        batch.set(documentReference(collection, id), toFirestoreData(data));
       },
       update(collection, id, data) {
-        batch.update(documentReference(collection, id), data);
+        batch.update(documentReference(collection, id), toFirestoreData(data));
       },
       delete(collection, id) {
         batch.delete(documentReference(collection, id));

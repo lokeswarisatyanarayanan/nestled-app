@@ -1,6 +1,6 @@
 import { AppError } from '@/library/error/AppError';
 
-import type { DocumentData } from './databaseTypes';
+import { isServerTime, type DocumentData } from './databaseTypes';
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return (
@@ -37,6 +37,21 @@ function findUndefinedPath(value: unknown, path: string): string | null {
     }
   }
   return null;
+}
+
+export function replaceServerTimes<Value>(value: Value, replacement: unknown): Value {
+  if (isServerTime(value)) return replacement as Value;
+  if (Array.isArray(value)) {
+    return value.map(item => replaceServerTimes(item, replacement)) as Value;
+  }
+  if (isPlainObject(value)) {
+    const replaced: Record<string, unknown> = {};
+    Object.keys(value).forEach(key => {
+      replaced[key] = replaceServerTimes(value[key], replacement);
+    });
+    return replaced as Value;
+  }
+  return value;
 }
 
 export function assertNoUndefinedValues(collection: string, id: string, data: DocumentData): void {

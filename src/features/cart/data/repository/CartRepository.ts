@@ -1,5 +1,6 @@
 import { createDocumentId } from '@/library/database/createDocumentId';
 import { database } from '@/library/database/database';
+import type { DocumentData } from '@/library/database/databaseTypes';
 
 import type {
   CartItem,
@@ -119,8 +120,8 @@ export const cartRepository: ICartRepository = {
   },
 
   async addToCart(input: AddToCartInput): Promise<void> {
-    const now = new Date();
-    const document: FirestoreCartItem = {
+    const now = database.serverTime;
+    const document: DocumentData = {
       groceryItemId: input.groceryItemId,
       name: input.name,
       iconUrl: input.iconUrl,
@@ -143,26 +144,26 @@ export const cartRepository: ICartRepository = {
   async updateQuantity(itemId: string, quantity: number): Promise<void> {
     await database.updateDocument(CART_ITEMS_COLLECTION, itemId, {
       quantity,
-      updatedAt: new Date(),
+      updatedAt: database.serverTime,
     });
   },
 
   async updateStatus(itemId: string, status: CartItemStatus): Promise<void> {
     await database.updateDocument(CART_ITEMS_COLLECTION, itemId, {
       status,
-      updatedAt: new Date(),
+      updatedAt: database.serverTime,
     });
   },
 
   async updateNote(itemId: string, note: string | undefined): Promise<void> {
     await database.updateDocument(CART_ITEMS_COLLECTION, itemId, {
       note: note || null,
-      updatedAt: new Date(),
+      updatedAt: database.serverTime,
     });
   },
 
   async assignToMember(itemIds: string[], memberId: string): Promise<void> {
-    const updatedAt = new Date();
+    const updatedAt = database.serverTime;
     await database.runBatch(batch => {
       itemIds.forEach(itemId => {
         batch.update(CART_ITEMS_COLLECTION, itemId, { assignedToId: memberId, updatedAt });

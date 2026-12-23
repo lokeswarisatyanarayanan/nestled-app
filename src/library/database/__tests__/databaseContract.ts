@@ -60,6 +60,45 @@ export function describeDatabaseContract(
       expect(stored?.boughtAt?.getTime()).toBe(boughtAt.getTime());
     });
 
+    it('fills a server time with a Date, and the same one across a batch', async () => {
+      const before = Date.now() - 1000;
+      await database.runBatch(batch => {
+        batch.set('things', 'milk', {
+          familyId: 'ours',
+          name: 'Milk',
+          boughtAt: database.serverTime,
+        });
+        batch.set('things', 'bread', {
+          familyId: 'ours',
+          name: 'Bread',
+          boughtAt: database.serverTime,
+        });
+      });
+
+      const milk = await database.getDocument<Thing>('things', 'milk');
+      const bread = await database.getDocument<Thing>('things', 'bread');
+
+      expect(milk?.boughtAt).toBeInstanceOf(Date);
+      expect(milk?.boughtAt?.getTime()).toBeGreaterThan(before);
+      expect(milk?.boughtAt?.getTime()).toBe(bread?.boughtAt?.getTime());
+    });
+
+    it('never shows a subscriber an empty server time', async () => {
+      const { snapshots, stopListening } = listen(database, 'ours');
+      await settle();
+
+      database.setDocument('things', 'milk', {
+        familyId: 'ours',
+        name: 'Milk',
+        boughtAt: database.serverTime,
+      });
+      await settle();
+
+      snapshots.flat().forEach(thing => expect(thing.boughtAt).toBeInstanceOf(Date));
+      expect(snapshots.at(-1)).toHaveLength(1);
+      stopListening();
+    });
+
     it('rejects undefined values', async () => {
       await expect(
         database.setDocument('things', 'milk', { familyId: 'ours', name: undefined }),

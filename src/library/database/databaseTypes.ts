@@ -2,6 +2,20 @@ export type DocumentData = Record<string, unknown>;
 
 export type StoredDocument<Fields> = Fields & { id: string };
 
+export interface ServerTimeValue {
+  readonly isNestledServerTime: true;
+}
+
+export const SERVER_TIME: ServerTimeValue = Object.freeze({ isNestledServerTime: true });
+
+export function isServerTime(value: unknown): value is ServerTimeValue {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (value as { isNestledServerTime?: unknown }).isNestledServerTime === true
+  );
+}
+
 export type FilterValue = string | number | boolean;
 
 export interface QueryFilter {
@@ -26,6 +40,7 @@ export interface BatchWriter {
 }
 
 export interface Database {
+  readonly serverTime: ServerTimeValue;
   subscribeToQuery<Fields>(
     collection: string,
     filters: QueryFilter[],

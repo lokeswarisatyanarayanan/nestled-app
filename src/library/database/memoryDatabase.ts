@@ -9,7 +9,8 @@ import type {
   SetOptions,
   StoredDocument,
 } from './databaseTypes';
-import { assertNoUndefinedValues, copyValue } from './documentValues';
+import { SERVER_TIME } from './databaseTypes';
+import { assertNoUndefinedValues, copyValue, replaceServerTimes } from './documentValues';
 
 type Collections = Map<string, Map<string, DocumentData>>;
 
@@ -52,7 +53,7 @@ function documentsOf(collections: Collections, collection: string): Map<string, 
   return created;
 }
 
-function applyWrite(collections: Collections, write: PendingWrite): void {
+function applyWrite(collections: Collections, write: PendingWrite, now: Date): void {
   const documents = documentsOf(collections, write.collection);
 
   if (write.kind === 'delete') {
@@ -61,6 +62,7 @@ function applyWrite(collections: Collections, write: PendingWrite): void {
   }
 
   assertNoUndefinedValues(write.collection, write.id, write.data);
+  const data = copyValue(replaceServerTimes(write.data, now));
   const current = documents.get(write.id);
 
   if (write.kind === 'update') {
@@ -70,14 +72,11 @@ function applyWrite(collections: Collections, write: PendingWrite): void {
         message: `Cannot update ${write.collection}/${write.id} because it does not exist`,
       });
     }
-    documents.set(write.id, { ...current, ...copyValue(write.data) });
+    documents.set(write.id, { ...current, ...data });
     return;
   }
 
-  documents.set(
-    write.id,
-    write.merge && current ? { ...current, ...copyValue(write.data) } : copyValue(write.data),
-  );
+  documents.set(write.id, write.merge && current ? { ...current, ...data } : data);
 }
 
 export function createMemoryDatabase(): MemoryDatabase {
@@ -101,7 +100,8 @@ export function createMemoryDatabase(): MemoryDatabase {
 
     try {
       const workingCopy = copyCollections(collections);
-      writes.forEach(write => applyWrite(workingCopy, write));
+      const now = new Date();
+      writes.forEach(write => applyWrite(workingCopy, write, now));
       collections = workingCopy;
     } catch (error) {
       return Promise.reject(error);
@@ -140,6 +140,8 @@ export function createMemoryDatabase(): MemoryDatabase {
   }
 
   return {
+    serverTime: SERVER_TIME,
+
     subscribeToQuery<Fields>(
       collection: string,
       filters: QueryFilter[],
@@ -202,7 +204,7 @@ export function createMemoryDatabase(): MemoryDatabase {
       const target = documentsOf(collections, collection);
       documents.forEach(({ id, ...data }) => {
         assertNoUndefinedValues(collection, id, data);
-        target.set(id, copyValue(data));
+        target.set(id, copyValue(replaceServerTimes(data, new Date())));
       });
       notify(new Set([collection]));
     },

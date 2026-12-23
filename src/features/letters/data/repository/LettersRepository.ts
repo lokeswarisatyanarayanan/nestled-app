@@ -1,5 +1,6 @@
 import { createDocumentId } from '@/library/database/createDocumentId';
 import { database } from '@/library/database/database';
+import type { DocumentData } from '@/library/database/databaseTypes';
 
 import type { Letter, ILettersRepository, CreateLetterInput } from '../../domain';
 import { sortNewestFirst } from '../../domain';
@@ -42,8 +43,8 @@ export const lettersRepository: ILettersRepository = {
   },
 
   async createLetter(input: CreateLetterInput): Promise<void> {
-    const now = new Date();
-    const data: FirestoreLetter = {
+    const now = database.serverTime;
+    const data: DocumentData = {
       title: input.title,
       body: input.body,
       fromMemberId: input.fromMemberId,
@@ -57,7 +58,10 @@ export const lettersRepository: ILettersRepository = {
   },
 
   async markAsRead(letterId: string): Promise<void> {
-    await database.updateDocument(COLLECTION, letterId, { status: 'read', updatedAt: new Date() });
+    await database.updateDocument(COLLECTION, letterId, {
+      status: 'read',
+      updatedAt: database.serverTime,
+    });
   },
 
   async deleteLetter(letterId: string): Promise<void> {

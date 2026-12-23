@@ -38,7 +38,7 @@ function mapInventoryItem(doc: FirestoreInventoryItem & { id: string }): Invento
 function updateItem(itemId: string, changes: Partial<FirestoreInventoryItem>): Promise<void> {
   return database.updateDocument(INVENTORY_ITEMS_COLLECTION, itemId, {
     ...changes,
-    updatedAt: new Date(),
+    updatedAt: database.serverTime,
   });
 }
 
