@@ -27,14 +27,16 @@ components/
   navigation/ TabBar, ScreenHeader, HeaderPill
 ```
 
-`TapeNote` lives in `src/features/notes/components` and wraps `CassetteTape`. `SpendBars` and
-`SettledStamp` live in `src/features/money/components`.
+`TapeNote` lives in `src/features/notes/components` and wraps `CassetteTape`. It takes `speaking`
+(a big Caprasimo line and a DM Sans line under it) for the greeting on Home and "Dev said" on
+Notes. `SpentBar` and `SettledBox` live in `src/features/money/components`.
 
 ## Colour and meaning
 
 - Page `#E9E4D1`, ink `#1F2B31`, oxblood `#7E1F24`, quiet text `#43473F`, field `#F6F2E4`,
   card `#D3CDB7`, low `#E2BFB2`, line `#C9C3AC`, field border `#6F7267`.
-- Oxblood is the slash behind a tape and the wall behind the payphone. As a box or a word it only
+- There are no slanted lines anywhere. Oxblood is the straight band behind a tape, the wall behind
+  the payphone and the block the welcome house stands on. As a box or a word it only
   means: needs you, out, error, delete. Ink means fine or done. Chrome means you can press it.
 - Links are ink and underlined, never oxblood.
 - Mara's face is blush, Dev's is ink: the person who made the house is `blush`, the other is `ink`.
@@ -53,26 +55,39 @@ components/
 
 ## Type
 
-Legibility comes first. IM Fell DW Pica is for page titles and the Nestled name only. Everything
-else is DM Sans, including every number inside a title (`ScreenHeader` takes `count` for that).
-There is no handwriting font.
+Three voices, and legibility comes first.
 
-Sizes at normal text size, all named variants in `theme/typography.ts`:
+- Caprasimo 400 is the app speaking: the Nestled name, page titles (with their count, "5 to get"),
+  the greeting, big amounts, section and chip group names, box and choice titles, the house code,
+  the finding line, and every button in the `Screen` footer. Never under 24.
+- Kalam 700 is people speaking: only the note on the tape, shown and while typing.
+- DM Sans is everything else: rows, labels, fields, tabs, messages, links and buttons inside the
+  content. Never under 17 except face initials.
+- Caprasimo has no rupee sign. `NestledText` draws any `₹` in a Caprasimo variant as DM Sans 700
+  at 0.8 of the size, so screens just pass `formatMoney`.
+- Buttons pick their own voice: `NestledButton` uses Caprasimo 24 inside the `Screen` footer (or
+  with `isMainButton`, as on the welcome screen) and DM Sans 20 anywhere else.
 
-| What | Size |
-| --- | --- |
-| Home title, other titles, shop title | 60, 46, 68 |
-| Big numbers | 46 to 54 |
-| Shop row, normal row | 30, 23 |
-| Notes heading on Home, box title | 26, 24 |
-| Main button, second button | 22 and 66 tall, 20 and 62 tall |
-| Label, body, small text, tab | 20, 19, 18, 17 |
-| Note on a tape | DM Sans bold 29, line height 31, 40 letters |
-| House code strip, code boxes | bold 66, bold 36 |
-| Fields, add field | 66 tall, 72 tall |
+Sizes at normal text size, all named variants in `theme/typography.ts`, all from `tokens.json`:
 
-Only face initials are smaller than 17. All text goes through `NestledText` with a named variant
-and scales with the phone. Amounts use `formatMoney`.
+| What | Variant | Size |
+| --- | --- | --- |
+| Nestled name | `wordmark` | 92 |
+| Tab title, month name, inner title | `titleTab`, `titleMonth`, `title` | 52, 44, 34 |
+| Shop count, shop done, tour title | `titleShop`, `titleShopDone`, `titleTour` | 72, 40, 50 |
+| Greeting, long greeting (over 15 letters) | `greeting`, `greetingLong` | 40, 32 |
+| Line under the greeting | `underGreeting` | DM Sans 600, 20 |
+| Big amount by length (6, 8, longer) | `amountVariantFor` | 72, 58, 46 |
+| Box title, choice title, section name | `boxTitle`, `choiceTitle`, `heading` | 26, 25, 25 |
+| Footer button | `buttonMain` | 24 |
+| House code, finding line | `codeStrip`, `loaderMessage` | 66, 34 |
+| Note on a tape, long, writing | `tapeNote`, `tapeNoteLong`, `tapeNoteWriting` | Kalam 31, 27, 27 |
+| Shop row, normal row | `rowTitleLarge`, `rowTitleRegular` | 30, 23 |
+| Button in the content, label, field, body, small, tab | | 20, 20, 22, 19, 18, 17 |
+
+No font names or sizes inside screens or features. All text goes through `NestledText` with a
+named variant and scales with the phone. Tab, month and shop titles stay on one line and shrink
+to fit. Amounts use `formatMoney`.
 
 ## Components to reach for
 
@@ -81,7 +96,9 @@ and scales with the phone. Amounts use `formatMoney`.
 - `LevelButtons`: Low and Out. Nothing pressed means plenty; pressing the pressed one clears it.
 - `HeaderPill`: the outlined pill at the top right (House, Kitchen).
 - `CassetteTape`: the tape on the 350 by 222 design, reels at top 126, label at left 31, top 15,
-  width 290, height 94. Always straight. The oxblood slash sits behind it, full width.
+  width 290, height 94. Always straight. A straight oxblood band sits behind it, full width, from
+  111 down the tape (scaled with it) to 20 below. Pass `showsBand={false}` when a red box is
+  already on the page.
 - `ChromeKeypad`: brushed steel plate, 6 px ink frame, full width oxblood wall behind.
 - `NestledButton`: solid (main), outlined (second), attention (needs you), danger (delete, oxblood
   words only), link (ink, underlined). Off is card colour with quiet words.
@@ -92,11 +109,27 @@ and scales with the phone. Amounts use `formatMoney`.
 - Content scrolls and footer buttons stay reachable on small phones and at large text.
 - One main button per screen, at the bottom.
 - Motion is under 400 ms and respects reduced motion: press 100, tick 220, reel 360, page 260,
-  new note 380, stamp 340, shake 300. `TickRow` animates only when the value changes.
-- Haptics go through `src/library/haptics/haptics.ts`: light for any button, key for a payphone
-  key, select for Low, Out and tabs, medium for a tick at the shop, success for joined, posted or
-  saved, error for a wrong code or password, warning for delete or leave, heavy for the coin split
-  and the settled stamp.
+  new note 380, settled coins 380, shake 300. `TickRow` animates only when the value changes.
+- Haptics go through `src/library/haptics/haptics.ts` and sounds through
+  `src/library/sound/sounds.ts`. Nothing else imports `expo-haptics` or `expo-audio`, so the
+  Sounds and Buzz switches in Your house turn them off everywhere. The table is
+  `design/system/haptics-and-sound.jpg`:
+
+  | What | Buzz | Sound |
+  | --- | --- | --- |
+  | Payphone key | key (rigid) | key |
+  | Chrome plus and minus, the plus on the add field | medium | chrome |
+  | Deck keys | medium | deck |
+  | Tick in the shop | medium | tick |
+  | Splitting a coin, bill saved | success | coin |
+  | Settled, two coins become one | success | coin |
+  | Note posted | success | tape |
+  | Any other button | light | none |
+  | Low, Out, chips, tabs | select | none |
+  | Something is wrong | error | none |
+  | Delete, leave | warning | none |
+
+  Keys buzz and sound as the finger goes down. Coins and the tape do when the thing lands.
 - One `StyleSheet.create` at the bottom of each file. Components take plain props and callbacks.
 
 ## Copy

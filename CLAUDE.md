@@ -15,9 +15,11 @@ on Firebase. Jest runs on the memory database and the sample data.
   must look like, `design/design-source.html` has sizes, copy and behaviour, and `design/system/*.jpg`
   is the brand and design kit. The design wins. If a kit page and a screen picture disagree, the
   screen picture wins.
-- Legibility first. IM Fell DW Pica is for page titles and the Nestled name only. Everything else,
-  and every number, is DM Sans. Nothing is under 17 except face initials. Oxblood as a box or a word
-  only means needs you, out, error or delete. Links are ink and underlined.
+- Legibility first, in three voices. Caprasimo is the app speaking: titles, the greeting, big
+  amounts, section names, box titles and footer buttons, never under 24. Kalam 700 is only the note
+  on the tape. Everything else is DM Sans, never under 17 except face initials. The rupee sign is
+  always DM Sans. No slanted lines: red behind a tape or under the welcome house is a straight band.
+  Oxblood as a box or a word only means needs you, out, error or delete. Links are ink and underlined.
 
 ## Where things go
 
