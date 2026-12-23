@@ -7,6 +7,7 @@ import { colors, type SurfaceName } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
+import { amountVariantFor } from '../../theme/typography';
 import { NestledText } from '../foundation/NestledText';
 
 export type MessageBoxTone =
@@ -63,18 +64,10 @@ export interface MessageBoxProps {
   number?: string;
   text?: string;
   tone?: MessageBoxTone;
-  stamp?: React.ReactNode;
   children?: React.ReactNode;
 }
 
-export function MessageBox({
-  title,
-  number,
-  text,
-  tone = 'outline',
-  stamp,
-  children,
-}: MessageBoxProps) {
+export function MessageBox({ title, number, text, tone = 'outline', children }: MessageBoxProps) {
   const surface = useSurface();
   const followsSurface = tone === 'outline' || (tone === 'ink' && surface.name === 'ink');
   const toneColors = followsSurface
@@ -88,12 +81,16 @@ export function MessageBox({
         { backgroundColor: toneColors.background, borderColor: toneColors.border },
       ]}
     >
-      {stamp ? <View style={styles.stamp}>{stamp}</View> : null}
       <NestledText variant="boxTitle" color={toneColors.text}>
         {title}
       </NestledText>
       {number ? (
-        <NestledText variant="boxNumber" color={toneColors.text}>
+        <NestledText
+          variant={amountVariantFor(number)}
+          color={toneColors.text}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+        >
           {number}
         </NestledText>
       ) : null}
@@ -116,11 +113,6 @@ const styles = StyleSheet.create({
     borderWidth: layout.border.medium,
     borderRadius: radius.medium,
     padding: layout.boxPadding,
-  },
-  stamp: {
-    position: 'absolute',
-    top: spacing.small,
-    right: spacing.medium,
   },
   text: {
     marginTop: spacing.xsmall + 1,

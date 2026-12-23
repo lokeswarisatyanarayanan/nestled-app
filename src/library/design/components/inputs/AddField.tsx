@@ -4,6 +4,7 @@ import { Image, Pressable, StyleSheet, TextInput, View, type TextInputProps } fr
 import Animated from 'react-native-reanimated';
 
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 import { PlusIcon } from '../../icons/PlusIcon';
 import { usePressScale } from '../../motion/usePressScale';
@@ -82,11 +83,12 @@ export function AddField({
         <Animated.View style={animatedStyle}>
           <Pressable
             style={styles.key}
-            onPress={() => {
-              haptics.light();
-              onAdd();
+            onPress={onAdd}
+            onPressIn={() => {
+              haptics.medium();
+              sounds.chrome();
+              onPressIn();
             }}
-            onPressIn={onPressIn}
             onPressOut={onPressOut}
             accessibilityRole="button"
             accessibilityLabel={addAccessibilityLabel}

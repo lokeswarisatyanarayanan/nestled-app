@@ -20,7 +20,6 @@ interface OwesBoxInput {
   userId: string;
   otherName: string;
   askerName: string;
-  monthName: string;
 }
 
 function owesLabel(balance: Balance, otherName: string): string {
@@ -33,7 +32,6 @@ export function owesBoxFor({
   userId,
   otherName,
   askerName,
-  monthName,
 }: OwesBoxInput): OwesBox {
   if (settlement?.status === 'agreed') {
     const loggedSince =
@@ -42,7 +40,7 @@ export function owesBoxFor({
         : ` ${owesLabel(balance, otherName)} ${formatMoney(balance.amountPaise)} for what was logged since.`;
 
     return {
-      title: monthName,
+      title: 'All square',
       number: null,
       text: `You both said yes.${loggedSince}`,
       tone: 'soft',

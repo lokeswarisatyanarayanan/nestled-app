@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 
+import { Caprasimo_400Regular } from '@expo-google-fonts/caprasimo';
 import {
   DMSans_400Regular,
   DMSans_500Medium,
   DMSans_600SemiBold,
   DMSans_700Bold,
 } from '@expo-google-fonts/dm-sans';
-import { IMFellDWPica_400Regular } from '@expo-google-fonts/im-fell-dw-pica';
+import { Kalam_700Bold } from '@expo-google-fonts/kalam';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
@@ -129,7 +130,8 @@ export default function RootLayout() {
     DMSans_500Medium,
     DMSans_600SemiBold,
     DMSans_700Bold,
-    IMFellDWPica_400Regular,
+    Caprasimo_400Regular,
+    Kalam_700Bold,
   });
 
   useEffect(() => {

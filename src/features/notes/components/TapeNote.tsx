@@ -8,6 +8,7 @@ import { Stack } from '@/library/design/components/foundation/Stack';
 import { useSurface } from '@/library/design/surface/useSurface';
 import { layout } from '@/library/design/theme/constants';
 import { spacing } from '@/library/design/theme/spacing';
+import { greetingVariantFor } from '@/library/design/theme/typography';
 
 import { NOTE_MAXIMUM_LENGTH } from '../domain/note';
 
@@ -18,6 +19,11 @@ export interface TapeNoteAuthor {
   when?: string;
 }
 
+export interface TapeNoteSpeaking {
+  line?: string;
+  under?: string;
+}
+
 export interface TapeNoteAction {
   label: string;
   accessibilityLabel: string;
@@ -26,24 +32,28 @@ export interface TapeNoteAction {
 
 interface TapeNoteProps {
   text: string;
+  speaking?: TapeNoteSpeaking;
   author?: TapeNoteAuthor;
   authorAction?: TapeNoteAction;
   placeholder?: string;
   onChangeText?: (text: string) => void;
   autoFocus?: boolean;
-  showsSlash?: boolean;
+  emptyText?: string;
+  showsBand?: boolean;
   onPress?: () => void;
   pressLabel?: string;
 }
 
 export function TapeNote({
   text,
+  speaking,
   author,
   authorAction,
   placeholder = 'Write on the label',
   onChangeText,
   autoFocus = false,
-  showsSlash = true,
+  emptyText = 'Say something?',
+  showsBand = true,
   onPress,
   pressLabel,
 }: TapeNoteProps) {
@@ -51,6 +61,24 @@ export function TapeNote({
 
   return (
     <Stack gap="none">
+      {speaking ? (
+        <View style={styles.speaking}>
+          {speaking.line ? (
+            <NestledText
+              variant={greetingVariantFor(speaking.line)}
+              numberOfLines={2}
+              adjustsFontSizeToFit
+            >
+              {speaking.line}
+            </NestledText>
+          ) : null}
+          {speaking.under ? (
+            <NestledText variant="underGreeting" style={styles.underSpeaking}>
+              {speaking.under}
+            </NestledText>
+          ) : null}
+        </View>
+      ) : null}
       {author ? (
         <View style={styles.author}>
           {author.initial ? (
@@ -74,12 +102,12 @@ export function TapeNote({
       ) : null}
       <CassetteTape
         text={text}
-        placeholder={onChangeText ? placeholder : ''}
+        placeholder={onChangeText ? placeholder : emptyText}
         onChangeText={onChangeText}
         maximumLength={NOTE_MAXIMUM_LENGTH}
         autoFocus={autoFocus}
         spinning={Boolean(onChangeText)}
-        showsSlash={showsSlash}
+        showsBand={showsBand}
         onPress={onPress}
         accessibilityLabel={onChangeText ? 'Your note' : pressLabel}
       />
@@ -92,7 +120,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: layout.gap.together,
-    paddingBottom: layout.authorLineToTape,
+    paddingBottom: layout.speakingToTape,
+  },
+  speaking: {
+    paddingBottom: layout.speakingToTape,
+  },
+  underSpeaking: {
+    marginTop: layout.underGreetingTop,
   },
   authorName: {
     flex: 1,

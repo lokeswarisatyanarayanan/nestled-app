@@ -20,6 +20,7 @@ import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
 import type { TextVariantName } from '../../theme/typography';
 import { ReelLoader } from '../feedback/ReelLoader';
+import { useIsFooterButton } from '../foundation/FooterButtons';
 import { NestledText } from '../foundation/NestledText';
 
 export type ButtonVariant = 'solid' | 'outlined' | 'attention' | 'danger' | 'light' | 'link';
@@ -34,6 +35,7 @@ export interface NestledButtonProps {
   loadingLabel?: string;
   disabled?: boolean;
   fullWidth?: boolean;
+  isMainButton?: boolean;
   leftIcon?: React.ReactNode;
   rightIcon?: React.ReactNode;
   accessibilityLabel?: string;
@@ -64,6 +66,7 @@ export function NestledButton({
   loadingLabel = 'One moment',
   disabled = false,
   fullWidth = false,
+  isMainButton = false,
   leftIcon,
   rightIcon,
   accessibilityLabel,
@@ -72,7 +75,10 @@ export function NestledButton({
 }: NestledButtonProps) {
   const surface = useSurface();
   const { animatedStyle, onPressIn, onPressOut } = usePressScale();
+  const isInFooter = useIsFooterButton();
   const isInactive = disabled || loading;
+  const speaksAsTheApp = (isInFooter || isMainButton) && variant !== 'link';
+  const sizeVariant = speaksAsTheApp ? 'buttonMain' : LABEL_VARIANTS[size];
 
   const variantColors: Record<ButtonVariant, ButtonColors> = {
     solid: { background: surface.text, border: surface.text, text: surface.onText },
@@ -134,7 +140,7 @@ export function NestledButton({
         <View style={styles.content}>
           {loading ? <ReelLoader size={LOADER_SIZE} /> : leftIcon}
           <NestledText
-            variant={variant === 'link' ? 'link' : LABEL_VARIANTS[size]}
+            variant={variant === 'link' ? 'link' : sizeVariant}
             color={buttonColors.text}
             align="center"
             style={[styles.label, variant === 'link' && styles.underlined]}

@@ -1,25 +1,27 @@
 import type { People } from '@/library/session/usePeople';
-import { formatTimeAgo } from '@/library/time/formatTime';
+import { formatShortTimeAgo } from '@/library/time/formatTime';
 
-import { canChangeNote, type Note } from './note';
-import type { TapeNoteAuthor } from '../components/TapeNote';
+import type { Note } from './note';
+import type { TapeNoteAuthor, TapeNoteSpeaking } from '../components/TapeNote';
 
-export const NO_NOTES_AUTHOR: TapeNoteAuthor = { name: 'No notes yet' };
+export function whoSaidIt(note: Note, people: People): string {
+  return `${people.youOrNameOf(note.authorId)} said`;
+}
 
-export function authorOfNote(note: Note, people: People, when?: string): TapeNoteAuthor {
-  const person = people.personOf(note.authorId);
+export function whoSaidItWhen(note: Note, people: People, now?: Date): string {
+  return `${whoSaidIt(note, people)}, ${formatShortTimeAgo(note.createdAt, now)}`;
+}
 
+export function speakingOfNote(note: Note, people: People, under?: string): TapeNoteSpeaking {
   return {
-    name: people.youOrNameOf(note.authorId),
-    initial: person?.initial ?? '?',
-    faceTone: person?.faceTone ?? 'ink',
-    when: when ?? formatTimeAgo(note.createdAt),
+    line: whoSaidIt(note, people),
+    under: under ?? formatShortTimeAgo(note.createdAt),
   };
 }
 
-export function newestNoteAuthor(note: Note, people: People, now?: Date): TapeNoteAuthor {
-  const author = authorOfNote(note, people, formatTimeAgo(note.createdAt, now));
-  const isMine = canChangeNote(note, people.me.userId);
-
-  return { ...author, name: isMine ? 'Your note' : `Note from ${author.name}` };
+export function ownNoteAuthor(note: Note, people: People, now?: Date): TapeNoteAuthor {
+  return {
+    name: whoSaidIt(note, people),
+    when: formatShortTimeAgo(note.createdAt, now),
+  };
 }

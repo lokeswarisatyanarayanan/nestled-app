@@ -28,8 +28,15 @@ export const layout = {
   labelToField: space.labelToField,
   fieldToHint: space.fieldToHint,
   boxPadding: space.boxPadding,
-  authorLineToTape: space.authorLineToTape,
-  redUnderTape: space.redUnderTape,
+  speakingToTape: space.speakingToTape,
+  underGreetingTop: 5,
+  redBand: {
+    startsFromTopOfTape: tokens.redBand.behindTape.startsFromTopOfTape,
+    endsBelowTape: tokens.redBand.behindTape.endsBelowTape,
+    welcomeStartsAt: tokens.redBand.welcome.startsAtY,
+    designHeight: 844,
+  },
+  settledBox: tokens.settledBox,
   message: {
     height: size.message,
     seconds: tokens.message.seconds,
@@ -131,6 +138,10 @@ export const layout = {
 };
 
 export const animation = {
+  settledCoins: {
+    from: tokens.motion.settledCoins.from,
+    turnDegrees: tokens.motion.settledCoins.turnDegrees,
+  },
   scale: {
     pressed: 0.97,
     active: 1.18,
@@ -144,7 +155,7 @@ export const animation = {
     reel: 1000,
     shine: 1300,
     drop: 380,
-    stamp: 340,
+    coins: tokens.motion.settledCoins.milliseconds,
     page: 260,
   },
   rotation: {

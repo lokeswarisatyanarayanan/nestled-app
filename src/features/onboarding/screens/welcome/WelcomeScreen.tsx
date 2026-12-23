@@ -3,7 +3,6 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { ReelLoader } from '@/library/design/components/feedback/ReelLoader';
@@ -19,9 +18,8 @@ import { useWelcomeScreen } from './useWelcomeScreen';
 
 const FRAME_IMAGE = require('@assets/objects/frame.png');
 
-const DESIGN_HEIGHT = 844;
-const SLOPE_LEFT_Y = 700;
-const SLOPE_RIGHT_Y = 440;
+const HOUSE_STANDS_INTO_BLOCK = 32;
+const NAME_AND_TAGLINE_HEIGHT = 190;
 const FRAME_SIZE = 320;
 const REEL_SIZE = 92;
 const REEL_TOP = 159;
@@ -34,19 +32,43 @@ const BOTTOM_GAP = 10;
 export function WelcomeScreen() {
   const welcome = useWelcomeScreen();
   const insets = useSafeAreaInsets();
-  const slopeLeftY = (SLOPE_LEFT_Y / DESIGN_HEIGHT) * welcome.height;
-  const slopeRightY = (SLOPE_RIGHT_Y / DESIGN_HEIGHT) * welcome.height;
-  const frameScale = Math.min(1, (welcome.width - SIDE_PADDING * 2) / FRAME_SIZE);
+  const blockTop = (layout.redBand.welcomeStartsAt / layout.redBand.designHeight) * welcome.height;
+  const roomForHouse = blockTop - insets.top - TOP_GAP - NAME_AND_TAGLINE_HEIGHT;
+  const frameScale = Math.max(
+    0.5,
+    Math.min(1, (welcome.width - SIDE_PADDING * 2) / FRAME_SIZE, roomForHouse / FRAME_SIZE),
+  );
+  const frameSize = FRAME_SIZE * frameScale;
+  const frameTop = blockTop + HOUSE_STANDS_INTO_BLOCK * frameScale - frameSize;
 
   return (
     <PaperBackground>
       <StatusBar style="dark" />
-      <Svg width={welcome.width} height={welcome.height} style={StyleSheet.absoluteFill}>
-        <Path
-          d={`M0 ${slopeLeftY}L${welcome.width} ${slopeRightY}V${welcome.height}H0z`}
-          fill={colors.meaning.needsYou}
-        />
-      </Svg>
+      <View style={[styles.block, { top: blockTop }]} />
+      <View
+        style={[
+          styles.house,
+          {
+            top: frameTop,
+            left: (welcome.width - frameSize) / 2,
+            width: frameSize,
+            height: frameSize,
+          },
+        ]}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel="Nestled logo, a chrome house with two tape reels inside"
+      >
+        <View style={[styles.frame, styles.scaledFrame, { transform: [{ scale: frameScale }] }]}>
+          <Image source={FRAME_IMAGE} style={styles.frame} />
+          <View style={[styles.reel, { left: LEFT_REEL_LEFT }]}>
+            <ReelLoader size={REEL_SIZE} />
+          </View>
+          <View style={[styles.reel, { left: RIGHT_REEL_LEFT }]}>
+            <ReelLoader size={REEL_SIZE} />
+          </View>
+        </View>
+      </View>
       <View
         style={[
           styles.content,
@@ -54,29 +76,17 @@ export function WelcomeScreen() {
         ]}
       >
         <View style={styles.name}>
-          <NestledText variant="wordmark">Nestled</NestledText>
+          <NestledText variant="wordmark" numberOfLines={1} adjustsFontSizeToFit>
+            Nestled
+          </NestledText>
           <NestledText variant="tagline">One house, two phones.</NestledText>
         </View>
-        <View style={styles.stage}>
-          <View
-            style={[styles.frame, { transform: [{ scale: frameScale }] }]}
-            accessible
-            accessibilityRole="image"
-            accessibilityLabel="Nestled logo, a chrome house with two tape reels inside"
-          >
-            <Image source={FRAME_IMAGE} style={styles.frame} />
-            <View style={[styles.reel, { left: LEFT_REEL_LEFT }]}>
-              <ReelLoader size={REEL_SIZE} />
-            </View>
-            <View style={[styles.reel, { left: RIGHT_REEL_LEFT }]}>
-              <ReelLoader size={REEL_SIZE} />
-            </View>
-          </View>
-        </View>
+        <View style={styles.stage} />
         <SurfaceProvider surface="ink">
           <Stack>
             <NestledButton
               label="Press play"
+              isMainButton
               leftIcon={<TransportIcon name="play" color={colors.meaning.needsYou} />}
               onPress={welcome.pressPlay}
             />
@@ -108,8 +118,21 @@ const styles = StyleSheet.create({
   stage: {
     flex: 1,
     minHeight: 0,
+  },
+  block: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.meaning.needsYou,
+  },
+  house: {
+    position: 'absolute',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  scaledFrame: {
+    position: 'absolute',
   },
   frame: {
     width: FRAME_SIZE,

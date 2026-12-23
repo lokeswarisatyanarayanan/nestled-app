@@ -13,7 +13,7 @@ import { useMoneyScreen } from './useMoneyScreen';
 import { MoneyUnavailable } from '../../components/MoneyUnavailable';
 import { MonthButtons } from '../../components/MonthButtons';
 import { Paragraph } from '../../components/Paragraph';
-import { SettledStamp } from '../../components/SettledStamp';
+import { SettledBox } from '../../components/SettledBox';
 import { SpentBar } from '../../components/SpentBar';
 
 const LOADING_SHAPES = [
@@ -56,7 +56,7 @@ export function MoneyScreen() {
       header={
         <ScreenHeader
           title={money.monthName}
-          titleSize="tab"
+          titleSize="month"
           accessory={
             <MonthButtons onGoBefore={money.goToMonthBefore} onGoAfter={money.goToMonthAfter} />
           }
@@ -68,13 +68,15 @@ export function MoneyScreen() {
       {!money.hasFailed && money.isLoading ? <ChromeSkeletonList shapes={LOADING_SHAPES} /> : null}
       {!money.hasFailed && !money.isLoading ? (
         <>
-          {money.isCurrentMonth ? (
+          {money.isCurrentMonth && owesBox.isSettled ? (
+            <SettledBox title={owesBox.title} text={owesBox.text} lands={money.coinsLand} />
+          ) : null}
+          {money.isCurrentMonth && !owesBox.isSettled ? (
             <MessageBox
               title={owesBox.title}
               number={owesBox.number ?? undefined}
               text={owesBox.text || undefined}
               tone={owesBox.tone}
-              stamp={owesBox.isSettled ? <SettledStamp lands={money.stampLands} /> : undefined}
             >
               {owesBox.action ? (
                 <OwesBoxActionButton

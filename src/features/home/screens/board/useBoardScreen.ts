@@ -5,6 +5,7 @@ import { facesForHouse, houseMembersQueryOptions, houseQueryOptions } from '@/fe
 import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
+import { greetingWordAt } from '@/library/time/greeting';
 
 import { useBoardGlance } from './useBoardGlance';
 import { useBoardNote } from './useBoardNote';
@@ -15,7 +16,8 @@ import {
   kitchenValue,
   moneyValue,
   shoppingListValue,
-  showsTapeSlash,
+  greetingLineFor,
+  showsTapeBand,
 } from '../../domain/homeRows';
 
 export function useBoardScreen() {
@@ -50,7 +52,18 @@ export function useBoardScreen() {
         : '',
       open: () => router.push(HOME_ROUTES.settle),
     },
-    note: { ...note, showsSlash: showsTapeSlash(settleIsWaiting) },
+    note: {
+      ...note,
+      speaking: {
+        line: greetingLineFor({
+          word: greetingWordAt(new Date()),
+          name: people.me.name,
+          shopperName: glance.shopperName,
+        }),
+        under: note.whoSaidIt,
+      },
+      showsBand: showsTapeBand(settleIsWaiting),
+    },
     addLabel: addFieldLabel(glance.shopperName),
     rows: [
       {

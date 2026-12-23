@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
-import { authorOfNote, notesQueryOptions } from '@/features/notes';
+import { notesQueryOptions, speakingOfNote } from '@/features/notes';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
 
@@ -17,7 +17,7 @@ export function useFirstTimeScreen() {
   return {
     subtitle: note ? `${people.otherName} left you a note.` : undefined,
     note,
-    noteAuthor: note ? authorOfNote(note, people, 'for you') : undefined,
+    noteSpeaking: note ? speakingOfNote(note, people, 'Just for you') : undefined,
     advice: `If something runs out, add it to the list. ${people.otherName} sees it straight away.`,
     addTheFirstThing: () => router.replace(HOME_ROUTES.list),
     lookAround: () => router.replace(HOME_ROUTES.home),

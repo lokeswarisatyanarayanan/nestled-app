@@ -63,6 +63,7 @@ function NotesContent({
     <>
       <TapeNote
         text={notes.newest.text}
+        speaking={notes.newestSpeaking}
         author={notes.newestAuthor}
         authorAction={notes.newestAction}
       />

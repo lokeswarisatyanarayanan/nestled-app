@@ -1,8 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 
-import Svg, { Polygon } from 'react-native-svg';
-
 import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { textVariants } from '../../theme/typography';
@@ -13,8 +11,6 @@ const TAPE_IMAGE = require('@assets/objects/tape.png');
 
 const TAPE = layout.tape;
 
-const SLASH_POINTS = '0,74 100,16 100,100 0,100';
-
 export interface CassetteTapeProps {
   text: string;
   placeholder?: string;
@@ -22,7 +18,7 @@ export interface CassetteTapeProps {
   maximumLength?: number;
   autoFocus?: boolean;
   spinning?: boolean;
-  showsSlash?: boolean;
+  showsBand?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
 }
@@ -34,7 +30,7 @@ export function CassetteTape({
   maximumLength,
   autoFocus = false,
   spinning = false,
-  showsSlash = true,
+  showsBand = true,
   onPress,
   accessibilityLabel,
 }: CassetteTapeProps) {
@@ -70,11 +66,9 @@ export function CassetteTape({
   };
 
   return (
-    <View style={styles.bleed}>
-      {showsSlash ? (
-        <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 100" preserveAspectRatio="none">
-          <Polygon points={SLASH_POINTS} fill={colors.meaning.needsYou} />
-        </Svg>
+    <View style={[styles.bleed, showsBand && styles.bleedWithBand]}>
+      {showsBand ? (
+        <View style={[styles.band, { top: layout.redBand.startsFromTopOfTape * scale }]} />
       ) : null}
       <Pressable
         style={{ width, height }}
@@ -126,7 +120,16 @@ const styles = StyleSheet.create({
   bleed: {
     marginHorizontal: -layout.screenPadding,
     paddingHorizontal: layout.screenPadding,
-    paddingBottom: layout.redUnderTape,
+  },
+  bleedWithBand: {
+    paddingBottom: layout.redBand.endsBelowTape,
+  },
+  band: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: colors.meaning.needsYou,
   },
   part: {
     position: 'absolute',

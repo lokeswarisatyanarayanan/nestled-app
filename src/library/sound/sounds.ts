@@ -8,7 +8,6 @@ const SOURCES = {
   deck: require('@assets/sounds/deck.wav'),
   tick: require('@assets/sounds/tick.wav'),
   coin: require('@assets/sounds/coin.wav'),
-  stamp: require('@assets/sounds/stamp.wav'),
   tape: require('@assets/sounds/tape.wav'),
 };
 
@@ -52,6 +51,5 @@ export const sounds = {
   deck: () => play('deck'),
   tick: () => play('tick'),
   coin: () => play('coin'),
-  stamp: () => play('stamp'),
   tape: () => play('tape'),
 };

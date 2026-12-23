@@ -47,7 +47,7 @@ export function ChoiceList({ label, choices, selectedKey, onSelect }: ChoiceList
             accessibilityLabel={`${choice.title}, ${choice.subtitle}`}
             accessibilityState={{ selected: isSelected, checked: isSelected }}
           >
-            <NestledText variant="boxTitle" color={foreground}>
+            <NestledText variant="choiceTitle" color={foreground}>
               {choice.title}
             </NestledText>
             <NestledText variant="note" color={foreground} style={styles.subtitle}>

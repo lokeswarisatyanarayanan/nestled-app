@@ -24,8 +24,8 @@ export function BoxesSection() {
         <Face initial="?" tone="empty" outlined />
       </View>
       <CassetteTape text="Back by 7. Dinner is on me" />
-      <CassetteTape text="Plumber comes Saturday at ten, be in" showsSlash={false} />
-      <CassetteTape text="" placeholder="None yet" showsSlash={false} />
+      <CassetteTape text="Plumber comes Saturday at ten, be in" showsBand={false} />
+      <CassetteTape text="" placeholder="None yet" showsBand={false} />
       <MessageBox
         tone="goodToKnow"
         title="No signal"

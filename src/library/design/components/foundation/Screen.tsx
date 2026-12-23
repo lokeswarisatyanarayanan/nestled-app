@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FooterButtons } from './FooterButtons';
 import { PaperBackground } from './PaperBackground';
 import { SurfaceProvider } from '../../surface/SurfaceProvider';
 import { surfaceColors, type SurfaceName } from '../../theme/colors';
@@ -86,7 +87,9 @@ export function Screen({
           </View>
           <ScreenMessage hasMainButtonBelow={Boolean(buttons)} />
           {buttons ? (
-            <View style={[styles.buttons, { paddingBottom: buttonsBottom }]}>{buttons}</View>
+            <View style={[styles.buttons, { paddingBottom: buttonsBottom }]}>
+              <FooterButtons>{buttons}</FooterButtons>
+            </View>
           ) : (
             <View style={{ height: bottomInset }} />
           )}

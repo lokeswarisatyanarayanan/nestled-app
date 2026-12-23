@@ -28,7 +28,7 @@ export function FirstTimeScreen() {
       }
     >
       <Stack gap="nextToEachOther">
-        {screen.note ? <TapeNote text={screen.note.text} author={screen.noteAuthor} /> : null}
+        {screen.note ? <TapeNote text={screen.note.text} speaking={screen.noteSpeaking} /> : null}
         <NestledText variant="body">{screen.advice}</NestledText>
       </Stack>
     </Screen>

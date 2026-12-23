@@ -19,7 +19,7 @@ export function NoteTrack({ note, onPress }: NoteTrackProps) {
         text={note}
         placeholder={PLACEHOLDER}
         spinning={hasNote}
-        showsSlash={false}
+        showsBand={false}
         onPress={onPress}
         accessibilityLabel={hasNote ? `Note on the tape: ${note}` : 'Write a note on the tape'}
       />

@@ -6,7 +6,7 @@ import { formatMoney } from '@/library/money/formatMoney';
 const SAMPLES: { variant: TextVariant; text: string }[] = [
   { variant: 'wordmark', text: 'Nestled' },
   { variant: 'titleTab', text: 'August' },
-  { variant: 'titleMedium', text: 'Back to plenty at home?' },
+  { variant: 'titleTour', text: 'Back to plenty at home?' },
   { variant: 'title', text: 'Add one thing' },
   { variant: 'boxTitle', text: 'This month' },
   { variant: 'bodyStrong', text: 'Coffee beans' },

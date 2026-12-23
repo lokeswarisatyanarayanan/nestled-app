@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
-import { newestNoteAuthor, NO_NOTES_AUTHOR, notesQueryOptions } from '@/features/notes';
+import { notesQueryOptions, whoSaidItWhen } from '@/features/notes';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
 
@@ -20,7 +20,7 @@ export function useBoardNote() {
     hasFailed: notesQuery.isError,
     tryAgain: () => void notesQuery.refetch(),
     text: newest?.text ?? '',
-    author: newest ? newestNoteAuthor(newest, people) : NO_NOTES_AUTHOR,
+    whoSaidIt: newest ? whoSaidItWhen(newest, people) : '',
     writeNote,
     openTape: newest ? () => router.push(HOME_ROUTES.notes) : writeNote,
     tapeLabel: newest ? 'Open all notes' : 'Write the first note',

@@ -1,7 +1,7 @@
 import type { Settlement } from '../../../domain/settlement';
 import { owesBoxFor } from '../owesBox';
 
-const NAMES = { userId: 'mara', otherName: 'Dev', askerName: 'Mara', monthName: 'August' };
+const NAMES = { userId: 'mara', otherName: 'Dev', askerName: 'Mara' };
 
 const ASKED: Settlement = {
   id: 'ours_2026-08',
@@ -62,14 +62,14 @@ describe('the box that says who owes', () => {
     });
   });
 
-  it('is stamped once both agree', () => {
+  it('says all square once both agree', () => {
     const box = owesBoxFor({
       ...NAMES,
       balance: { amountPaise: 0, direction: 'even' },
       settlement: { ...ASKED, status: 'agreed' },
     });
 
-    expect(box).toMatchObject({ title: 'August', isSettled: true, text: 'You both said yes.' });
+    expect(box).toMatchObject({ title: 'All square', isSettled: true, text: 'You both said yes.' });
   });
 
   it('says so when nobody owes', () => {

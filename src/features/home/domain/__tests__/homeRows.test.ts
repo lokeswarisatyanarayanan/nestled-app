@@ -4,7 +4,8 @@ import {
   kitchenValue,
   moneyValue,
   shoppingListValue,
-  showsTapeSlash,
+  greetingLineFor,
+  showsTapeBand,
 } from '../homeRows';
 
 describe('home rows', () => {
@@ -49,8 +50,17 @@ describe('home layout', () => {
     expect(boardSections({ isAlone: false, settleIsWaiting: false })).not.toContain('settle');
   });
 
-  it('hides the slash while a settle request waits', () => {
-    expect(showsTapeSlash(true)).toBe(false);
-    expect(showsTapeSlash(false)).toBe(true);
+  it('hides the red band while a settle request waits', () => {
+    expect(showsTapeBand(true)).toBe(false);
+    expect(showsTapeBand(false)).toBe(true);
+  });
+
+  it('greets you by name, or says who is at the shop', () => {
+    expect(greetingLineFor({ word: 'Evening', name: 'Mara', shopperName: null })).toBe(
+      'Evening, Mara.',
+    );
+    expect(greetingLineFor({ word: 'Morning', name: 'Mara', shopperName: 'Dev' })).toBe(
+      'Dev is at the shop',
+    );
   });
 });

@@ -46,7 +46,7 @@ export function TourScreen() {
           </Pressable>
         </View>
         <View style={styles.heading}>
-          <NestledText variant="titleMedium" accessibilityRole="header">
+          <NestledText variant="titleTour" accessibilityRole="header">
             {tour.title}
           </NestledText>
           <NestledText variant="body" color={surfaceColors.paper.muted}>

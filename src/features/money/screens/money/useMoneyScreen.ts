@@ -59,14 +59,13 @@ export function useMoneyScreen() {
     showsSpent: isCurrentMonth || spend.totalPaise > 0,
     isCurrentMonth,
     pastMonthText: pastMonthTextFor(monthName, spend.totalPaise),
-    stampLands: isSettled && wasSettledWhenLoaded.current === false,
+    coinsLand: isSettled && wasSettledWhenLoaded.current === false,
     owesBox: owesBoxFor({
       balance,
       settlement: money.settlement,
       userId,
       otherName: people.otherName,
       askerName: people.nameOf(money.settlement?.askedById),
-      monthName,
     }),
     rows: entries.map(entry => {
       const payer = people.personOf(entry.paidById);

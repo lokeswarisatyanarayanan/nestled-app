@@ -1,9 +1,11 @@
 import React from 'react';
 import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
+import { withRupeeSign } from './rupeeSign';
 import { useTextScalePreview } from './TextScalePreview';
 import { useSurface } from '../../surface/useSurface';
 import {
+  speaksAsTheApp,
   textVariants,
   titleVariantNames,
   typography,
@@ -51,6 +53,8 @@ export function NestledText({
     typography.maxFontSizeMultiplier.text;
   const appliedPreviewScale = Math.min(previewScale, largestScale);
 
+  const shownFontSize = variantStyle.fontSize * appliedPreviewScale;
+
   const previewStyle =
     appliedPreviewScale === 1
       ? null
@@ -77,7 +81,7 @@ export function NestledText({
       ]}
       {...props}
     >
-      {children}
+      {speaksAsTheApp(variant) ? withRupeeSign(children, shownFontSize) : children}
     </Text>
   );
 }

@@ -8,9 +8,8 @@ export function BoardNote({ note }: { note: Board['note'] }) {
   return (
     <TapeNote
       text={note.text}
-      author={note.author}
-      placeholder=""
-      showsSlash={note.showsSlash}
+      speaking={note.speaking}
+      showsBand={note.showsBand}
       onPress={note.openTape}
       pressLabel={note.tapeLabel}
     />

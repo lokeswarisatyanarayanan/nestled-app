@@ -3,11 +3,11 @@ import { StyleSheet, View } from 'react-native';
 
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
-import { textVariants, typography, type TextVariantName } from '../../theme/typography';
+import type { TextVariantName } from '../../theme/typography';
 import { RoundButton } from '../actions/RoundButton';
 import { NestledText } from '../foundation/NestledText';
 
-export type ScreenTitleSize = 'inner' | 'tab' | 'shop';
+export type ScreenTitleSize = 'inner' | 'tab' | 'month' | 'shop';
 
 export interface ScreenHeaderAction {
   label: string;
@@ -29,10 +29,11 @@ export interface ScreenHeaderProps {
 
 const CANCEL_LABEL = 'Cancel';
 const BACK_LABEL = 'Back';
-const COUNT_GAP_SCALE = 0.22;
+const SMALLEST_TITLE_SCALE = 0.6;
 
 function titleVariantFor(titleSize: ScreenTitleSize, hasCount: boolean): TextVariantName {
   if (titleSize === 'tab') return 'titleTab';
+  if (titleSize === 'month') return 'titleMonth';
   if (titleSize === 'shop') return hasCount ? 'titleShop' : 'titleShopDone';
   return 'title';
 }
@@ -51,7 +52,6 @@ export function ScreenHeader({
 }: ScreenHeaderProps) {
   const surface = useSurface();
   const variant = titleVariantFor(titleSize, Boolean(count));
-  const countSize = textVariants[variant].fontSize * typography.titleCountScale;
   const linesUpWithButton = titleSize === 'inner';
   const cancels = back?.label === CANCEL_LABEL;
   const underLine = step && subtitle ? `${step}. ${subtitle}` : (step ?? subtitle);
@@ -84,22 +84,11 @@ export function ScreenHeader({
               accessibilityRole="header"
               onLongPress={onTitleLongPress}
               suppressHighlighting
+              numberOfLines={linesUpWithButton ? undefined : 1}
+              adjustsFontSizeToFit={!linesUpWithButton}
+              minimumFontScale={SMALLEST_TITLE_SCALE}
             >
-              {count ? (
-                <NestledText
-                  variant={variant}
-                  style={[styles.count, { fontSize: countSize }]}
-                >{`${count}`}</NestledText>
-              ) : null}
-              {count ? (
-                <NestledText
-                  variant={variant}
-                  style={{ fontSize: countSize * COUNT_GAP_SCALE * 3 }}
-                >
-                  {' '}
-                </NestledText>
-              ) : null}
-              {title}
+              {count ? `${count} ${title}` : title}
             </NestledText>
           ) : null}
           {accessory}
@@ -139,10 +128,6 @@ const styles = StyleSheet.create({
   },
   titleBesideButton: {
     paddingTop: layout.header.titleTop,
-  },
-  count: {
-    fontFamily: typography.fonts.primary.semiBold,
-    letterSpacing: -1,
   },
   underLine: {
     marginTop: layout.titleToSubtitle,

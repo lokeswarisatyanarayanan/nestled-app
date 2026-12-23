@@ -21,7 +21,7 @@ export function SpentBar({ text, fraction, isOverBudget, onPlan }: SpentBarProps
   return (
     <Stack>
       <View style={styles.line}>
-        <NestledText variant="heading" style={styles.text}>
+        <NestledText variant="rowValue" style={styles.text}>
           {text}
         </NestledText>
         {onPlan ? (

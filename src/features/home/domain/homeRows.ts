@@ -42,6 +42,16 @@ export function boardSections({ isAlone, settleIsWaiting }: BoardLayoutInput): B
   return settleIsWaiting ? ['settle', 'note', 'list'] : ['note', 'list'];
 }
 
-export function showsTapeSlash(settleIsWaiting: boolean): boolean {
+export function showsTapeBand(settleIsWaiting: boolean): boolean {
   return !settleIsWaiting;
+}
+
+interface GreetingLineInput {
+  word: string;
+  name: string;
+  shopperName: string | null;
+}
+
+export function greetingLineFor({ word, name, shopperName }: GreetingLineInput): string {
+  return shopperName ? `${shopperName} is at the shop` : `${word}, ${name}.`;
 }

@@ -32,6 +32,10 @@ export function formatTimeAgo(date: Date, now: Date = new Date()): string {
   return countOf(Math.floor(elapsed / WEEK), 'week');
 }
 
+export function formatShortTimeAgo(date: Date, now: Date = new Date()): string {
+  return formatTimeAgo(date, now).replace(/ minutes? ago$/, ' min ago');
+}
+
 export function formatDayAndMonth(date: Date): string {
   return `${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
 }

@@ -1,6 +1,6 @@
-export { TapeNote, type TapeNoteAuthor } from './components/TapeNote';
+export { TapeNote, type TapeNoteAuthor, type TapeNoteSpeaking } from './components/TapeNote';
 export { NOTE_MAXIMUM_LENGTH, type Note } from './domain/note';
-export { authorOfNote, newestNoteAuthor, NO_NOTES_AUTHOR } from './domain/noteAuthor';
+export { speakingOfNote, whoSaidItWhen } from './domain/noteAuthor';
 export { NOTE_ROUTES } from './domain/noteRoutes';
 export { notesQueryOptions } from './query/notesQueryOptions';
 export { EditNoteScreen } from './screens/editNote/EditNoteScreen';

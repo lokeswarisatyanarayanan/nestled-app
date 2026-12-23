@@ -5,7 +5,7 @@ import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
 
 import { notesViewFor } from './notesView';
-import { newestNoteAuthor } from '../../domain/noteAuthor';
+import { ownNoteAuthor, speakingOfNote } from '../../domain/noteAuthor';
 import { NOTE_ROUTES } from '../../domain/noteRoutes';
 import { notesQueryOptions } from '../../query/notesQueryOptions';
 
@@ -22,7 +22,8 @@ export function useNotesScreen() {
     hasFailed: notesQuery.isError,
     tryAgain: () => notesQuery.refetch(),
     newest,
-    newestAuthor: newest ? newestNoteAuthor(newest, people) : undefined,
+    newestSpeaking: newest && !view.newestIsMine ? speakingOfNote(newest, people) : undefined,
+    newestAuthor: newest && view.newestIsMine ? ownNoteAuthor(newest, people) : undefined,
     newestAction:
       newest && view.newestIsMine
         ? {
