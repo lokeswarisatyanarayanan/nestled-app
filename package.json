@@ -67,6 +67,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@tanstack/eslint-plugin-query": "^5.108.9",
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.4",
     "@typescript-eslint/eslint-plugin": "^8.77.0",
@@ -94,6 +95,7 @@
     "preset": "jest-expo",
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1",
+      "^@assets/(.*)$": "<rootDir>/assets/$1",
       "^@src/(.*)$": "<rootDir>/src/$1",
       "^@library/(.*)$": "<rootDir>/src/library/$1"
     },

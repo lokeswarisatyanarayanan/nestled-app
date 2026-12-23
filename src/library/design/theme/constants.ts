@@ -40,6 +40,28 @@ export const layout = {
     thin: 1,
     medium: 1.5,
     thick: 2,
+    active: 2.5,
+    tabLine: 4,
+  },
+  screenPadding: 20,
+  face: {
+    small: 28,
+    row: 32,
+    header: 34,
+  },
+  keypad: {
+    key: 62,
+    display: 60,
+  },
+  deckKey: {
+    height: 84,
+  },
+  newTabBar: {
+    height: 64,
+    iconSize: 28,
+  },
+  tick: {
+    size: 36,
   },
   hitSlop: {
     small: 8,
@@ -117,6 +139,7 @@ export const animation = {
     shake: 300,
     reel: 1000,
     shine: 1300,
+    drop: 280,
   },
   rotation: {
     wiggle: 6,

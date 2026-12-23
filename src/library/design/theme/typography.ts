@@ -1,4 +1,6 @@
-import { getLineHeight } from '../utils/';
+export function getLineHeight(fontSize: number, multiplier: number): number {
+  return Math.round(fontSize * multiplier);
+}
 
 export const typography = {
   fonts: {
@@ -42,7 +44,9 @@ export const typography = {
   },
   maxFontSizeMultiplier: {
     text: 2,
+    control: 1.5,
     title: 1.3,
+    fixed: 1,
   },
 };
 
@@ -129,15 +133,96 @@ export const textVariants = {
     fontSize: typography.sizes.code,
     lineHeight: 58,
   },
+
+  wordmark: {
+    fontFamily: typography.fonts.title,
+    fontSize: 84,
+    lineHeight: 78,
+    letterSpacing: -2.5,
+  },
+  tagline: { ...titleVariant(25), lineHeight: 30, letterSpacing: 0 },
+  titleMedium: { ...titleVariant(44), letterSpacing: -0.9 },
+  loaderMessage: { ...titleVariant(30), lineHeight: 33, letterSpacing: 0 },
+  boxTitle: { ...titleVariant(24), lineHeight: 27, letterSpacing: 0 },
+  stamp: { ...titleVariant(30), lineHeight: 30, letterSpacing: 0 },
+  body: bodyVariant(typography.fonts.primary.regular, 17),
+  bodyStrong: bodyVariant(typography.fonts.primary.semiBold, 17),
+  note: bodyVariant(typography.fonts.primary.regular, 16),
+  noteStrong: bodyVariant(typography.fonts.primary.semiBold, 16),
+  label: bodyVariant(typography.fonts.primary.semiBold, 16, 1.3),
+  rowTitleCompact: bodyVariant(typography.fonts.primary.semiBold, 18, 1.22),
+  rowTitleRegular: bodyVariant(typography.fonts.primary.semiBold, 20, 1.22),
+  rowTitleLarge: bodyVariant(typography.fonts.primary.semiBold, 24, 1.22),
+  rowValue: bodyVariant(typography.fonts.primary.semiBold, 18, 1.22),
+  field: bodyVariant(typography.fonts.primary.medium, 18, 1.3),
+  buttonMedium: bodyVariant(typography.fonts.primary.semiBold, 17, 1.25),
+  buttonSmall: bodyVariant(typography.fonts.primary.semiBold, 16, 1.25),
+  chip: bodyVariant(typography.fonts.primary.medium, 16, 1.25),
+  statNumber: { ...bodyVariant(typography.fonts.primary.semiBold, 30, 1.1), letterSpacing: -0.5 },
+  boxNumber: { ...bodyVariant(typography.fonts.primary.semiBold, 34, 1.2), letterSpacing: -0.6 },
+  keypadDisplay: { ...bodyVariant(typography.fonts.primary.medium, 30, 1.2), letterSpacing: 1 },
+  keypadHint: { ...bodyVariant(typography.fonts.primary.medium, 19, 1.2), letterSpacing: 1 },
+  keypadKey: bodyVariant(typography.fonts.primary.semiBold, 24, 1.2),
+  tab: bodyVariant(typography.fonts.primary.medium, 14, 1.2),
+  tabSelected: bodyVariant(typography.fonts.primary.bold, 14, 1.2),
+  face: bodyVariant(typography.fonts.primary.semiBold, 14, 1.2),
+  badge: bodyVariant(typography.fonts.primary.bold, 12, 1.5),
+  toast: bodyVariant(typography.fonts.primary.medium, 17),
+  toastAction: bodyVariant(typography.fonts.primary.bold, 17),
+  codeStrip: {
+    fontFamily: typography.fonts.handwriting,
+    fontSize: 92,
+    lineHeight: 96,
+    letterSpacing: 6,
+  },
 };
 
 export type TextVariantName = keyof typeof textVariants;
 
 export const titleVariantNames: TextVariantName[] = [
   'display',
+  'wordmark',
   'titleLarge',
+  'titleMedium',
   'title',
+  'heading',
   'h1',
   'h2',
   'h3',
 ];
+
+const { fixed, control, title: titleScale } = typography.maxFontSizeMultiplier;
+
+export const variantMaxFontSizeMultiplier: Partial<Record<TextVariantName, number>> = {
+  display: fixed,
+  wordmark: fixed,
+  codeStrip: fixed,
+  code: fixed,
+  face: fixed,
+  badge: fixed,
+  keypadKey: fixed,
+  keypadDisplay: fixed,
+  keypadHint: fixed,
+  titleLarge: titleScale,
+  titleMedium: titleScale,
+  title: titleScale,
+  tagline: titleScale,
+  loaderMessage: titleScale,
+  boxTitle: titleScale,
+  stamp: fixed,
+  statNumber: titleScale,
+  boxNumber: titleScale,
+  tab: titleScale,
+  tabSelected: titleScale,
+  rowTitleLarge: control,
+  button: control,
+  buttonMedium: control,
+  buttonSmall: control,
+  chip: control,
+  field: control,
+  toast: control,
+  toastAction: control,
+  h1: titleScale,
+  h2: titleScale,
+  h3: titleScale,
+};

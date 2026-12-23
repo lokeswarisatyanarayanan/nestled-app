@@ -15,6 +15,12 @@ const palette = {
   inkField: '#2B3940',
   quietOnInk: '#C4C0AE',
   blushOnInk: '#EBB3A4',
+  blushFill: '#DDB9AB',
+  lcdText: '#E8E3CF',
+  lcdEmpty: '#A9AB9D',
+  lcdRim: '#C9CAC4',
+  barEmpty: '#B9B49F',
+  disabledInk: '#A8A594',
 
   reelIdle: '#CBC5AE',
   reelIdleOutline: '#85877A',
@@ -29,7 +35,76 @@ const palette = {
   bonePlaceholder: 'rgba(240, 235, 218, 0.68)',
 };
 
+export type SurfaceName = 'paper' | 'ink';
+
+export interface SurfaceColors {
+  name: SurfaceName;
+  background: string;
+  text: string;
+  muted: string;
+  line: string;
+  field: string;
+  fieldBorder: string;
+  needsYou: string;
+  placeholder: string;
+  onText: string;
+}
+
+export const surfaceColors: Record<SurfaceName, SurfaceColors> = {
+  paper: {
+    name: 'paper',
+    background: palette.paper,
+    text: palette.ink,
+    muted: palette.quiet,
+    line: palette.line,
+    field: palette.label,
+    fieldBorder: palette.outline,
+    needsYou: palette.oxblood,
+    placeholder: palette.inkPlaceholder,
+    onText: palette.bone,
+  },
+  ink: {
+    name: 'ink',
+    background: palette.ink,
+    text: palette.bone,
+    muted: palette.quietOnInk,
+    line: palette.inkLine,
+    field: palette.inkField,
+    fieldBorder: palette.bone,
+    needsYou: palette.blushOnInk,
+    placeholder: palette.bonePlaceholder,
+    onText: palette.ink,
+  },
+};
+
 export const colors = {
+  transparent: palette.transparent,
+  label: {
+    background: palette.label,
+    text: palette.ink,
+    border: palette.ink,
+  },
+  light: {
+    background: palette.bone,
+    text: palette.ink,
+  },
+  keypad: {
+    body: palette.oxblood,
+    outline: palette.ink,
+    display: palette.ink,
+    displayRim: palette.lcdRim,
+    displayText: palette.lcdText,
+    displayEmpty: palette.lcdEmpty,
+    keyText: palette.ink,
+  },
+  reel: {
+    idle: palette.reelIdle,
+    idleOutline: palette.reelIdleOutline,
+  },
+  bar: {
+    empty: palette.barEmpty,
+  },
+  disabledText: palette.disabledInk,
   background: {
     primary: palette.paper,
     secondary: palette.card,
@@ -72,6 +147,8 @@ export const colors = {
     onNeedsYou: palette.bone,
     fine: palette.ink,
     onFine: palette.bone,
+    fineSoft: palette.card,
+    selectedFill: palette.blushFill,
   },
   onInverse: {
     text: palette.bone,
@@ -82,6 +159,7 @@ export const colors = {
     placeholder: palette.bonePlaceholder,
   },
   chrome: {
+    base: palette.chromeBase,
     gradient: [
       palette.chromeBase,
       palette.chromeShine,

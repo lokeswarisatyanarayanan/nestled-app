@@ -5,9 +5,15 @@ import { Redirect } from 'expo-router';
 import { useSessionState } from '@src/library/session/useSessionState';
 import { useAppStore } from '@src/state';
 
+import { developmentStartRoute } from '@/development/developmentStartRoute';
+
 export default function Index() {
   const { status } = useSessionState();
   const onboarded = useAppStore(state => state.app.onboarded);
+
+  if (developmentStartRoute) {
+    return <Redirect href={developmentStartRoute} />;
+  }
 
   if (!onboarded) {
     return <Redirect href="/(unauthenticated)/onboarding" />;

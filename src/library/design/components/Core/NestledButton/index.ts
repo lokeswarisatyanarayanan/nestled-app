@@ -1,2 +1,1 @@
-export { NestledButton } from './NestledButton';
-export type { NestledButtonProps } from './types';
+export { NestledButton } from '../../actions/NestledButton';

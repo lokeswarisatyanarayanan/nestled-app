@@ -41,7 +41,7 @@ export const InventoryItemRow = memo(function InventoryItemRow({
   isLast = false,
   showRoom = false,
 }: Props) {
-  const { inventoryItem: styles, theme } = useComponentStyles();
+  const { inventoryItem: styles } = useComponentStyles();
 
   const stateStyle =
     item.state === 'plenty'
