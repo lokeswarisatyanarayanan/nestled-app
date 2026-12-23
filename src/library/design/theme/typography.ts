@@ -28,6 +28,10 @@ export const typography = {
     title: -0.7,
     normal: 0,
   },
+  naturalLineHeights: {
+    Caprasimo_400Regular: 1.147,
+    Kalam_700Bold: 1.594,
+  } as Record<string, number>,
   rupeeSign: '₹',
   rupeeSignScale: 0.8,
   smallestAppSpeaking: 24,
@@ -149,6 +153,12 @@ export const titleVariantNames: TextVariantName[] = [
 
 export function speaksAsTheApp(variant: TextVariantName): boolean {
   return textVariants[variant].fontFamily === typography.fonts.appSpeaking;
+}
+
+export function headroomFor(fontFamily: string, fontSize: number, lineHeight: number): number {
+  const naturalLineHeight = typography.naturalLineHeights[fontFamily];
+  if (!naturalLineHeight) return 0;
+  return Math.max(0, Math.ceil(fontSize * naturalLineHeight - lineHeight));
 }
 
 export function amountVariantFor(amount: string): TextVariantName {

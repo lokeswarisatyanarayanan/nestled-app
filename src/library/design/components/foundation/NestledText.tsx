@@ -5,6 +5,7 @@ import { withRupeeSign } from './rupeeSign';
 import { useTextScalePreview } from './TextScalePreview';
 import { useSurface } from '../../surface/useSurface';
 import {
+  headroomFor,
   speaksAsTheApp,
   textVariants,
   titleVariantNames,
@@ -25,6 +26,10 @@ export interface NestledTextProps extends TextProps {
   letterSpacing?: number;
   italic?: boolean;
   strike?: boolean;
+}
+
+function numberOr(value: unknown): number {
+  return typeof value === 'number' ? value : 0;
 }
 
 export function NestledText({
@@ -54,6 +59,20 @@ export function NestledText({
   const appliedPreviewScale = Math.min(previewScale, largestScale);
 
   const shownFontSize = variantStyle.fontSize * appliedPreviewScale;
+  const givenStyle = StyleSheet.flatten(style) ?? {};
+  const headroom =
+    headroomFor(
+      variantStyle.fontFamily,
+      givenStyle.fontSize ?? shownFontSize,
+      givenStyle.lineHeight ?? variantStyle.lineHeight * appliedPreviewScale,
+    ) * largestScale;
+  const headroomStyle =
+    headroom > 0
+      ? {
+          paddingTop: numberOr(givenStyle.paddingTop) + headroom,
+          marginTop: numberOr(givenStyle.marginTop) - headroom,
+        }
+      : null;
 
   const previewStyle =
     appliedPreviewScale === 1
@@ -78,6 +97,7 @@ export function NestledText({
         italic && styles.italic,
         strike && styles.strike,
         style,
+        headroomStyle,
       ]}
       {...props}
     >
