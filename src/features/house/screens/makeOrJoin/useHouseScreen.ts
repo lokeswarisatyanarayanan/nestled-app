@@ -7,6 +7,7 @@ import { showToast } from '@/library/design/components/feedback/showToast';
 import { isNetworkError, isPermissionDenied } from '@/library/error/errorCodes';
 import { reportError } from '@/library/error/reportError';
 import { haptics } from '@/library/haptics/haptics';
+import { startOverAt } from '@/library/navigation/startOverAt';
 import { useSessionState } from '@/library/session/useSessionState';
 
 import { HOUSE_CODE_ALPHABET, HOUSE_CODE_LENGTH, isWholeHouseCode } from '../../domain/houseCode';
@@ -70,7 +71,7 @@ export function useHouseScreen() {
     try {
       await comeBackInMutation.mutateAsync({ code, person });
       haptics.success();
-      router.replace(HOUSE_ROUTES.start);
+      startOverAt(router, HOUSE_ROUTES.start);
     } catch (error) {
       reportError('come back in', error);
       refuseCode(messageFor(error));
@@ -101,7 +102,7 @@ export function useHouseScreen() {
   const goBack = async () => {
     if (router.canGoBack()) return router.back();
     await signOutMutation.mutateAsync();
-    router.replace(HOUSE_ROUTES.start);
+    startOverAt(router, HOUSE_ROUTES.start);
   };
 
   const isMakingAHouse = createHouseMutation.isPending || createHouseMutation.isSuccess;

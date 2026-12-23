@@ -8,6 +8,7 @@ import { showToast } from '@/library/design/components/feedback/showToast';
 import { isNetworkError } from '@/library/error/errorCodes';
 import { haptics } from '@/library/haptics/haptics';
 import { formatMoney } from '@/library/money/formatMoney';
+import { startOverAt } from '@/library/navigation/startOverAt';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { turnBuzz, turnSounds } from '@/library/state/feedbackSwitches';
 import { useAppStore } from '@/library/state/useAppStore';
@@ -51,7 +52,7 @@ export function useSettingsScreen() {
   const signOut = async () => {
     try {
       await signOutMutation.mutateAsync();
-      router.replace(HOUSE_ROUTES.start);
+      startOverAt(router, HOUSE_ROUTES.start);
     } catch {
       showToast.error({ title: 'Could not sign out. Try again.', footerButtons: FOOTER_BUTTONS });
     }
@@ -61,7 +62,7 @@ export function useSettingsScreen() {
     if (!house) return;
     try {
       await leaveHouseMutation.mutateAsync({ house, userId });
-      router.replace(HOUSE_ROUTES.start);
+      startOverAt(router, HOUSE_ROUTES.start);
     } catch (error) {
       showToast.error({
         title: isNetworkError(error)

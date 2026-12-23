@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
+import { startOverAt } from '@/library/navigation/startOverAt';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 
 import { useItemPicker } from '../../components/itemPicker/useItemPicker';
@@ -40,7 +41,7 @@ export function usePickScreen() {
   const openHouse = () => {
     const newItems = picker.pickedItems.filter(item => !hasItemName(trackedNames, item.name));
     if (newItems.length > 0) trackItems.mutate(newItems);
-    router.replace(groceryRoutes.home);
+    startOverAt(router, groceryRoutes.home);
   };
 
   return {

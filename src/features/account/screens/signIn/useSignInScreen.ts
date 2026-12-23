@@ -4,6 +4,7 @@ import { useRouter, type Href } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
 import { haptics } from '@/library/haptics/haptics';
+import { startOverAt } from '@/library/navigation/startOverAt';
 
 import {
   checkSignInForm,
@@ -74,7 +75,7 @@ export function useSignInScreen() {
         await signInMutation.mutateAsync({ email, password });
       }
       haptics.success();
-      router.replace(START_ROUTE);
+      startOverAt(router, START_ROUTE);
     } catch (error) {
       const failure = fieldErrorFromFailure(error, mode);
       if (failure) return fail(failure);
