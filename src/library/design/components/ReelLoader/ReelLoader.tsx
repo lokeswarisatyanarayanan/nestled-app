@@ -13,7 +13,7 @@ import Animated, {
 
 import { animation, layout } from '../../theme';
 
-const REEL_STRIP = require('@assets/theme/reels.png');
+const REEL_STRIP = require('@assets/objects/reels.png');
 const FRAME_COUNT = layout.reelStrip.frames;
 
 interface ReelLoaderProps {

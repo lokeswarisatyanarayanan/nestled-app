@@ -3,7 +3,7 @@ import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-n
 
 import { colors } from '../../theme/colors';
 
-const PAPER_IMAGE = require('@assets/theme/paper.jpg');
+const PAPER_IMAGE = require('@assets/objects/paper.jpg');
 
 export type BackgroundTone = 'paper' | 'ink';
 

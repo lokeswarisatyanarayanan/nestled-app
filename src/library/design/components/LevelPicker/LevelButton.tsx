@@ -16,7 +16,7 @@ import { IDLE_APPEARANCE, LEVEL_APPEARANCE, type Level } from './levels';
 import { useChangeAfterMount } from '../../hooks/useChangeAfterMount';
 import { animation, radius } from '../../theme';
 
-const REEL_HUB_IMAGE = require('@assets/theme/reel.png');
+const REEL_HUB_IMAGE = require('@assets/objects/reel.png');
 
 const BUTTON_WIDTH = 56;
 const BUTTON_HEIGHT = 58;

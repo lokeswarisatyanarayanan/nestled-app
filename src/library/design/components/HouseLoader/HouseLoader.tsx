@@ -5,7 +5,7 @@ import { spacing } from '../../theme';
 import { NestledText } from '../Core/NestledText';
 import { ReelLoader } from '../ReelLoader';
 
-const FRAME_IMAGE = require('@assets/theme/frame.png');
+const FRAME_IMAGE = require('@assets/objects/frame.png');
 
 const DESIGN_FRAME_SIZE = 190;
 const DESIGN_REEL_SIZE = 55;

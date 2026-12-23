@@ -6,25 +6,25 @@ export default {
     slug: 'nestled',
     version: '1.0.0',
     orientation: 'portrait',
-    icon: './assets/theme/app-icon.png',
+    icon: './assets/brand/app-icon.png',
     userInterfaceStyle: 'light',
     ios: {
       supportsTablet: true,
       bundleIdentifier: 'com.chaoticwhirlwind.nestled',
       googleServicesFile: './src/library/firebase/configuration/GoogleService-Info.plist',
-      icon: './assets/theme/app-icon.png',
+      icon: './assets/brand/app-icon.png',
       appleTeamId: '96S2GYT74X',
     },
     android: {
       package: 'com.chaoticwhirlwind.nestled',
       adaptiveIcon: {
-        foregroundImage: './assets/theme/adaptive-icon.png',
+        foregroundImage: './assets/brand/adaptive-icon.png',
         backgroundColor: '#7E1F24',
       },
       googleServicesFile: './src/library/firebase/configuration/google-services.json',
     },
     web: {
-      favicon: './assets/favicon.png',
+      favicon: './assets/brand/favicon.png',
     },
     scheme: 'nestled',
     plugins: [
@@ -32,7 +32,7 @@ export default {
       [
         'expo-splash-screen',
         {
-          image: './assets/theme/splash-icon.png',
+          image: './assets/brand/splash-icon.png',
           resizeMode: 'contain',
           backgroundColor: '#E9E4D1',
         },
