@@ -32,3 +32,24 @@ export function selectPickedUpItems(items: CartItem[]): CartItem[] {
 export function toggleStatus(current: CartItemStatus, target: CartItemStatus): CartItemStatus {
   return current === target ? 'need' : target;
 }
+
+export interface NeededCartEntry {
+  cartItemId: string;
+  quantity: number;
+}
+
+export function mapNeededEntriesByGroceryItemId(items: CartItem[]): Map<string, NeededCartEntry> {
+  const entriesByGroceryItemId = new Map<string, NeededCartEntry>();
+
+  items.forEach(item => {
+    if (item.status !== 'need') return;
+
+    const existingEntry = entriesByGroceryItemId.get(item.groceryItemId);
+    entriesByGroceryItemId.set(item.groceryItemId, {
+      cartItemId: item.id,
+      quantity: (existingEntry?.quantity ?? 0) + item.quantity,
+    });
+  });
+
+  return entriesByGroceryItemId;
+}

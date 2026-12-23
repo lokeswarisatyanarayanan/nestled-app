@@ -7,7 +7,7 @@ import { NestledText } from '@components/Core/NestledText';
 import { animation } from '@library/design/theme';
 
 import type { Room, RoomType } from '../domain';
-import type { RoomStateCounts } from '../hook';
+import type { RoomStateCounts } from '../domain';
 import { useComponentStyles } from './styles';
 
 interface Props {

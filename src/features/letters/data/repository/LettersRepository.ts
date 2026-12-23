@@ -1,15 +1,14 @@
-import type { QueryConstraint } from '@react-native-firebase/firestore';
-
 import {
   addDocument,
   deleteDocument,
-  queryCollection,
-  updateDocument,
   queryHelpers,
+  subscribeToQuery,
   toDate,
+  updateDocument,
 } from '@/library/firebase/firestore';
 
 import type { Letter, ILettersRepository, CreateLetterInput } from '../../domain';
+import { sortNewestFirst } from '../../domain';
 
 const COLLECTION = 'letters';
 
@@ -39,14 +38,16 @@ function mapLetter(doc: FirestoreLetter & { id: string }): Letter {
 }
 
 export const lettersRepository: ILettersRepository = {
-  async getLetters(familyId: string): Promise<Letter[]> {
-    const docs = await queryCollection<FirestoreLetter>(COLLECTION, [
-      queryHelpers.where('familyId', '==', familyId),
-    ] as QueryConstraint[]);
-    return docs.map(mapLetter).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  subscribeToLetters(familyId, onData, onError) {
+    return subscribeToQuery<FirestoreLetter>(
+      COLLECTION,
+      [queryHelpers.where('familyId', '==', familyId)],
+      documents => onData(sortNewestFirst(documents.map(mapLetter))),
+      onError,
+    );
   },
 
-  async createLetter(input: CreateLetterInput): Promise<Letter> {
+  async createLetter(input: CreateLetterInput): Promise<void> {
     const now = new Date();
     const data: FirestoreLetter = {
       title: input.title,
@@ -58,8 +59,7 @@ export const lettersRepository: ILettersRepository = {
       createdAt: now,
       updatedAt: now,
     };
-    const id = await addDocument(COLLECTION, data);
-    return { id, ...data };
+    await addDocument(COLLECTION, { ...data });
   },
 
   async markAsRead(letterId: string): Promise<void> {

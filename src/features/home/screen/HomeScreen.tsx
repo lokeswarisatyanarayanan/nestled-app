@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, FlatList } from 'react-native';
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -8,7 +8,6 @@ import { NestledTextInput } from '@components/Core/NestledTextInput';
 import { AppHeader, GradientBackground } from '@library/design/components';
 import type { Family } from '@library/design/components';
 
-import { useCart } from '@/features/cart';
 import { useTheme } from '@/library';
 
 import { useStyles } from './styles';
@@ -27,68 +26,13 @@ function HomeScreen() {
     setSelectedCategory,
     searchText,
     setSearchText,
-    categoryFilteredItems,
     groceryCategories,
-    searchResults,
-    groceryItems,
+    displayItems,
+    isSearching,
+    getQuantityInCart,
+    addGroceryItemToCart,
+    removeGroceryItemFromCart,
   } = useHome();
-
-  const { cartItems, addToCart, incrementQuantity, decrementQuantity } = useCart();
-
-  // Create a map of groceryItemId -> quantity for quick lookup
-  const cartQuantityMap = useMemo(() => {
-    const map: Record<string, number> = {};
-    cartItems.forEach(item => {
-      if (item.status === 'need') {
-        map[item.groceryItemId] = (map[item.groceryItemId] || 0) + item.quantity;
-      }
-    });
-    return map;
-  }, [cartItems]);
-
-  // Create a map of groceryItemId -> cartItemId for decrement
-  const cartItemIdMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    cartItems.forEach(item => {
-      if (item.status === 'need') {
-        map[item.groceryItemId] = item.id;
-      }
-    });
-    return map;
-  }, [cartItems]);
-
-  const handleAddToCart = useCallback(
-    (groceryItemId: string) => {
-      const existingCartItemId = cartItemIdMap[groceryItemId];
-      if (existingCartItemId) {
-        // Item already in cart, increment quantity
-        incrementQuantity(existingCartItemId);
-      } else {
-        // Add new item to cart
-        const groceryItem = groceryItems.find(item => item.id === groceryItemId);
-        if (groceryItem) {
-          addToCart({
-            groceryItemId: groceryItem.id,
-            name: groceryItem.name,
-            iconUrl: groceryItem.iconUrl ?? '',
-            category: groceryItem.category,
-            quantity: 1,
-          });
-        }
-      }
-    },
-    [cartItemIdMap, groceryItems, addToCart, incrementQuantity],
-  );
-
-  const handleRemoveFromCart = useCallback(
-    (groceryItemId: string) => {
-      const cartItemId = cartItemIdMap[groceryItemId];
-      if (cartItemId) {
-        decrementQuantity(cartItemId);
-      }
-    },
-    [cartItemIdMap, decrementQuantity],
-  );
 
   const { styles } = useStyles();
   const { colors } = useTheme();
@@ -103,9 +47,6 @@ function HomeScreen() {
   const handleOutsidePress = useCallback(() => {
     setExpandedItemId(null);
   }, []);
-
-  const isSearching = searchText.trim().length > 0;
-  const displayItems = isSearching ? searchResults : categoryFilteredItems;
 
   return (
     <GradientBackground>
@@ -159,11 +100,11 @@ function HomeScreen() {
               <View style={styles.card}>
                 <GroceryCard
                   item={item}
-                  quantity={cartQuantityMap[item.id] || 0}
+                  quantity={getQuantityInCart(item.id)}
                   isExpanded={expandedItemId === item.id}
                   onPress={() => handleCardPress(item.id)}
-                  onAdd={() => handleAddToCart(item.id)}
-                  onRemove={() => handleRemoveFromCart(item.id)}
+                  onAdd={() => addGroceryItemToCart(item.id)}
+                  onRemove={() => removeGroceryItemFromCart(item.id)}
                   highlight={searchText.trim()}
                 />
               </View>

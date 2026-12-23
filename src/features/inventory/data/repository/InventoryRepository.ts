@@ -1,3 +1,10 @@
+import {
+  queryHelpers,
+  subscribeToQuery,
+  toDate,
+  updateDocument,
+} from '@/library/firebase/firestore';
+
 import type {
   InventoryItem,
   InventoryState,
@@ -5,225 +12,64 @@ import type {
   ItemRhythm,
   IInventoryRepository,
 } from '../../domain';
+import { sortByName } from '../../domain';
 
-const NESTLED_ICONS_BASE =
-  'https://raw.githubusercontent.com/lokeswarisatyanarayanan/nestled-icons/main';
+const INVENTORY_ITEMS_COLLECTION = 'inventoryItems';
 
-const daysAgo = (days: number): Date => {
-  const date = new Date();
-  date.setDate(date.getDate() - days);
-  return date;
-};
+interface FirestoreInventoryItem {
+  name: string;
+  iconUrl?: string;
+  room: RoomType;
+  state: InventoryState;
+  rhythm?: ItemRhythm;
+  lastBoughtAt?: Date;
+  hidden?: boolean;
+  familyId: string;
+}
 
-const MOCK_INVENTORY_ITEMS: InventoryItem[] = [
-  // Fridge items
-  {
-    id: 'inv-1',
-    name: 'Milk',
-    iconUrl: `${NESTLED_ICONS_BASE}/milk.png`,
-    room: 'fridge',
-    state: 'confident',
-    rhythm: 'weekly',
-    lastBoughtAt: daysAgo(3),
-  },
-  {
-    id: 'inv-2',
-    name: 'Eggs',
-    iconUrl: `${NESTLED_ICONS_BASE}/eggs.png`,
-    room: 'fridge',
-    state: 'low',
-    rhythm: 'weekly',
-    lastBoughtAt: daysAgo(8),
-  },
-  {
-    id: 'inv-3',
-    name: 'Butter',
-    iconUrl: `${NESTLED_ICONS_BASE}/butter.png`,
-    room: 'fridge',
-    state: 'confident',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(5),
-  },
-  {
-    id: 'inv-4',
-    name: 'Cheese',
-    iconUrl: `${NESTLED_ICONS_BASE}/cheese.png`,
-    room: 'fridge',
-    state: 'out',
-    rhythm: 'weekly',
-    lastBoughtAt: daysAgo(14),
-  },
-  {
-    id: 'inv-5',
-    name: 'Yogurt',
-    iconUrl: `${NESTLED_ICONS_BASE}/yogurt.png`,
-    room: 'fridge',
-    state: 'confident',
-    rhythm: 'weekly',
-    lastBoughtAt: daysAgo(2),
-  },
+function mapInventoryItem(doc: FirestoreInventoryItem & { id: string }): InventoryItem {
+  return {
+    id: doc.id,
+    name: doc.name,
+    iconUrl: doc.iconUrl ?? '',
+    room: doc.room,
+    state: doc.state,
+    rhythm: doc.rhythm,
+    lastBoughtAt: doc.lastBoughtAt ? toDate(doc.lastBoughtAt) : undefined,
+    hidden: doc.hidden,
+  };
+}
 
-  // Pantry items
-  {
-    id: 'inv-6',
-    name: 'Rice',
-    iconUrl: `${NESTLED_ICONS_BASE}/rice.png`,
-    room: 'pantry',
-    state: 'confident',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(10),
-  },
-  {
-    id: 'inv-7',
-    name: 'Pasta',
-    iconUrl: `${NESTLED_ICONS_BASE}/pasta.png`,
-    room: 'pantry',
-    state: 'low',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(25),
-  },
-  {
-    id: 'inv-8',
-    name: 'Olive Oil',
-    iconUrl: `${NESTLED_ICONS_BASE}/olive-oil.png`,
-    room: 'pantry',
-    state: 'confident',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(15),
-  },
-  {
-    id: 'inv-9',
-    name: 'Cereal',
-    iconUrl: `${NESTLED_ICONS_BASE}/cereal.png`,
-    room: 'pantry',
-    state: 'out',
-    rhythm: 'weekly',
-    lastBoughtAt: daysAgo(12),
-  },
-  {
-    id: 'inv-10',
-    name: 'Bread',
-    iconUrl: `${NESTLED_ICONS_BASE}/bread.png`,
-    room: 'pantry',
-    state: 'low',
-    rhythm: 'weekly',
-    lastBoughtAt: daysAgo(6),
-  },
-
-  // Bathroom items
-  {
-    id: 'inv-11',
-    name: 'Toothpaste',
-    iconUrl: `${NESTLED_ICONS_BASE}/toothpaste.png`,
-    room: 'bathroom',
-    state: 'confident',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(20),
-  },
-  {
-    id: 'inv-12',
-    name: 'Shampoo',
-    iconUrl: `${NESTLED_ICONS_BASE}/shampoo.png`,
-    room: 'bathroom',
-    state: 'low',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(28),
-  },
-  {
-    id: 'inv-13',
-    name: 'Soap',
-    iconUrl: `${NESTLED_ICONS_BASE}/soap.png`,
-    room: 'bathroom',
-    state: 'confident',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(10),
-  },
-
-  // Cleaning items
-  {
-    id: 'inv-14',
-    name: 'Dish Soap',
-    iconUrl: `${NESTLED_ICONS_BASE}/dish-soap.png`,
-    room: 'cleaning',
-    state: 'confident',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(18),
-  },
-  {
-    id: 'inv-15',
-    name: 'Paper Towels',
-    iconUrl: `${NESTLED_ICONS_BASE}/paper-towels.png`,
-    room: 'cleaning',
-    state: 'low',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(22),
-  },
-  {
-    id: 'inv-16',
-    name: 'Trash Bags',
-    iconUrl: `${NESTLED_ICONS_BASE}/trash-bags.png`,
-    room: 'cleaning',
-    state: 'out',
-    rhythm: 'monthly',
-    lastBoughtAt: daysAgo(35),
-  },
-
-  // Misc items
-  {
-    id: 'inv-17',
-    name: 'Batteries',
-    iconUrl: `${NESTLED_ICONS_BASE}/batteries.png`,
-    room: 'misc',
-    state: 'confident',
-    rhythm: 'occasionally',
-    lastBoughtAt: daysAgo(45),
-  },
-  {
-    id: 'inv-18',
-    name: 'Light Bulbs',
-    iconUrl: `${NESTLED_ICONS_BASE}/light-bulb.png`,
-    room: 'misc',
-    state: 'low',
-    rhythm: 'occasionally',
-    lastBoughtAt: daysAgo(60),
-  },
-];
+function updateItem(itemId: string, changes: Partial<FirestoreInventoryItem>): Promise<void> {
+  return updateDocument(INVENTORY_ITEMS_COLLECTION, itemId, {
+    ...changes,
+    updatedAt: new Date(),
+  });
+}
 
 export const inventoryRepository: IInventoryRepository = {
-  async getItems(): Promise<InventoryItem[]> {
-    // TODO: Replace with Firebase Firestore call
-    return Promise.resolve(MOCK_INVENTORY_ITEMS);
+  subscribeToItems(familyId, onData, onError) {
+    return subscribeToQuery<FirestoreInventoryItem>(
+      INVENTORY_ITEMS_COLLECTION,
+      [queryHelpers.where('familyId', '==', familyId)],
+      documents => onData(sortByName(documents.map(mapInventoryItem))),
+      onError,
+    );
   },
 
-  async updateItemState(itemId: string, state: InventoryState): Promise<void> {
-    // TODO: Replace with Firebase Firestore update
-    const item = MOCK_INVENTORY_ITEMS.find(i => i.id === itemId);
-    if (item) {
-      item.state = state;
-    }
+  updateItemState(itemId, state) {
+    return updateItem(itemId, { state });
   },
 
-  async updateItemRoom(itemId: string, room: RoomType): Promise<void> {
-    // TODO: Replace with Firebase Firestore update
-    const item = MOCK_INVENTORY_ITEMS.find(i => i.id === itemId);
-    if (item) {
-      item.room = room;
-    }
+  updateItemRoom(itemId, room) {
+    return updateItem(itemId, { room });
   },
 
-  async updateItemRhythm(itemId: string, rhythm: ItemRhythm): Promise<void> {
-    // TODO: Replace with Firebase Firestore update
-    const item = MOCK_INVENTORY_ITEMS.find(i => i.id === itemId);
-    if (item) {
-      item.rhythm = rhythm;
-    }
+  updateItemRhythm(itemId, rhythm) {
+    return updateItem(itemId, { rhythm });
   },
 
-  async hideItem(itemId: string): Promise<void> {
-    // TODO: Replace with Firebase Firestore update
-    const item = MOCK_INVENTORY_ITEMS.find(i => i.id === itemId);
-    if (item) {
-      item.hidden = true;
-    }
+  hideItem(itemId) {
+    return updateItem(itemId, { hidden: true });
   },
 };

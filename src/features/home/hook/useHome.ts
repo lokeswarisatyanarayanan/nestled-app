@@ -1,71 +1,112 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
-import { useAppStore } from '@src/state';
+import { mapNeededEntriesByGroceryItemId, useCart } from '@/features/cart';
 
 import type { GroceryCategory, GroceryItem } from '../domain';
+import { filterGroceryItemsByCategory, searchGroceryItems } from '../domain';
+import { useGroceryCategoriesQuery, useGroceryItemsQuery } from '../query';
+
+const NO_ITEMS: GroceryItem[] = [];
+const NO_CATEGORIES: GroceryCategory[] = [];
 
 export interface UseHomeReturn {
-  groceryItems: GroceryItem[];
   groceryCategories: GroceryCategory[];
+  displayItems: GroceryItem[];
   isLoading: boolean;
-  error: string | null;
-  searchResults: GroceryItem[];
-  categoryFilteredItems: GroceryItem[];
+  errorMessage: string | null;
+  isSearching: boolean;
   selectedCategory: string;
   searchText: string;
-  clearError: () => void;
+  retry: () => void;
   setSelectedCategory: (category: string) => void;
   setSearchText: (text: string) => void;
+  getQuantityInCart: (groceryItemId: string) => number;
+  addGroceryItemToCart: (groceryItemId: string) => void;
+  removeGroceryItemFromCart: (groceryItemId: string) => void;
 }
 
 export function useHome(): UseHomeReturn {
-  const groceryItems = useAppStore(state => state.home.groceryItems);
-  const groceryCategories = useAppStore(state => state.home.groceryCategories);
-  const isLoading = useAppStore(state => state.home.isLoading);
-  const error = useAppStore(state => state.home.error);
-  const fetchGroceryItems = useAppStore(state => state.home.fetchGroceryItems);
-  const fetchGroceryCategories = useAppStore(state => state.home.fetchGroceryCategories);
-  const clearError = useAppStore(state => state.home.clearError);
+  const groceryItemsQuery = useGroceryItemsQuery();
+  const groceryCategoriesQuery = useGroceryCategoriesQuery();
+  const { cartItems, addToCart, incrementQuantity, decrementQuantity } = useCart();
 
-  const [selectedCategory, setSelectedCategory] = useState('');
+  const groceryItems = groceryItemsQuery.data ?? NO_ITEMS;
+  const groceryCategories = groceryCategoriesQuery.data ?? NO_CATEGORIES;
+
+  const [chosenCategory, setSelectedCategory] = useState('');
   const [searchText, setSearchText] = useState('');
 
-  useEffect(() => {
-    fetchGroceryItems();
-    fetchGroceryCategories();
-  }, [fetchGroceryItems, fetchGroceryCategories]);
+  const selectedCategory = chosenCategory || groceryCategories[0]?.slug || '';
+  const isSearching = searchText.trim().length > 0;
 
-  useEffect(() => {
-    if (!selectedCategory && groceryCategories.length > 0) {
-      setSelectedCategory(groceryCategories[0].slug);
-    }
-  }, [groceryCategories, selectedCategory]);
+  const displayItems = useMemo(
+    () =>
+      isSearching
+        ? searchGroceryItems(groceryItems, searchText)
+        : filterGroceryItemsByCategory(groceryItems, selectedCategory),
+    [groceryItems, isSearching, searchText, selectedCategory],
+  );
 
-  const searchResults = useMemo(() => {
-    const normalized = searchText.trim().toLowerCase();
-    if (!normalized) return [];
+  const neededEntries = useMemo(() => mapNeededEntriesByGroceryItemId(cartItems), [cartItems]);
 
-    return groceryItems.filter(item => item.name.toLowerCase().includes(normalized));
-  }, [groceryItems, searchText]);
+  const getQuantityInCart = useCallback(
+    (groceryItemId: string) => neededEntries.get(groceryItemId)?.quantity ?? 0,
+    [neededEntries],
+  );
 
-  const categoryFilteredItems = useMemo(() => {
-    if (!selectedCategory) return [];
-    return groceryItems.filter(
-      item => item.categoryId?.toLowerCase() === selectedCategory.toLowerCase(),
-    );
-  }, [groceryItems, selectedCategory]);
+  const addGroceryItemToCart = useCallback(
+    (groceryItemId: string) => {
+      const neededEntry = neededEntries.get(groceryItemId);
+      if (neededEntry) {
+        incrementQuantity(neededEntry.cartItemId);
+        return;
+      }
+
+      const groceryItem = groceryItems.find(item => item.id === groceryItemId);
+      if (groceryItem) {
+        addToCart({
+          groceryItemId: groceryItem.id,
+          name: groceryItem.name,
+          iconUrl: groceryItem.iconUrl ?? '',
+          category: groceryItem.category,
+        });
+      }
+    },
+    [addToCart, groceryItems, incrementQuantity, neededEntries],
+  );
+
+  const removeGroceryItemFromCart = useCallback(
+    (groceryItemId: string) => {
+      const neededEntry = neededEntries.get(groceryItemId);
+      if (neededEntry) {
+        decrementQuantity(neededEntry.cartItemId);
+      }
+    },
+    [decrementQuantity, neededEntries],
+  );
+
+  const refetchItems = groceryItemsQuery.refetch;
+  const refetchCategories = groceryCategoriesQuery.refetch;
+  const retry = useCallback(() => {
+    refetchItems();
+    refetchCategories();
+  }, [refetchCategories, refetchItems]);
+
+  const error = groceryItemsQuery.error ?? groceryCategoriesQuery.error;
 
   return {
-    groceryItems,
     groceryCategories,
-    isLoading,
-    error,
-    searchResults,
-    categoryFilteredItems,
+    displayItems,
+    isLoading: groceryItemsQuery.isPending || groceryCategoriesQuery.isPending,
+    errorMessage: error ? error.message : null,
+    isSearching,
     selectedCategory,
     searchText,
-    clearError,
+    retry,
     setSelectedCategory,
     setSearchText,
+    getQuantityInCart,
+    addGroceryItemToCart,
+    removeGroceryItemFromCart,
   };
 }

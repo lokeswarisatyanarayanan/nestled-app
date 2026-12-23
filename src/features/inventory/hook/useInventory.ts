@@ -1,123 +1,133 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
-import { useAppStore } from '@src/state';
+import { useQueryClient } from '@tanstack/react-query';
 
-import type { InventoryItem, RoomType, ItemRhythm, Room } from '../domain';
-import { ROOMS } from '../domain';
+import { useCurrentSession } from '@/library/session';
 
-export interface RoomStateCounts {
-  confident: number;
-  low: number;
-  out: number;
-}
+import type { InventoryItem, RoomType, ItemRhythm, Room, RoomStateCounts } from '../domain';
+import {
+  ROOMS,
+  countRoomStates,
+  getNextState,
+  searchInventoryItems,
+  selectItemsInRoom,
+  selectVisibleItems,
+} from '../domain';
+import {
+  inventoryKeys,
+  useHideItemMutation,
+  useInventoryItemsQuery,
+  useMoveItemToRoomMutation,
+  useSetItemRhythmMutation,
+  useSetItemStateMutation,
+} from '../query';
+
+const NO_ITEMS: InventoryItem[] = [];
 
 export interface UseInventoryReturn {
   inventoryItems: InventoryItem[];
   rooms: Room[];
   isLoading: boolean;
-  error: string | null;
+  errorMessage: string | null;
   searchText: string;
   selectedRoom: RoomType | null;
   searchResults: InventoryItem[];
   roomItems: InventoryItem[];
+  retry: () => void;
   setSearchText: (text: string) => void;
   setSelectedRoom: (room: RoomType | null) => void;
   cycleItemState: (itemId: string) => void;
   updateItemRoom: (itemId: string, room: RoomType) => void;
   updateItemRhythm: (itemId: string, rhythm: ItemRhythm) => void;
   hideItem: (itemId: string) => void;
-  clearError: () => void;
   getRoomItemCount: (room: RoomType) => number;
-  getRoomLowCount: (room: RoomType) => number;
   getRoomStateCounts: (room: RoomType) => RoomStateCounts;
 }
 
 export function useInventory(): UseInventoryReturn {
-  const inventoryItems = useAppStore(state => state.inventory.inventoryItems);
-  const isLoading = useAppStore(state => state.inventory.isLoading);
-  const error = useAppStore(state => state.inventory.error);
-  const fetchInventoryItems = useAppStore(state => state.inventory.fetchInventoryItems);
-  const cycleItemState = useAppStore(state => state.inventory.cycleItemState);
-  const updateItemRoom = useAppStore(state => state.inventory.updateItemRoom);
-  const updateItemRhythm = useAppStore(state => state.inventory.updateItemRhythm);
-  const hideItem = useAppStore(state => state.inventory.hideItem);
-  const clearError = useAppStore(state => state.inventory.clearError);
+  const { familyId } = useCurrentSession();
+  const queryClient = useQueryClient();
+
+  const inventoryItemsQuery = useInventoryItemsQuery(familyId);
+  const { mutate: setItemState } = useSetItemStateMutation();
+  const { mutate: moveItemToRoom } = useMoveItemToRoomMutation();
+  const { mutate: setItemRhythm } = useSetItemRhythmMutation();
+  const { mutate: hideInventoryItem } = useHideItemMutation();
 
   const [searchText, setSearchText] = useState('');
   const [selectedRoom, setSelectedRoom] = useState<RoomType | null>(null);
 
-  useEffect(() => {
-    fetchInventoryItems();
-  }, [fetchInventoryItems]);
-
-  const visibleItems = useMemo(() => {
-    return inventoryItems.filter(item => !item.hidden);
-  }, [inventoryItems]);
-
-  const searchResults = useMemo(() => {
-    const normalized = searchText.trim().toLowerCase();
-    if (!normalized) return [];
-
-    return visibleItems.filter(item => {
-      const nameMatch = item.name.toLowerCase().includes(normalized);
-      // Forgiving search: also match partial words
-      const words = item.name.toLowerCase().split(' ');
-      const partialMatch = words.some(word => word.startsWith(normalized));
-      return nameMatch || partialMatch;
-    });
-  }, [visibleItems, searchText]);
-
-  const roomItems = useMemo(() => {
-    if (!selectedRoom) return [];
-    return visibleItems.filter(item => item.room === selectedRoom);
-  }, [visibleItems, selectedRoom]);
-
-  const getRoomItemCount = useCallback(
-    (room: RoomType): number => {
-      return visibleItems.filter(item => item.room === room).length;
-    },
-    [visibleItems],
+  const inventoryItems = useMemo(
+    () => selectVisibleItems(inventoryItemsQuery.data ?? NO_ITEMS),
+    [inventoryItemsQuery.data],
   );
 
-  const getRoomLowCount = useCallback(
-    (room: RoomType): number => {
-      return visibleItems.filter(
-        item => item.room === room && (item.state === 'low' || item.state === 'out'),
-      ).length;
-    },
-    [visibleItems],
+  const searchResults = useMemo(
+    () => searchInventoryItems(inventoryItems, searchText),
+    [inventoryItems, searchText],
+  );
+
+  const roomItems = useMemo(
+    () => selectItemsInRoom(inventoryItems, selectedRoom),
+    [inventoryItems, selectedRoom],
+  );
+
+  const getRoomItemCount = useCallback(
+    (room: RoomType) => selectItemsInRoom(inventoryItems, room).length,
+    [inventoryItems],
   );
 
   const getRoomStateCounts = useCallback(
-    (room: RoomType): RoomStateCounts => {
-      const roomItems = visibleItems.filter(item => item.room === room);
-      return {
-        confident: roomItems.filter(item => item.state === 'confident').length,
-        low: roomItems.filter(item => item.state === 'low').length,
-        out: roomItems.filter(item => item.state === 'out').length,
-      };
-    },
-    [visibleItems],
+    (room: RoomType) => countRoomStates(inventoryItems, room),
+    [inventoryItems],
   );
 
+  const cycleItemState = useCallback(
+    (itemId: string) => {
+      const latestItems =
+        queryClient.getQueryData<InventoryItem[]>(inventoryKeys.items(familyId)) ?? NO_ITEMS;
+      const item = latestItems.find(candidate => candidate.id === itemId);
+      if (item) {
+        setItemState({ itemId, state: getNextState(item.state) });
+      }
+    },
+    [familyId, queryClient, setItemState],
+  );
+
+  const updateItemRoom = useCallback(
+    (itemId: string, room: RoomType) => moveItemToRoom({ itemId, room }),
+    [moveItemToRoom],
+  );
+
+  const updateItemRhythm = useCallback(
+    (itemId: string, rhythm: ItemRhythm) => setItemRhythm({ itemId, rhythm }),
+    [setItemRhythm],
+  );
+
+  const hideItem = useCallback((itemId: string) => hideInventoryItem(itemId), [hideInventoryItem]);
+
+  const { refetch } = inventoryItemsQuery;
+  const retry = useCallback(() => {
+    refetch();
+  }, [refetch]);
+
   return {
-    inventoryItems: visibleItems,
+    inventoryItems,
     rooms: ROOMS,
-    isLoading,
-    error,
+    isLoading: inventoryItemsQuery.isPending,
+    errorMessage: inventoryItemsQuery.error ? inventoryItemsQuery.error.message : null,
     searchText,
     selectedRoom,
     searchResults,
     roomItems,
+    retry,
     setSearchText,
     setSelectedRoom,
     cycleItemState,
     updateItemRoom,
     updateItemRhythm,
     hideItem,
-    clearError,
     getRoomItemCount,
-    getRoomLowCount,
     getRoomStateCounts,
   };
 }

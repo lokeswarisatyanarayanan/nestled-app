@@ -1,1 +1,1 @@
-export { useInventory, type UseInventoryReturn, type RoomStateCounts } from './useInventory';
+export { useInventory, type UseInventoryReturn } from './useInventory';

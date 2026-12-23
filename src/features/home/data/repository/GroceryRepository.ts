@@ -1,6 +1,10 @@
-import { getCollection } from '@/library/firebase/firestore/client';
+import { subscribeToQuery } from '@/library/firebase/firestore';
 
 import type { GroceryCategory, GroceryItem, IGroceryRepository } from '../../domain';
+import { sortCategoriesByOrder } from '../../domain';
+
+const GROCERY_ITEMS_COLLECTION = 'groceryItems';
+const GROCERY_CATEGORIES_COLLECTION = 'groceryCategories';
 
 type FirestoreGroceryItem = Omit<GroceryItem, 'id' | 'categoryId'> & {
   'category-id': string;
@@ -34,13 +38,21 @@ function mapGroceryCategory(doc: FirestoreGroceryCategory & { id: string }): Gro
 }
 
 export const groceryRepository: IGroceryRepository = {
-  async getItems(): Promise<GroceryItem[]> {
-    const docs = await getCollection<FirestoreGroceryItem>('groceryItems');
-    return docs.map(mapGroceryItem);
+  subscribeToItems(onData, onError) {
+    return subscribeToQuery<FirestoreGroceryItem>(
+      GROCERY_ITEMS_COLLECTION,
+      [],
+      documents => onData(documents.map(mapGroceryItem)),
+      onError,
+    );
   },
 
-  async getCategories(): Promise<GroceryCategory[]> {
-    const docs = await getCollection<FirestoreGroceryCategory>('groceryCategories');
-    return docs.map(mapGroceryCategory).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  subscribeToCategories(onData, onError) {
+    return subscribeToQuery<FirestoreGroceryCategory>(
+      GROCERY_CATEGORIES_COLLECTION,
+      [],
+      documents => onData(sortCategoriesByOrder(documents.map(mapGroceryCategory))),
+      onError,
+    );
   },
 };

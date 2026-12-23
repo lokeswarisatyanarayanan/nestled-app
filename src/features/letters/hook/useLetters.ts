@@ -1,56 +1,66 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
-import { useAppStore } from '@src/state';
+import { useCurrentSession } from '@/library/session';
 
 import type { CreateLetterInput, Letter } from '../domain';
+import { countUnread } from '../domain';
+import {
+  useCreateLetterMutation,
+  useDeleteLetterMutation,
+  useLettersQuery,
+  useMarkLetterAsReadMutation,
+} from '../query';
+
+const NO_LETTERS: Letter[] = [];
 
 export interface UseLettersReturn {
   letters: Letter[];
   unreadCount: number;
   isLoading: boolean;
-  error: string | null;
+  errorMessage: string | null;
 
-  fetchLetters: () => Promise<void>;
-  createLetter: (input: Omit<CreateLetterInput, 'familyId'>) => Promise<void>;
-  markAsRead: (letterId: string) => Promise<void>;
-  deleteLetter: (letterId: string) => Promise<void>;
-  clearError: () => void;
+  createLetter: (input: Omit<CreateLetterInput, 'familyId'>) => void;
+  markAsRead: (letterId: string) => void;
+  deleteLetter: (letterId: string) => void;
+  retry: () => void;
 }
 
 export function useLetters(): UseLettersReturn {
-  const letters = useAppStore(state => state.letters.letters);
-  const isLoading = useAppStore(state => state.letters.isLoading);
-  const error = useAppStore(state => state.letters.error);
+  const { familyId } = useCurrentSession();
 
-  const fetchLettersAction = useAppStore(state => state.letters.fetchLetters);
-  const createLetterAction = useAppStore(state => state.letters.createLetter);
-  const markAsReadAction = useAppStore(state => state.letters.markAsRead);
-  const deleteLetterAction = useAppStore(state => state.letters.deleteLetter);
-  const clearErrorAction = useAppStore(state => state.letters.clearError);
+  const lettersQuery = useLettersQuery(familyId);
+  const { mutate: sendLetter } = useCreateLetterMutation();
+  const { mutate: markLetterAsRead } = useMarkLetterAsReadMutation();
+  const { mutate: removeLetter } = useDeleteLetterMutation();
 
-  useEffect(() => {
-    fetchLettersAction();
-  }, [fetchLettersAction]);
-
-  const unreadCount = useMemo(
-    () => letters.filter(l => l.status === 'unread').length,
-    [letters],
-  );
+  const letters = lettersQuery.data ?? NO_LETTERS;
+  const unreadCount = useMemo(() => countUnread(letters), [letters]);
 
   const createLetter = useCallback(
-    (input: Omit<CreateLetterInput, 'familyId'>) => createLetterAction(input),
-    [createLetterAction],
+    (input: Omit<CreateLetterInput, 'familyId'>) => sendLetter({ ...input, familyId }),
+    [familyId, sendLetter],
   );
+
+  const markAsRead = useCallback(
+    (letterId: string) => markLetterAsRead(letterId),
+    [markLetterAsRead],
+  );
+
+  const deleteLetter = useCallback((letterId: string) => removeLetter(letterId), [removeLetter]);
+
+  const { refetch } = lettersQuery;
+  const retry = useCallback(() => {
+    refetch();
+  }, [refetch]);
 
   return {
     letters,
     unreadCount,
-    isLoading,
-    error,
-    fetchLetters: fetchLettersAction,
+    isLoading: lettersQuery.isPending,
+    errorMessage: lettersQuery.error ? lettersQuery.error.message : null,
     createLetter,
-    markAsRead: markAsReadAction,
-    deleteLetter: deleteLetterAction,
-    clearError: clearErrorAction,
+    markAsRead,
+    deleteLetter,
+    retry,
   };
 }

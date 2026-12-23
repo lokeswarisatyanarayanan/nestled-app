@@ -8,9 +8,15 @@ export interface CreateLetterInput {
   familyId: string;
 }
 
+export type StopListening = () => void;
+
+export type OnData<T> = (data: T) => void;
+
+export type OnError = (error: Error) => void;
+
 export interface ILettersRepository {
-  getLetters(familyId: string): Promise<Letter[]>;
-  createLetter(input: CreateLetterInput): Promise<Letter>;
+  subscribeToLetters(familyId: string, onData: OnData<Letter[]>, onError: OnError): StopListening;
+  createLetter(input: CreateLetterInput): Promise<void>;
   markAsRead(letterId: string): Promise<void>;
   deleteLetter(letterId: string): Promise<void>;
 }
