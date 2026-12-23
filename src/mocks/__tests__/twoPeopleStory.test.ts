@@ -1,0 +1,281 @@
+import { accountRepository } from '@/features/account/data/accountRepository';
+import {
+  cartItemsRepository,
+  groceryWrites,
+  inventoryItemsRepository,
+  shoppingTripsRepository,
+} from '@/features/groceries/data/groceryData';
+import type { KitchenItem } from '@/features/groceries/domain/KitchenItem';
+import type { ListItem } from '@/features/groceries/domain/ListItem';
+import { planShopFinish } from '@/features/groceries/domain/shopFinishPlan';
+import type { ShoppingTrip } from '@/features/groceries/domain/ShoppingTrip';
+import { houseRepository } from '@/features/house/data/houseRepository';
+import type { House } from '@/features/house/domain/House';
+import { reasonOf } from '@/features/house/domain/houseErrors';
+import type { HouseMember } from '@/features/house/domain/HouseMember';
+import { moneyEntriesRepository } from '@/features/money/data/moneyEntriesRepository';
+import { settlementsRepository } from '@/features/money/data/settlementsRepository';
+import { balanceFor } from '@/features/money/domain/balance';
+import type { MoneyEntry } from '@/features/money/domain/moneyEntry';
+import type { Settlement } from '@/features/money/domain/settlement';
+import { shopBillFor } from '@/features/money/domain/shopBill';
+import { owedPaiseFor } from '@/features/money/domain/split';
+import { notesRepository } from '@/features/notes/data/notesRepository';
+import type { Note } from '@/features/notes/domain/note';
+import { memoryAuthClient } from '@/library/auth/memoryAuthClient';
+import { memoryDatabase } from '@/library/database/memoryDatabase';
+import { monthKeyOf } from '@/library/time/formatTime';
+
+type Subscribe<Data> = (
+  onData: (data: Data) => void,
+  onError: (error: Error) => void,
+) => () => void;
+
+interface Watched<Data> {
+  now: () => Data;
+}
+
+const stopWatching: (() => void)[] = [];
+
+function settle(): Promise<void> {
+  return new Promise(resolve => setTimeout(resolve, 5));
+}
+
+function watch<Data>(subscribe: Subscribe<Data>): Watched<Data> {
+  let latest: Data | undefined;
+  stopWatching.push(
+    subscribe(
+      data => {
+        latest = data;
+      },
+      error => {
+        throw error;
+      },
+    ),
+  );
+  return { now: () => latest as Data };
+}
+
+function phoneOf(userId: string, familyId: string) {
+  const entries = watch<MoneyEntry[]>((onData, onError) =>
+    moneyEntriesRepository.subscribeToEntries(familyId, onData, onError),
+  );
+  const settlement = watch<Settlement | null>((onData, onError) =>
+    settlementsRepository.subscribeToSettlement(familyId, monthKeyOf(new Date()), onData, onError),
+  );
+
+  return {
+    house: watch<House | null>((onData, onError) =>
+      houseRepository.subscribeToHouse(familyId, onData, onError),
+    ),
+    members: watch<HouseMember[]>((onData, onError) =>
+      houseRepository.subscribeToMembers(familyId, onData, onError),
+    ),
+    list: watch<ListItem[]>((onData, onError) =>
+      cartItemsRepository.subscribeToListItems(familyId, onData, onError),
+    ),
+    kitchen: watch<KitchenItem[]>((onData, onError) =>
+      inventoryItemsRepository.subscribeToKitchenItems(familyId, onData, onError),
+    ),
+    trip: watch<ShoppingTrip | null>((onData, onError) =>
+      shoppingTripsRepository.subscribeToActiveTrip(familyId, onData, onError),
+    ),
+    notes: watch<Note[]>((onData, onError) =>
+      notesRepository.subscribeToNotes(familyId, onData, onError),
+    ),
+    settlement,
+    balance: () => balanceFor(entries.now(), settlement.now(), userId),
+    entries,
+  };
+}
+
+function named(items: { name: string }[]): string[] {
+  return items.map(item => item.name).sort();
+}
+
+const NEW_THING = { category: null, reason: null, isPicked: false, gettingById: null };
+
+describe('two people, from signing up to leaving', () => {
+  beforeAll(() => {
+    memoryDatabase.clear();
+    memoryAuthClient.signInAs(null);
+  });
+
+  afterAll(() => stopWatching.forEach(stop => stop()));
+
+  it('runs the whole story on the memory database', async () => {
+    const mara = await accountRepository.signUp({
+      name: 'Mara',
+      email: 'mara@example.com',
+      password: 'long enough',
+    });
+    const dev = await accountRepository.signUp({
+      name: 'Dev',
+      email: 'dev@example.com',
+      password: 'long enough',
+    });
+    await expect(
+      accountRepository.signUp({
+        name: 'Mara',
+        email: 'Mara@example.com',
+        password: 'another one',
+      }),
+    ).rejects.toMatchObject({ code: 'AUTH_EMAIL_IN_USE' });
+    await expect(
+      accountRepository.signIn({ email: 'mara@example.com', password: 'wrongpass' }),
+    ).rejects.toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS' });
+    const maraPerson = { userId: mara.userId, name: mara.name };
+    const devPerson = { userId: dev.userId, name: dev.name };
+
+    const house = await houseRepository.createHouse({ name: 'Ours', person: maraPerson });
+    const maraPhone = phoneOf(mara.userId, house.familyId);
+    await settle();
+    expect(maraPhone.house.now()).toMatchObject({ name: 'Ours', code: house.code });
+    expect(maraPhone.members.now().map(member => member.name)).toEqual(['Mara']);
+
+    const invitation = await houseRepository.findInvitation(house.code, dev.userId);
+    expect(invitation).toMatchObject({ familyName: 'Ours', createdByName: 'Mara' });
+    expect(reasonOf(await houseRepository.findInvitation('NOPE22', dev.userId).catch(e => e))).toBe(
+      'codeNotFound',
+    );
+
+    await houseRepository.joinHouse({ code: house.code, person: devPerson });
+    const devPhone = phoneOf(dev.userId, house.familyId);
+    await settle();
+    expect(named(maraPhone.members.now())).toEqual(['Dev', 'Mara']);
+    expect(named(devPhone.members.now())).toEqual(['Dev', 'Mara']);
+    expect(
+      reasonOf(
+        await houseRepository.joinHouse({ code: house.code, person: devPerson }).catch(e => e),
+      ),
+    ).toBe('alreadyInThisHouse');
+    expect(
+      reasonOf(
+        await houseRepository
+          .joinHouse({ code: house.code, person: { userId: 'sam', name: 'Sam' } })
+          .catch(e => e),
+      ),
+    ).toBe('houseFull');
+
+    await cartItemsRepository.addItems(house.familyId, mara.userId, [
+      { ...NEW_THING, name: 'Milk' },
+      { ...NEW_THING, name: 'Salt/Pepper' },
+    ]);
+    const milkId = devPhone.list.now().find(item => item.name === 'Milk')?.id ?? '';
+    await cartItemsRepository.setDetails(milkId, { quantity: 2, memo: 'the blue one' });
+    await cartItemsRepository.addItems(
+      house.familyId,
+      dev.userId,
+      [{ ...NEW_THING, name: 'milk' }],
+      named(devPhone.list.now()),
+    );
+    expect(named(devPhone.list.now())).toEqual(['Milk', 'Salt/Pepper']);
+    expect(devPhone.list.now().find(item => item.id === milkId)).toMatchObject({
+      quantity: 2,
+      memo: 'the blue one',
+    });
+    expect(devPhone.list.now().find(item => item.name === 'Salt/Pepper')?.addedById).toBe(
+      mara.userId,
+    );
+
+    const rice = { familyId: house.familyId, userId: dev.userId, name: 'Rice', category: null };
+    await groceryWrites.setKitchenLevel({ ...rice, pressed: 'out', listItem: null });
+    const riceOnList = maraPhone.list.now().find(item => item.name === 'Rice') ?? null;
+    expect(riceOnList).toMatchObject({ reason: 'out', addedById: dev.userId });
+    await groceryWrites.setKitchenLevel({ ...rice, pressed: null, listItem: riceOnList });
+    expect(named(maraPhone.list.now())).toEqual(['Milk', 'Salt/Pepper']);
+
+    await shoppingTripsRepository.startTrip(house.familyId, dev.userId);
+    expect(maraPhone.trip.now()?.shopperId).toBe(dev.userId);
+    await cartItemsRepository.setPicked(milkId, true);
+    expect(maraPhone.list.now().find(item => item.id === milkId)?.isPicked).toBe(true);
+    const plan = planShopFinish(devPhone.list.now());
+    await groceryWrites.finishShop({
+      familyId: house.familyId,
+      userId: dev.userId,
+      boughtItems: plan.boughtItems,
+      tripId: devPhone.trip.now()?.id ?? null,
+    });
+    await moneyEntriesRepository.saveEntry(
+      shopBillFor({
+        entryId: 'shop-bill',
+        familyId: house.familyId,
+        paidById: dev.userId,
+        amountPaise: 64000,
+        thingsBought: plan.boughtItems.length,
+        isShared: true,
+      }),
+    );
+    expect(named(maraPhone.list.now())).toEqual(['Salt/Pepper']);
+    expect(maraPhone.kitchen.now().find(item => item.name === 'Milk')?.level).toBe('plenty');
+    expect(maraPhone.trip.now()).toBeNull();
+
+    await notesRepository.postNote({
+      familyId: house.familyId,
+      authorId: mara.userId,
+      text: 'We are out of coffee',
+    });
+    const [note] = devPhone.notes.now();
+    expect(note).toMatchObject({ authorId: mara.userId, text: 'We are out of coffee' });
+    await groceryWrites.claimItem({
+      familyId: house.familyId,
+      userId: dev.userId,
+      name: 'Coffee',
+      category: null,
+      gettingById: dev.userId,
+    });
+    expect(maraPhone.list.now().find(item => item.name === 'Coffee')?.gettingById).toBe(dev.userId);
+    await notesRepository.editNote(note.id, 'Coffee is coming');
+    expect(devPhone.notes.now()[0].text).toBe('Coffee is coming');
+    await notesRepository.deleteNote(note.id);
+    expect(devPhone.notes.now()).toEqual([]);
+
+    await moneyEntriesRepository.saveEntry({
+      entryId: 'internet',
+      familyId: house.familyId,
+      title: 'Internet',
+      amountPaise: 100000,
+      paidById: mara.userId,
+      owedPaise: owedPaiseFor(100000, 'another', 30000),
+      activityText: 'logged internet',
+      activityDetail: '',
+    });
+    expect(maraPhone.balance()).toEqual({ direction: 'youOwe', amountPaise: 2000 });
+    expect(devPhone.balance()).toEqual({ direction: 'theyOwe', amountPaise: 2000 });
+    await moneyEntriesRepository.setEntryQuestion('shop-bill', 'Was it this much?');
+    expect(devPhone.entries.now().find(entry => entry.id === 'shop-bill')?.question).toBe(
+      'Was it this much?',
+    );
+
+    const month = monthKeyOf(new Date());
+    const ask = { familyId: house.familyId, month, amountPaise: 2000, askedById: dev.userId };
+    await settlementsRepository.askToSettle(ask);
+    expect(maraPhone.settlement.now()).toMatchObject({ status: 'asked', askedById: dev.userId });
+    await settlementsRepository.takeBack(house.familyId, month);
+    expect(maraPhone.settlement.now()).toBeNull();
+    await settlementsRepository.askToSettle(ask);
+    await settlementsRepository.agreeToSettle(house.familyId, month);
+    expect(devPhone.settlement.now()?.status).toBe('agreed');
+    expect(maraPhone.balance().direction).toBe('even');
+    expect(devPhone.balance().direction).toBe('even');
+
+    await houseRepository.setMonthlyBudget(house.familyId, 1000000);
+    expect(maraPhone.house.now()?.monthlyBudgetPaise).toBe(1000000);
+
+    const houseBeforeDevLeaves = devPhone.house.now() as House;
+    await houseRepository.leaveHouse(houseBeforeDevLeaves, dev.userId);
+    expect(maraPhone.house.now()?.memberIds).toEqual([mara.userId]);
+    expect(named(maraPhone.members.now())).toEqual(['Mara']);
+    expect(named(maraPhone.list.now())).toEqual(['Coffee', 'Salt/Pepper']);
+    expect(maraPhone.entries.now()).toHaveLength(2);
+
+    const newCode = await houseRepository.makeNewCode(maraPhone.house.now() as House);
+    expect(
+      reasonOf(await houseRepository.findInvitation(house.code, dev.userId).catch(e => e)),
+    ).toBe('codeNotFound');
+    await houseRepository.leaveHouse(maraPhone.house.now() as House, mara.userId);
+    expect(maraPhone.house.now()).toBeNull();
+    expect(await memoryDatabase.getDocument('familyCodes', newCode)).toBeNull();
+    expect(await memoryDatabase.getDocument('familyMembers', mara.userId)).toBeNull();
+  });
+});

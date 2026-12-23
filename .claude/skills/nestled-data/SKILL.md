@@ -64,15 +64,38 @@ Nestled is `nestled-d3ed5`. Spark plan only.
 `seedMemoryDatabase.ts` loads them. Tests only: no mock arrays in features, nothing from
 `src/mocks` in the app.
 
+## Things that only break on a real server
+
+- The membership listener uses `savedOnly`, so the house listeners start after the server has the
+  member. Creating and joining also put the member in the query cache once the server has answered.
+- A live query that gets permission denied tries again every second for five seconds
+  (`liveQueryOptions`). Firestore errors become `AppError` in `firestoreErrors.ts`.
+- Leaving and signing out call `stopLiveQueriesAbout` first. `useForgetWhatIsGone` in the root layout
+  removes cached queries of a house or person that is gone. Never call `queryClient.clear()`.
+- Every house query key must contain the `familyId`. That is how those two helpers find them.
+- A stranger cannot read a full house, and a missing house reads as permission denied. Joining
+  treats both as "This house is full".
+- `houseItemId` encodes `/` and `%`, so a name with a slash is one document on both phones.
+- Adding to the list merges and leaves out quantity, unit and memo unless they were given, and
+  skips names the phone already has on the list.
+- `needsSignal` turns a write the server never answers into a network error. Only leaving uses it.
+- `memoryDatabase.setAccessRule` lets a test refuse a read or a write like the rules would.
+
 ## Security rules
 
 `firestore.rules` is a copy of the published rules. Never change it here. Every new read or write
 must be allowed by it. The points below are what the rules are expected to hold.
 
 - Signed in people can read the master list. Nobody writes it from the app.
-- `familyCodes`: get one at a time when signed in, never list, create only by that house's creator.
-- `families`: members read. Create only with yourself as the only member. The only join update adds
-  yourself to a house with one member and changes nothing else.
-- `familyMembers`: write only your own, only for a house you are in after the batch. Members read.
-- House collections: only members of that `familyId`, and `familyId` never changes.
-- Everything else denied. Test on the emulator, including a stranger reading the list.
+- `familyCodes`: get one at a time when signed in, never list. Members create, rename and delete.
+- `families`: members read, and anyone signed in can read a house with one person. Create only
+  with yourself as the only member. The only join update adds yourself to a house with one member
+  and changes nothing else. Leaving removes only yourself.
+- `familyMembers`: write only your own, with name, initials, color and familyId, for a house you
+  are in after the batch. Members read.
+- House collections: only members of that `familyId`.
+- Notes: only the author edits or deletes, and only the text changes. 1 to 40 letters.
+- Money entries: after creating, only `question` and `isUndone` change. Settlements: the asker
+  creates and takes back, the other person agrees, and an agreed one never changes.
+- Activity: create only, with yourself as `actorId`.
+- Everything else denied.
