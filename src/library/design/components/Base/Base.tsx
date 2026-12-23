@@ -4,9 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ThemeProvider } from '@providers/ThemeProvider';
 
-type BaseProps = {
-  children: React.ReactNode;
-};
+import type { BaseProps } from './types';
 
 export const Base = ({ children }: BaseProps): React.JSX.Element => {
   return (

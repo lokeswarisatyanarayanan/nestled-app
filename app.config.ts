@@ -8,17 +8,12 @@ export default {
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
-    newArchEnabled: true,
-    splash: {
-      image: './assets/splash-icon.png',
-      resizeMode: 'contain',
-      backgroundColor: '#ffffff',
-    },
     ios: {
       supportsTablet: true,
       bundleIdentifier: 'com.chaoticwhirlwind.nestled',
       googleServicesFile: './src/library/firebase/configuration/GoogleService-Info.plist',
       icon: './assets/icon.png',
+      appleTeamId: '96S2GYT74X',
     },
     android: {
       package: 'com.chaoticwhirlwind.nestled',
@@ -27,13 +22,21 @@ export default {
         backgroundColor: '#ffffff',
       },
       googleServicesFile: './src/library/firebase/configuration/google-services.json',
-      edgeToEdgeEnabled: true,
     },
     web: {
       favicon: './assets/favicon.png',
     },
-    scheme: 'rntemplate',
+    scheme: 'nestled',
     plugins: [
+      './plugins/withFmtFix',
+      [
+        'expo-splash-screen',
+        {
+          image: './assets/splash-icon.png',
+          resizeMode: 'contain',
+          backgroundColor: '#ffffff',
+        },
+      ],
       'expo-router',
       'expo-secure-store',
       'expo-font',
@@ -44,6 +47,7 @@ export default {
         {
           ios: {
             useFrameworks: 'static',
+            buildReactNativeFromSource: true,
           },
         },
       ],

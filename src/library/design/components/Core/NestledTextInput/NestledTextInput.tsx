@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput } from 'react-native';
 
 import { useTheme } from '@library/design/hooks';
@@ -19,15 +19,28 @@ export const NestledTextInput = ({
   rightIcon,
   inputContainerStyle,
   style,
+  onFocus,
+  onBlur,
   ...props
 }: NestledTextInputProps) => {
   const theme = useTheme();
   const styles = createTextInputStyles(theme);
+  const [isFocused, setIsFocused] = useState(false);
+
+  const handleFocus = (e: any) => {
+    setIsFocused(true);
+    onFocus?.(e);
+  };
+
+  const handleBlur = (e: any) => {
+    setIsFocused(false);
+    onBlur?.(e);
+  };
 
   return (
     <View style={[styles.container, inputContainerStyle]}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
-      <View style={styles.inputWrapper}>
+      <View style={[styles.inputWrapper, isFocused && styles.inputWrapperFocused]}>
         {leftIcon ? <View style={styles.icon}>{leftIcon}</View> : null}
         <TextInput
           style={[styles.input, style]}
@@ -39,6 +52,8 @@ export const NestledTextInput = ({
           multiline={multiline}
           keyboardType={keyboardType}
           secureTextEntry={secureTextEntry}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           {...props}
         />
         {rightIcon ? <View style={styles.icon}>{rightIcon}</View> : null}

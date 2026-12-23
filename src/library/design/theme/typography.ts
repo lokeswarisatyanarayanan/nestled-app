@@ -3,8 +3,10 @@ import { getLineHeight } from '../utils/';
 export const typography = {
   fonts: {
     primary: {
-      regular: 'Nunito_700Bold',
+      regular: 'Nunito_400Regular',
+      semiBold: 'Nunito_600SemiBold',
       bold: 'Nunito_700Bold',
+      extraBold: 'Nunito_800ExtraBold',
     },
     secondary: {
       regular: 'Quicksand_400Regular',
@@ -26,6 +28,7 @@ export const typography = {
     tight: 1.2,
     normal: 1.5,
     loose: 1.8,
+    display: 52,
   },
   letterSpacings: {
     tight: -0.5,
@@ -36,12 +39,12 @@ export const typography = {
 
 export const textVariants = {
   h1: {
-    fontFamily: typography.fonts.primary.bold,
+    fontFamily: typography.fonts.primary.extraBold,
     fontSize: typography.sizes.xxxlarge,
     lineHeight: getLineHeight(typography.sizes.xxxlarge, typography.lineHeights.tight),
   },
   h2: {
-    fontFamily: typography.fonts.primary.bold,
+    fontFamily: typography.fonts.primary.extraBold,
     fontSize: typography.sizes.xxlarge,
     lineHeight: getLineHeight(typography.sizes.xxlarge, typography.lineHeights.tight),
   },
@@ -51,27 +54,27 @@ export const textVariants = {
     lineHeight: getLineHeight(typography.sizes.xlarge, typography.lineHeights.tight),
   },
   h4: {
-    fontFamily: typography.fonts.primary.regular,
+    fontFamily: typography.fonts.primary.bold,
     fontSize: typography.sizes.large,
     lineHeight: getLineHeight(typography.sizes.large, typography.lineHeights.tight),
   },
   h5: {
-    fontFamily: typography.fonts.secondary.bold,
+    fontFamily: typography.fonts.primary.bold,
     fontSize: typography.sizes.medium,
     lineHeight: getLineHeight(typography.sizes.medium, typography.lineHeights.tight),
   },
   h6: {
-    fontFamily: typography.fonts.secondary.regular,
+    fontFamily: typography.fonts.primary.regular,
     fontSize: typography.sizes.large,
     lineHeight: getLineHeight(typography.sizes.small, typography.lineHeights.tight),
   },
   body1: {
-    fontFamily: typography.fonts.secondary.regular,
+    fontFamily: typography.fonts.primary.regular,
     fontSize: typography.sizes.medium,
     lineHeight: getLineHeight(typography.sizes.medium, typography.lineHeights.normal),
   },
   body2: {
-    fontFamily: typography.fonts.secondary.regular,
+    fontFamily: typography.fonts.primary.regular,
     fontSize: typography.sizes.small,
     lineHeight: getLineHeight(typography.sizes.small, typography.lineHeights.normal),
   },
@@ -81,12 +84,12 @@ export const textVariants = {
     lineHeight: getLineHeight(typography.sizes.medium, typography.lineHeights.normal),
   },
   caption: {
-    fontFamily: typography.fonts.secondary.regular,
+    fontFamily: typography.fonts.primary.regular,
     fontSize: typography.sizes.xsmall,
     lineHeight: getLineHeight(typography.sizes.xsmall, typography.lineHeights.normal),
   },
   footnote: {
-    fontFamily: typography.fonts.secondary.regular,
+    fontFamily: typography.fonts.primary.regular,
     fontSize: typography.sizes.xxsmall,
     lineHeight: getLineHeight(typography.sizes.xsmall, typography.lineHeights.normal),
   },

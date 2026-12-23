@@ -3,6 +3,7 @@ const palette = {
   black: '#000000',
   transparent: 'transparent',
 
+  pink50: '#fff8fa',
   pink100: '#fff4f7',
   pink200: '#ffe5ec',
   pink300: '#fcdde6',
@@ -10,8 +11,11 @@ const palette = {
   pink500: '#FFDFEB',
   pink700: '#FBB6CE',
 
-  green500: '#99C5A3',
-  green700: '#4CAF50',
+  green500: '#66A373',
+  green700: '#2E7D42',
+
+  red500: '#EF4444',
+  red700: '#DC2626',
 
   primary500: '#3b82f6',
   success500: '#10b981',
@@ -31,6 +35,7 @@ const palette = {
   gray888: '#888888',
   pinkShadow: '#ffc4dd',
   pinkAccent: '#e86d92',
+  pinkAccent30: 'rgba(232, 109, 146, 0.3)',
 };
 
 export const colors = {
@@ -40,9 +45,13 @@ export const colors = {
     surface: palette.pink300,
     card: palette.white,
     elevated: palette.neutral100,
-    tabBar: palette.pink500,
-    sidebar: palette.pink200,
+    tabBar: palette.white,
+    sidebar: palette.transparent,
     overlay: 'rgba(0, 0, 0, 0.1)',
+  },
+  gradient: {
+    background: [palette.white, palette.white, palette.pink50] as const,
+    locations: [0, 0.7, 1] as const,
   },
   text: {
     primary: palette.neutral900,
@@ -55,6 +64,8 @@ export const colors = {
     default: palette.pink200,
     soft: palette.pink300,
     highlight: palette.green500,
+    active: palette.green700,
+    subtle: palette.pinkAccent30,
   },
   icon: {
     active: palette.pinkAccent,

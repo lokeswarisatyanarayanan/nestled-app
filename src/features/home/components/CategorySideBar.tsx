@@ -2,22 +2,19 @@ import React from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
 
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NestledText } from '@components/Core/NestledText';
-import { useTheme } from '@library/design/hooks';
+import { layout } from '@library/design/theme';
 
-import { WithId } from '@/library/firebase/firestore/client';
-
-import { styles } from './styles';
-import { GroceryCategory } from '../service';
+import type { GroceryCategory } from '../domain';
+import { useComponentStyles } from './styles';
 
 type MCIIconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
 interface CategorySidebarProps {
   selectedCategory: string;
   onSelectCategory: (category: string) => void;
-  categories: WithId<GroceryCategory>[];
+  categories: GroceryCategory[];
 }
 
 export function CategorySidebar({
@@ -25,20 +22,10 @@ export function CategorySidebar({
   onSelectCategory,
   categories,
 }: CategorySidebarProps) {
-  const theme = useTheme();
-  const insets = useSafeAreaInsets();
+  const { sidebar: styles, theme } = useComponentStyles();
 
   return (
-    <View
-      style={[
-        styles.sidebar,
-        {
-          backgroundColor: theme.colors.background.sidebar,
-          borderRightColor: theme.colors.border.default,
-          paddingTop: theme.spacing.large + insets.top,
-        },
-      ]}
-    >
+    <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {categories.map(({ id, slug, icon, name }) => {
           const isSelected = slug === selectedCategory;
@@ -52,26 +39,18 @@ export function CategorySidebar({
               <View
                 style={[
                   styles.iconCircle,
-                  {
-                    backgroundColor: isSelected
-                      ? theme.colors.background.card
-                      : theme.colors.background.surface,
-                  },
+                  isSelected ? styles.iconCircleSelected : styles.iconCircleUnselected,
                 ]}
               >
                 <MaterialCommunityIcons
                   name={icon as MCIIconName}
-                  size={20}
+                  size={layout.icon.medium}
                   color={isSelected ? theme.colors.icon.active : theme.colors.icon.inactive}
                 />
               </View>
               <NestledText
                 variant="caption"
-                style={{
-                  color: isSelected ? theme.colors.text.primary : theme.colors.text.muted,
-                  fontWeight: isSelected ? '600' : '400',
-                  textAlign: 'center',
-                }}
+                style={isSelected ? styles.categoryTextSelected : styles.categoryTextUnselected}
               >
                 {name}
               </NestledText>

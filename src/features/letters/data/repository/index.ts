@@ -1,0 +1,1 @@
+export { lettersRepository } from './LettersRepository';

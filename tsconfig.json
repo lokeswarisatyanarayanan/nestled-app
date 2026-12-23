@@ -2,40 +2,39 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@src/*": ["src/*"],
-      "@app/*": ["app/*"],
-      "@assets/*": ["assets/*"],
-      "@library/*": ["src/library/*"],
+      "@/*": ["./src/*"],
+      "@src/*": ["./src/*"],
+      "@app/*": ["./app/*"],
+      "@assets/*": ["./assets/*"],
+      "@library/*": ["./src/library/*"],
 
-      "@components": ["src/library/design/components/index.ts"],
-      "@components/*": ["src/library/design/components/*"],
+      "@components": ["./src/library/design/components/index.ts"],
+      "@components/*": ["./src/library/design/components/*"],
 
-      "@core": ["src/library/design/components/Core/index.ts"],
-      "@core/*": ["src/library/design/components/Core/*"],
+      "@core": ["./src/library/design/components/Core/index.ts"],
+      "@core/*": ["./src/library/design/components/Core/*"],
 
-      "@providers": ["src/library/design/providers/index.ts"],
-      "@providers/*": ["src/library/design/providers/*"],
+      "@providers": ["./src/library/design/providers/index.ts"],
+      "@providers/*": ["./src/library/design/providers/*"],
 
-      "@theme": ["src/library/design/theme/index.ts"],
-      "@theme/*": ["src/library/design/theme/*"],
+      "@theme": ["./src/library/design/theme/index.ts"],
+      "@theme/*": ["./src/library/design/theme/*"],
 
-      "@utils": ["src/library/utils/index.ts"],
-      "@utils/*": ["src/library/utils/*"],
+      "@utils": ["./src/library/utils/index.ts"],
+      "@utils/*": ["./src/library/utils/*"],
 
-      "@api": ["src/library/api/index.ts"],
-      "@api/*": ["src/library/api/*"],
+      "@api": ["./src/library/api/index.ts"],
+      "@api/*": ["./src/library/api/*"],
 
-      "@state": ["src/library/state/index.ts"],
-      "@state/*": ["src/library/state/*"],
+      "@state": ["./src/library/state/index.ts"],
+      "@state/*": ["./src/library/state/*"],
 
-      "@storage": ["src/library/storage/index.ts"],
-      "@storage/*": ["src/library/storage/*"],
+      "@storage": ["./src/library/storage/index.ts"],
+      "@storage/*": ["./src/library/storage/*"],
 
-      "@navigation": ["src/navigation/index.ts"],
-      "@navigation/*": ["src/navigation/*"]
+      "@navigation": ["./src/navigation/index.ts"],
+      "@navigation/*": ["./src/navigation/*"]
     },
     "typeRoots": ["src/library/types", "./node_modules/@types"],
     "jsx": "react-native",
@@ -43,8 +42,8 @@
     "allowSyntheticDefaultImports": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "module": "nodenext",
-    "moduleResolution": "node16",
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "target": "esnext"
   },
   "include": [

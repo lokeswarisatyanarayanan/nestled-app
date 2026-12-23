@@ -4,6 +4,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@library/design/hooks';
+import { layout } from '@library/design/theme';
 
 import { NestledTabIcon, type NestledTabIconProps } from '@/library/design/components/Tab';
 import {
@@ -11,7 +12,7 @@ import {
   type NestledTabButtonProps,
 } from '@/library/design/components/Tab/NestledTabButton';
 
-const TabsLayout = () => {
+function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { colors, spacing } = useTheme();
 
@@ -20,8 +21,8 @@ const TabsLayout = () => {
       screenOptions={({ route }: { route: { name: string } }) => ({
         headerShown: false,
         tabBarStyle: {
-          height: 90 + insets.bottom,
-          backgroundColor: colors.background,
+          height: layout.tabBar.height + insets.bottom,
+          backgroundColor: colors.background.tabBar,
           borderTopWidth: 0,
           paddingBottom: insets.bottom + spacing.small,
           paddingTop: spacing.medium,
@@ -39,6 +40,6 @@ const TabsLayout = () => {
       <Tabs.Screen name="inventory" />
     </Tabs>
   );
-};
+}
 
 export default TabsLayout;

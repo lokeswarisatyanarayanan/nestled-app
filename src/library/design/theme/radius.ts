@@ -4,5 +4,7 @@ export const radius = {
   medium: 8,
   large: 12,
   xlarge: 16,
+  xxlarge: 20,
+  xxxlarge: 36,
   pill: 999,
 };

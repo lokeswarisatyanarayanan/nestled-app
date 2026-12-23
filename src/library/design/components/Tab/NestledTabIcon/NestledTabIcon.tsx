@@ -12,6 +12,7 @@ import Animated, {
 
 import { NestledText } from '@components/Core';
 import { useTheme } from '@library/design/hooks';
+import { layout, animation } from '@library/design/theme';
 
 import { tabIconStyles } from './styles';
 
@@ -36,7 +37,7 @@ export interface NestledTabIconProps {
   focused: boolean;
 }
 
-export const NestledTabIcon = ({ routeName, focused }: NestledTabIconProps) => {
+export function NestledTabIcon({ routeName, focused }: NestledTabIconProps) {
   const { colors, spacing } = useTheme();
   const icon = ICONS[routeName as IconKey];
   const label = TAB_LABELS[routeName as IconKey];
@@ -44,11 +45,13 @@ export const NestledTabIcon = ({ routeName, focused }: NestledTabIconProps) => {
   const scale = useSharedValue(1);
   const rotate = useSharedValue(0);
 
+  const iconSize = focused ? layout.tabBar.iconSize.focused : layout.tabBar.iconSize.default;
+
   const tabLabelStyle = {
     marginTop: spacing.xxsmall,
     textAlign: 'center' as const,
-    minWidth: 80,
-    maxWidth: 90,
+    minWidth: layout.tabBar.labelWidth.min,
+    maxWidth: layout.tabBar.labelWidth.max,
     fontFamily: focused ? 'Quicksand_600SemiBold' : 'Quicksand_400Regular',
   };
 
@@ -57,17 +60,12 @@ export const NestledTabIcon = ({ routeName, focused }: NestledTabIconProps) => {
     cancelAnimation(rotate);
 
     scale.value = 1;
-
-    scale.value = withSpring(1.18, {
-      damping: 14,
-      stiffness: 400,
-      mass: 0.5,
-    });
+    scale.value = withSpring(animation.scale.active, animation.spring.default);
 
     rotate.value = withSequence(
-      withTiming(6, { duration: 150 }),
-      withTiming(-6, { duration: 150 }),
-      withTiming(0, { duration: 200 }),
+      withTiming(animation.rotation.wiggle, { duration: animation.timing.fast }),
+      withTiming(-animation.rotation.wiggle, { duration: animation.timing.fast }),
+      withTiming(0, { duration: animation.timing.normal }),
     );
   };
 
@@ -92,7 +90,7 @@ export const NestledTabIcon = ({ routeName, focused }: NestledTabIconProps) => {
           {
             backgroundColor: focused ? colors.background.secondary : colors.background.surface,
             borderColor: focused ? colors.border.highlight : colors.border.default,
-            borderWidth: focused ? 2 : 1,
+            borderWidth: focused ? layout.border.thick : layout.border.thin,
           },
           animatedStyle,
         ]}
@@ -100,9 +98,9 @@ export const NestledTabIcon = ({ routeName, focused }: NestledTabIconProps) => {
         <Image
           source={icon}
           style={{
-            width: focused ? 26 : 22,
-            height: focused ? 26 : 22,
-            opacity: focused ? 1 : 0.7,
+            width: iconSize,
+            height: iconSize,
+            opacity: focused ? 1 : layout.opacity.inactive,
           }}
           resizeMode="contain"
         />
@@ -113,4 +111,4 @@ export const NestledTabIcon = ({ routeName, focused }: NestledTabIconProps) => {
       </NestledText>
     </View>
   );
-};
+}

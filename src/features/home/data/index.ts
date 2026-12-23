@@ -1,0 +1,1 @@
+export { groceryRepository } from './repository';
