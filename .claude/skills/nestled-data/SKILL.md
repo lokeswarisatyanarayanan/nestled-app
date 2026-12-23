@@ -31,7 +31,7 @@ Nestled is `nestled-d3ed5`. Spark plan only.
 
 | Collection | Fields |
 | --- | --- |
-| `families` | name, code, memberIds, monthlyBudgetPaise, createdById, createdAt |
+| `families` | name, code, memberIds, monthlyBudgetPaise, monthParts, createdById, createdAt |
 | `familyCodes` | familyId, familyName, createdByName. The id is the code |
 | `familyMembers` | name, initials, color, familyId. The id is the user id |
 | `groceryItems`, `groceryCategories` | the master list, read only, keeps `category-id` |

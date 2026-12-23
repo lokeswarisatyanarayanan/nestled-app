@@ -2,6 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { Screen } from '@/library/design/components/foundation/Screen';
+import { ChipPicker } from '@/library/design/components/inputs/ChipPicker';
 import { ChoiceList } from '@/library/design/components/inputs/ChoiceList';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
@@ -36,6 +37,9 @@ export function SplitScreen() {
           placeholder="0"
           keyboardType="decimal-pad"
         />
+      ) : null}
+      {split.partGroups.length > 0 ? (
+        <ChipPicker groups={split.partGroups} onToggle={split.choosePart} />
       ) : null}
     </Screen>
   );

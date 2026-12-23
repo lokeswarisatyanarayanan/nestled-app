@@ -6,15 +6,17 @@ import { useRouter } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
 import { isNetworkError } from '@/library/error/errorCodes';
+import { haptics } from '@/library/haptics/haptics';
+import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
+import { turnBuzz, turnSounds } from '@/library/state/feedbackSwitches';
+import { useAppStore } from '@/library/state/useAppStore';
 
-import { budgetChoicesFor } from '../../domain/houseBudget';
-import { DEFAULT_MONTHLY_BUDGET_PAISE, houseNameOrDefault } from '../../domain/housePerson';
+import { houseNameOrDefault } from '../../domain/housePerson';
 import { HOUSE_ROUTES } from '../../domain/houseRoutes';
 import { houseQueryOptions } from '../../query/houseQueryOptions';
 import { useLeaveHouseMutation } from '../../query/useLeaveHouseMutation';
 import { useRenameHouseMutation } from '../../query/useRenameHouseMutation';
-import { useSetMonthlyBudgetMutation } from '../../query/useSetMonthlyBudgetMutation';
 import { useSignOutMutation } from '../../query/useSignOutMutation';
 
 const FOOTER_BUTTONS = 2;
@@ -27,8 +29,10 @@ export function useSettingsScreen() {
   const renameHouseMutation = useRenameHouseMutation();
   const leaveHouseMutation = useLeaveHouseMutation();
   const signOutMutation = useSignOutMutation();
-  const setMonthlyBudgetMutation = useSetMonthlyBudgetMutation();
   const savedName = house?.name ?? houseName;
+  const savedBudgetPaise = house?.monthlyBudgetPaise ?? 0;
+  const soundsOn = useAppStore(state => state.app.soundsOn);
+  const buzzOn = useAppStore(state => state.app.buzzOn);
 
   const saveName = () => {
     if (!house || draftName === null) return;
@@ -108,14 +112,33 @@ export function useSettingsScreen() {
   return {
     houseName: draftName ?? savedName,
     nameIsSaved: draftName === null && !renameHouseMutation.isPending,
-    budgetGroups: [
+    switches: [
       {
-        name: 'Monthly budget',
-        items: budgetChoicesFor(house?.monthlyBudgetPaise ?? DEFAULT_MONTHLY_BUDGET_PAISE),
+        key: 'month',
+        title: 'Your month',
+        value: savedBudgetPaise > 0 ? formatMoney(savedBudgetPaise) : 'Not set',
+        showsMore: true,
+        onPress: () => router.push(HOUSE_ROUTES.yourMonth),
+      },
+      {
+        key: 'sounds',
+        title: 'Sounds',
+        value: soundsOn ? 'On' : 'Off',
+        onPress: () => {
+          haptics.select();
+          turnSounds(!soundsOn);
+        },
+      },
+      {
+        key: 'buzz',
+        title: 'Buzz when you tap',
+        value: buzzOn ? 'On' : 'Off',
+        onPress: () => {
+          turnBuzz(!buzzOn);
+          haptics.select();
+        },
       },
     ],
-    chooseBudget: (key: string) =>
-      setMonthlyBudgetMutation.mutate({ familyId, monthlyBudgetPaise: Number(key) }),
     people,
     isSigningOut: signOutMutation.isPending,
     changeHouseName: setDraftName,

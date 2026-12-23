@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated from 'react-native-reanimated';
 
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 import { BackspaceIcon } from '../../icons/BackspaceIcon';
 import { usePressScale } from '../../motion/usePressScale';
@@ -38,11 +39,12 @@ function ChromeKey({ keypadKey, onPress }: ChromeKeyProps) {
     <Animated.View style={animatedStyle}>
       <Pressable
         style={styles.key}
-        onPress={() => {
+        onPress={() => onPress(keypadKey)}
+        onPressIn={() => {
           haptics.key();
-          onPress(keypadKey);
+          sounds.key();
+          onPressIn();
         }}
-        onPressIn={onPressIn}
         onPressOut={onPressOut}
         accessibilityRole="button"
         accessibilityLabel={KEY_LABELS[keypadKey] ?? keypadKey}

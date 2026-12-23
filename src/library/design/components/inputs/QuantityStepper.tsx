@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 import { PlusIcon } from '../../icons/PlusIcon';
 import { colors } from '../../theme/colors';
@@ -30,7 +31,8 @@ export function QuantityStepper({
   onMore,
 }: QuantityStepperProps) {
   const press = (action: () => void) => () => {
-    haptics.select();
+    haptics.medium();
+    sounds.chrome();
     action();
   };
 

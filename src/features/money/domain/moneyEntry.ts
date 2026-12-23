@@ -5,6 +5,7 @@ export interface MoneyEntry {
   amountPaise: number;
   paidById: string;
   owedPaise: number;
+  part: string | null;
   spentAt: Date;
   question: string | null;
   isUndone: boolean;
@@ -17,6 +18,7 @@ export interface NewMoneyEntry {
   amountPaise: number;
   paidById: string;
   owedPaise: number;
+  part: string | null;
   activityText: string;
   activityDetail: string;
 }

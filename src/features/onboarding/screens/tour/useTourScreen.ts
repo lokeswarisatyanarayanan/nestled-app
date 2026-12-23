@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 import { ONBOARDING_ROUTES } from '../../domain/onboardingRoutes';
 import {
@@ -45,6 +46,7 @@ export function useTourScreen() {
     if (!noteFinished) return;
     setIsTyping(false);
     haptics.success();
+    sounds.tape();
   }, [noteFinished]);
 
   const isLastTrack = track === TOUR_TRACK_COUNT - 1;
@@ -73,7 +75,8 @@ export function useTourScreen() {
     },
     setLevel: (level: TourLevel) => setProgress(current => ({ ...current, level })),
     splitCoin: () => {
-      haptics.heavy();
+      haptics.success();
+      sounds.coin();
       setProgress(current => ({ ...current, coinIsSplit: !current.coinIsSplit }));
     },
     goBack: () => {

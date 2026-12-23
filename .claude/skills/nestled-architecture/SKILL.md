@@ -38,7 +38,7 @@ Who owns what:
 - `groceries`: list, item, kitchen (Low and Out), master list, shopping trip, pick your regulars.
   It exports `AddToListField` for Home and `useShopFinish` for the Finish screen. `data/groceryWrites.ts` holds the
   batches that touch more than one collection.
-- `money`: bills, who owes whom, splitting, settling. It reads the monthly budget; `house` writes it.
+- `money`: bills, who owes whom, splitting, settling. It also owns the month plan: the monthly budget and its parts, read and written on the house document.
 - `notes`: many notes per house, `TapeNote`, and the Notes, write and edit screens.
 - `home`: the Home tab, the Notes tab wrapper (the "I will get it" offer needs groceries), the
   Finish screen (groceries and money together) and first time. It mixes the others.

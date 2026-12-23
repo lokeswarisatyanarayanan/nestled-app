@@ -1,6 +1,9 @@
 import * as Haptics from 'expo-haptics';
 
+import { useAppStore } from '@/library/state/useAppStore';
+
 function play(effect: () => Promise<void>): void {
+  if (!useAppStore.getState().app.buzzOn) return;
   effect().catch(() => undefined);
 }
 

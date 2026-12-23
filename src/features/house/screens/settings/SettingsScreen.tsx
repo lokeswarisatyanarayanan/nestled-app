@@ -4,7 +4,6 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { Screen } from '@/library/design/components/foundation/Screen';
 import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
 import { Stack } from '@/library/design/components/foundation/Stack';
-import { ChipPicker } from '@/library/design/components/inputs/ChipPicker';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
@@ -46,7 +45,11 @@ export function SettingsScreen() {
         returnKeyType="done"
         maxLength={24}
       />
-      <ChipPicker groups={settings.budgetGroups} onToggle={settings.chooseBudget} />
+      <Stack gap="none">
+        {settings.switches.map(({ key, ...row }) => (
+          <ListRow key={key} {...row} />
+        ))}
+      </Stack>
       <Stack gap="none">
         <SectionHeading text="Who lives here" />
         {settings.people.map(({ key, ...person }) => (

@@ -59,6 +59,7 @@ describe('saving a shop total', () => {
       amountPaise,
       paidById: 'mara',
       owedPaise,
+      part: 'Groceries',
       activityText: activityTextFor(title),
       activityDetail: activityDetailFor(amountPaise, owedPaise),
     }),

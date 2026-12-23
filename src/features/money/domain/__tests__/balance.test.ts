@@ -12,6 +12,7 @@ function entry(overrides: Partial<MoneyEntry>): MoneyEntry {
     amountPaise: 124000,
     paidById: 'mara',
     owedPaise: 62000,
+    part: null,
     spentAt: new Date(2026, 7, 24, 18, 0, 0),
     question: null,
     isUndone: false,

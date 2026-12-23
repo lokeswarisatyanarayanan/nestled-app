@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 import { lettersLeftLine } from '../../domain/note';
 import { NOTE_ROUTES } from '../../domain/noteRoutes';
@@ -30,6 +31,7 @@ export function useWriteNoteScreen() {
       }
       postNote.mutate(draft);
       haptics.success();
+      sounds.tape();
       goBackToWhereItStarted();
     },
   };

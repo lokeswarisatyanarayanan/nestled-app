@@ -89,7 +89,7 @@ export function MoneyScreen() {
             {money.showsSpent ? (
               <SpentBar
                 {...money.spent}
-                onChangeBudget={money.isCurrentMonth ? money.changeBudget : undefined}
+                onPlan={money.isCurrentMonth ? money.planTheMonth : undefined}
               />
             ) : null}
             {money.isCurrentMonth && money.rows.length > 0 ? (

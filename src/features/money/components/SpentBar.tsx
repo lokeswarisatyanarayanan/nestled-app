@@ -14,23 +14,23 @@ interface SpentBarProps {
   text: string;
   fraction: number;
   isOverBudget: boolean;
-  onChangeBudget?: () => void;
+  onPlan?: () => void;
 }
 
-export function SpentBar({ text, fraction, isOverBudget, onChangeBudget }: SpentBarProps) {
+export function SpentBar({ text, fraction, isOverBudget, onPlan }: SpentBarProps) {
   return (
     <Stack>
       <View style={styles.line}>
         <NestledText variant="heading" style={styles.text}>
           {text}
         </NestledText>
-        {onChangeBudget ? (
+        {onPlan ? (
           <NestledButton
-            label="Change"
+            label="Plan"
             variant="link"
             size="small"
-            accessibilityLabel="Change the monthly budget"
-            onPress={onChangeBudget}
+            accessibilityLabel="Plan your month"
+            onPress={onPlan}
           />
         ) : null}
       </View>

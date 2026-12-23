@@ -14,6 +14,7 @@ import { colors } from '@/library/design/theme/colors';
 import { animation } from '@/library/design/theme/constants';
 import { spacing } from '@/library/design/theme/spacing';
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 const STAMP_BORDER_WIDTH = 3;
 const STAMP_RADIUS = 6;
@@ -27,6 +28,11 @@ interface SettledStampProps {
   lands?: boolean;
 }
 
+function landWithAThud(): void {
+  haptics.heavy();
+  sounds.stamp();
+}
+
 export function SettledStamp({ text = 'Settled', lands = false }: SettledStampProps) {
   const reducedMotion = useReducedMotion();
   const falls = lands && !reducedMotion;
@@ -34,14 +40,14 @@ export function SettledStamp({ text = 'Settled', lands = false }: SettledStampPr
 
   useEffect(() => {
     if (!lands) return undefined;
-    const thud = setTimeout(() => haptics.heavy(), falls ? THUD_AFTER_MILLISECONDS : 0);
+    const thudTimer = setTimeout(landWithAThud, falls ? THUD_AFTER_MILLISECONDS : 0);
     if (falls) {
       progress.value = withTiming(1, {
         duration: animation.duration.stamp,
         easing: Easing.out(Easing.cubic),
       });
     }
-    return () => clearTimeout(thud);
+    return () => clearTimeout(thudTimer);
   }, [lands, falls, progress]);
 
   const animatedStyle = useAnimatedStyle(() => ({

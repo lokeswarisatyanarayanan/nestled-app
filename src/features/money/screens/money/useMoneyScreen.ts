@@ -17,7 +17,7 @@ import { useMoneyQueries } from '../../query/useMoneyQueries';
 const CURRENT_MONTH_INDEX = MONTHS_SHOWN - 1;
 const BILL_ROUTE = '/bill' as Href;
 const SETTLE_ROUTE = '/settle' as Href;
-const HOUSE_ROUTE = '/settings' as Href;
+const MONTH_ROUTE = '/month' as Href;
 
 export function useMoneyScreen() {
   const router = useRouter();
@@ -49,7 +49,10 @@ export function useMoneyScreen() {
     goToMonthBefore: monthIndex > 0 ? () => setMonthIndex(monthIndex - 1) : undefined,
     goToMonthAfter: isCurrentMonth ? undefined : () => setMonthIndex(monthIndex + 1),
     spent: {
-      text: spentTextFor(formatMoney(spend.totalPaise), formatMoney(spend.budgetPaise)),
+      text: spentTextFor(
+        formatMoney(spend.totalPaise),
+        spend.budgetPaise > 0 ? formatMoney(spend.budgetPaise) : null,
+      ),
       fraction: spend.fraction,
       isOverBudget: spend.isOverBudget,
     },
@@ -76,7 +79,7 @@ export function useMoneyScreen() {
         onPress: () => router.push(`/question?entryId=${entry.id}` as Href),
       };
     }),
-    changeBudget: () => router.push(HOUSE_ROUTE),
+    planTheMonth: () => router.push(MONTH_ROUTE),
     openSettle: () => router.push(SETTLE_ROUTE),
     takeBackSettle: () => takeBack.mutate({ familyId, month: monthKeyOf(now) }),
     logBill: () => router.push(BILL_ROUTE),

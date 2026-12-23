@@ -49,7 +49,7 @@ describe('houseRepository', () => {
     expect(house).toMatchObject({ name: 'Ours', code: 'TAPE47', memberIds: ['mara'] });
     expect(await store.getDocument('families', house.familyId)).toMatchObject({
       createdById: 'mara',
-      monthlyBudgetPaise: 800000,
+      monthlyBudgetPaise: 0,
     });
     expect(await store.getDocument('familyCodes', 'TAPE47')).toMatchObject({
       familyId: house.familyId,
@@ -243,39 +243,5 @@ describe('houseRepository', () => {
 
     expect(await store.getDocument('families', house.familyId)).toBeNull();
     expect(await store.getDocument('familyCodes', 'TAPE47')).toBeNull();
-  });
-
-  it('saves the monthly budget on the house and tells whoever is reading it', async () => {
-    const { store, repository } = setUp('TAPE47');
-    const house = await repository.createHouse({ name: 'Ours', person: MARA });
-    const budgetsSeen: number[] = [];
-    const stopListening = repository.subscribeToHouse(
-      house.familyId,
-      current => {
-        if (current) budgetsSeen.push(current.monthlyBudgetPaise);
-      },
-      () => undefined,
-    );
-
-    await new Promise(resolve => setTimeout(resolve, 0));
-    await repository.setMonthlyBudget(house.familyId, 1000000);
-    await new Promise(resolve => setTimeout(resolve, 0));
-    stopListening();
-
-    expect(budgetsSeen).toEqual([800000, 1000000]);
-    expect(await store.getDocument('families', house.familyId)).toMatchObject({
-      monthlyBudgetPaise: 1000000,
-      name: 'Ours',
-    });
-  });
-
-  it('refuses a budget that is not one of the choices', async () => {
-    const { store, repository } = setUp('TAPE47');
-    const house = await repository.createHouse({ name: 'Ours', person: MARA });
-
-    await expect(repository.setMonthlyBudget(house.familyId, 123)).rejects.toThrow();
-    expect(await store.getDocument('families', house.familyId)).toMatchObject({
-      monthlyBudgetPaise: 800000,
-    });
   });
 });

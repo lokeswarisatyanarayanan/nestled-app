@@ -14,9 +14,16 @@ import type { House } from '@/features/house/domain/House';
 import { reasonOf } from '@/features/house/domain/houseErrors';
 import type { HouseMember } from '@/features/house/domain/HouseMember';
 import { moneyEntriesRepository } from '@/features/money/data/moneyEntriesRepository';
+import { monthPlanRepository } from '@/features/money/data/monthPlanRepository';
 import { settlementsRepository } from '@/features/money/data/settlementsRepository';
 import { balanceFor } from '@/features/money/domain/balance';
 import type { MoneyEntry } from '@/features/money/domain/moneyEntry';
+import {
+  spentOnPart,
+  whoLooksAfter,
+  withPart,
+  type MonthPlan,
+} from '@/features/money/domain/monthPlan';
 import type { Settlement } from '@/features/money/domain/settlement';
 import { shopBillFor } from '@/features/money/domain/shopBill';
 import { owedPaiseFor } from '@/features/money/domain/split';
@@ -82,6 +89,9 @@ function phoneOf(userId: string, familyId: string) {
     ),
     notes: watch<Note[]>((onData, onError) =>
       notesRepository.subscribeToNotes(familyId, onData, onError),
+    ),
+    plan: watch<MonthPlan>((onData, onError) =>
+      monthPlanRepository.subscribeToPlan(familyId, onData, onError),
     ),
     settlement,
     balance: () => balanceFor(entries.now(), settlement.now(), userId),
@@ -237,6 +247,7 @@ describe('two people, from signing up to leaving', () => {
       amountPaise: 100000,
       paidById: mara.userId,
       owedPaise: owedPaiseFor(100000, 'another', 30000),
+      part: 'Bills',
       activityText: 'logged internet',
       activityDetail: '',
     });
@@ -259,8 +270,20 @@ describe('two people, from signing up to leaving', () => {
     expect(maraPhone.balance().direction).toBe('even');
     expect(devPhone.balance().direction).toBe('even');
 
-    await houseRepository.setMonthlyBudget(house.familyId, 1000000);
-    expect(maraPhone.house.now()?.monthlyBudgetPaise).toBe(1000000);
+    await monthPlanRepository.setBudget(house.familyId, 4000000);
+    expect(maraPhone.house.now()?.monthlyBudgetPaise).toBe(4000000);
+    const parts = withPart(devPhone.plan.now().parts, {
+      id: 'bills',
+      name: 'Bills',
+      amountPaise: 300000,
+      lookedAfterBy: dev.userId,
+    });
+    await monthPlanRepository.setParts(house.familyId, parts);
+    const maraPlan = maraPhone.plan.now();
+    expect(maraPlan.budgetPaise).toBe(4000000);
+    expect(whoLooksAfter(maraPlan.parts[3], mara.userId, dev)).toBe('Dev looks after it');
+    expect(spentOnPart(maraPhone.entries.now(), 'Bills')).toBe(100000);
+    expect(spentOnPart(maraPhone.entries.now(), 'Groceries')).toBeGreaterThan(0);
 
     const houseBeforeDevLeaves = devPhone.house.now() as House;
     await houseRepository.leaveHouse(houseBeforeDevLeaves, dev.userId);

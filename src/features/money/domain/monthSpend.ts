@@ -28,12 +28,12 @@ export function monthSpendFor(
     (total, entry) => total + entry.amountPaise,
     0,
   );
-  const fraction = budgetPaise > 0 ? Math.min(1, totalPaise / budgetPaise) : totalPaise > 0 ? 1 : 0;
+  const fraction = budgetPaise > 0 ? Math.min(1, totalPaise / budgetPaise) : 0;
 
   return {
     totalPaise,
     budgetPaise,
     fraction,
-    isOverBudget: totalPaise > budgetPaise,
+    isOverBudget: budgetPaise > 0 && totalPaise > budgetPaise,
   };
 }

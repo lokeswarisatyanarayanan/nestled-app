@@ -1,5 +1,6 @@
 import { activityDetailFor, activityTextFor, shopTitleFor } from './entryWording';
 import type { NewMoneyEntry } from './moneyEntry';
+import { GROCERIES_PART_NAME } from './monthPlan';
 import { halfOwedPaise } from './split';
 
 interface ShopBillInput {
@@ -29,6 +30,7 @@ export function shopBillFor({
     amountPaise,
     paidById,
     owedPaise,
+    part: GROCERIES_PART_NAME,
     activityText: activityTextFor(title),
     activityDetail: activityDetailFor(amountPaise, owedPaise),
   };

@@ -7,12 +7,14 @@ export const HOUSE_ROUTES = {
   invite: '/invite' as Href,
   inviteFromSettings: '/invite?from=settings' as Href,
   firstTime: '/first-time' as Href,
+  planTheMonth: '/month?setup=1' as Href,
   pickStaples: '/pick' as Href,
+  yourMonth: '/month' as Href,
   editStaples: '/kitchen' as Href,
   confirm: (code: string) => `/(getting-in)/confirm?code=${code}` as Href,
 };
 
-export const SETUP_STEP_COUNT = 2;
+export const SETUP_STEP_COUNT = 3;
 
 export function setupStepLabel(step: number): string {
   return `Step ${step} of ${SETUP_STEP_COUNT}`;

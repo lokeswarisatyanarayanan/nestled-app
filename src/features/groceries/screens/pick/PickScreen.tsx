@@ -16,7 +16,7 @@ export function PickScreen() {
         <ScreenHeader
           title="What do you two usually buy?"
           subtitle="We ticked a few to start."
-          step="Step 2 of 2"
+          step="Step 3 of 3"
           back={{ label: 'Back', onPress: pick.goBack }}
         />
       }

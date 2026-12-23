@@ -4,6 +4,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 import { TransportIcon, type TransportIconName } from '../../icons/TransportIcon';
 import { usePressScale } from '../../motion/usePressScale';
@@ -28,11 +29,12 @@ function DeckKeyButton({ label, icon, tone, onPress }: DeckKey) {
     <Animated.View style={[styles.keyWrapper, animatedStyle]}>
       <Pressable
         style={styles.key}
-        onPress={() => {
-          haptics.select();
-          onPress();
+        onPress={onPress}
+        onPressIn={() => {
+          haptics.medium();
+          sounds.deck();
+          onPressIn();
         }}
-        onPressIn={onPressIn}
         onPressOut={onPressOut}
         accessibilityRole="button"
         accessibilityLabel={label}

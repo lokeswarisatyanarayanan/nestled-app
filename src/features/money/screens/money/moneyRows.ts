@@ -22,8 +22,8 @@ export function moneyRowLineFor(
   return { subtitle: `${day}, custom split`, subtitleTone: 'muted' };
 }
 
-export function spentTextFor(total: string, budget: string): string {
-  return `${total} of ${budget} spent`;
+export function spentTextFor(total: string, budget: string | null): string {
+  return budget ? `${total} of ${budget} spent` : `${total} spent`;
 }
 
 export function pastMonthTextFor(monthName: string, totalPaise: number): string {

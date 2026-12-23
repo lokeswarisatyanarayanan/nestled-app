@@ -7,6 +7,7 @@ import { useSurface } from '@/library/design/surface/useSurface';
 import { layout } from '@/library/design/theme/constants';
 import { spacing } from '@/library/design/theme/spacing';
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 interface ShopRowProps {
   name: string;
@@ -31,6 +32,7 @@ export function ShopRow({ name, quantity, memo, isInTrolley, onToggle }: ShopRow
       ]}
       onPress={() => {
         haptics.medium();
+        sounds.tick();
         onToggle();
       }}
       accessibilityRole="checkbox"

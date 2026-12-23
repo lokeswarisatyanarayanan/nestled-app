@@ -40,7 +40,6 @@ export interface HouseRepository {
   joinHouse(request: JoinRequest): Promise<House>;
   makeNewCode(house: House): Promise<string>;
   renameHouse(house: House, name: string): Promise<void>;
-  setMonthlyBudget(familyId: string, monthlyBudgetPaise: number): Promise<void>;
   leaveHouse(house: House, userId: string): Promise<void>;
   signOut(): Promise<void>;
 }

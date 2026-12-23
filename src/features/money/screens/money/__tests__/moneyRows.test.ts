@@ -28,6 +28,7 @@ describe('the small line under a bill', () => {
 describe('the words around the spent bar', () => {
   it('says how much of the budget is spent', () => {
     expect(spentTextFor('₹4,280', '₹8,000')).toBe('₹4,280 of ₹8,000 spent');
+    expect(spentTextFor('₹4,280', null)).toBe('₹4,280 spent');
   });
 
   it('says a past month is settled, or that nothing was logged', () => {

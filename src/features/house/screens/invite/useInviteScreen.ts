@@ -70,7 +70,7 @@ export function useInviteScreen() {
     copyCode,
     makeNewCode,
     joinAnotherHouse: () => router.push(HOUSE_ROUTES.makeOrJoin),
-    setUpKitchen: () => router.push(HOUSE_ROUTES.pickStaples),
+    planTheMonth: () => router.push(HOUSE_ROUTES.planTheMonth),
     goBack: () => (router.canGoBack() ? router.back() : router.replace(HOUSE_ROUTES.home)),
   };
 }

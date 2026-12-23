@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { ChevronIcon } from '../../icons/ChevronIcon';
+import { PlusIcon } from '../../icons/PlusIcon';
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
 import { spacing } from '../../theme/spacing';
@@ -27,6 +28,7 @@ export interface ListRowProps {
   size?: ListRowSize;
   struck?: boolean;
   showsMore?: boolean;
+  showsPlus?: boolean;
   onPress?: () => void;
   action?: ListRowAction;
 }
@@ -54,6 +56,7 @@ export function ListRow({
   size = 'regular',
   struck = false,
   showsMore = false,
+  showsPlus = false,
   onPress,
   action,
 }: ListRowProps) {
@@ -90,6 +93,7 @@ export function ListRow({
         </View>
         {value && !stacksValue ? <NestledText variant="rowValue">{value}</NestledText> : null}
         {showsMore ? <ChevronIcon direction="more" color={surface.muted} /> : null}
+        {showsPlus ? <PlusIcon color={surface.text} /> : null}
       </Pressable>
       {action ? (
         <Pressable

@@ -29,7 +29,7 @@ export function InviteScreen() {
       }
       mainButton={
         invite.isSettingUp ? (
-          <NestledButton label="Next, set up the kitchen" onPress={invite.setUpKitchen} />
+          <NestledButton label="Next, plan the month" onPress={invite.planTheMonth} />
         ) : null
       }
     >

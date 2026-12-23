@@ -9,6 +9,7 @@ function spent(day: number, amountPaise: number, isUndone = false): MoneyEntry {
     amountPaise,
     paidById: 'mara',
     owedPaise: amountPaise / 2,
+    part: null,
     spentAt: new Date(2026, 5, day, 18, 0, 0),
     question: null,
     isUndone,
@@ -37,6 +38,14 @@ describe('the spent bar of a month', () => {
 
     expect(spend.totalPaise).toBe(400000);
     expect(spend.fraction).toBe(0.5);
+    expect(spend.isOverBudget).toBe(false);
+  });
+
+  it('has no bar and is never over when the house has not set a month', () => {
+    const spend = monthSpendFor([spent(4, 120000)], JUNE, 0);
+
+    expect(spend.totalPaise).toBe(120000);
+    expect(spend.fraction).toBe(0);
     expect(spend.isOverBudget).toBe(false);
   });
 

@@ -11,6 +11,7 @@ interface StoredMoneyEntry {
   amountPaise: number;
   paidById: string;
   owedPaise: number;
+  part?: string | null;
   spentAt: Date;
   question?: string | null;
   isUndone?: boolean;
@@ -24,6 +25,7 @@ function toMoneyEntry(document: StoredDocument<StoredMoneyEntry>): MoneyEntry {
     amountPaise: document.amountPaise,
     paidById: document.paidById,
     owedPaise: document.owedPaise,
+    part: document.part ?? null,
     spentAt: document.spentAt instanceof Date ? document.spentAt : new Date(),
     question: document.question ?? null,
     isUndone: document.isUndone ?? false,
@@ -56,6 +58,7 @@ export const moneyEntriesRepository = {
         amountPaise: entry.amountPaise,
         paidById: entry.paidById,
         owedPaise: entry.owedPaise,
+        part: entry.part,
         spentAt: database.serverTime,
         question: null,
         isUndone: false,

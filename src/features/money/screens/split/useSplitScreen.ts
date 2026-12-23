@@ -1,17 +1,21 @@
 import { useState } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 
 import { createDocumentId } from '@/library/database/createDocumentId';
 import { showToast } from '@/library/design/components/feedback/showToast';
 import type { Choice } from '@/library/design/components/inputs/ChoiceList';
+import { haptics } from '@/library/haptics/haptics';
 import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
+import { sounds } from '@/library/sound/sounds';
 
 import { paiseFromTyped } from '../../domain/amountTyping';
 import { activityDetailFor, activityTextFor } from '../../domain/entryWording';
 import { halfOf, owedPaiseFor, type SplitChoice } from '../../domain/split';
+import { monthPlanQueryOptions } from '../../query/monthPlanQueryOptions';
 import { useDeleteEntryMutation } from '../../query/useDeleteEntryMutation';
 import { useSaveEntryMutation } from '../../query/useSaveEntryMutation';
 
@@ -26,6 +30,8 @@ export function useSplitScreen() {
   const deleteEntry = useDeleteEntryMutation();
   const [choice, setChoice] = useState<SplitChoice>('half');
   const [anotherAmount, setAnotherAmount] = useState('');
+  const [part, setPart] = useState<string | null>(null);
+  const parts = useQuery(monthPlanQueryOptions(familyId)).data?.parts ?? [];
 
   const title = params.title?.trim() || 'Bill';
   const amountPaise = Number(params.amountPaise) || 0;
@@ -50,9 +56,12 @@ export function useSplitScreen() {
       amountPaise,
       paidById: userId,
       owedPaise,
+      part,
       activityText: activityTextFor(title),
       activityDetail: activityDetailFor(amountPaise, owedPaise),
     });
+    haptics.success();
+    sounds.coin();
     router.dismissTo(MONEY_TAB_ROUTE);
     showToast.success({
       title: 'Bill saved',
@@ -71,6 +80,16 @@ export function useSplitScreen() {
     anotherAmountLabel: `${people.otherName} owes, in rupees`,
     anotherAmount,
     setAnotherAmount: (text: string) => setAnotherAmount(text.replace(/[^\d.]/g, '')),
+    partGroups:
+      parts.length > 0
+        ? [
+            {
+              name: 'Part of the month',
+              items: parts.map(({ name }) => ({ key: name, label: name, selected: name === part })),
+            },
+          ]
+        : [],
+    choosePart: (name: string) => setPart(current => (current === name ? null : name)),
     saveBill,
     goBack: () => router.back(),
   };
