@@ -49,6 +49,9 @@ export default {
             useFrameworks: 'dynamic',
             buildReactNativeFromSource: true,
           },
+          android: {
+            kotlinVersion: '2.3.21',
+          },
         },
       ],
     ],
