@@ -35,10 +35,10 @@ Nestled is `nestled-d3ed5`. Spark plan only.
 | `familyCodes` | familyId, familyName, createdByName. The id is the code |
 | `familyMembers` | name, initials, color, familyId. The id is the user id |
 | `groceryItems`, `groceryCategories` | the master list, read only, keeps `category-id` |
-| `cartItems` | the list, with status |
+| `cartItems` | the list, with status, quantity (default 1), optional unit and memo |
 | `inventoryItems` | the kitchen, with plenty, low or out |
 | `shoppingTrips` | familyId, shopperId, startedAt, finishedAt |
-| `notes` | familyId, authorId, text, createdAt. One board note per house |
+| `notes` | familyId, authorId, text, createdAt. Many per house, newest first, 40 letters |
 | `moneyEntries` | familyId, title, amountPaise, paidById, owedPaise, spentAt, question |
 | `settlements` | familyId, month, amountPaise, askedById, status |
 | `activity` | familyId, kind, actorId, text, detail, createdAt |
@@ -54,7 +54,7 @@ Nestled is `nestled-d3ed5`. Spark plan only.
 - `liveQueryOptions` joins a subscription to the query cache. One listener per query key.
 - Screens show what the subscription gives. TanStack Query and Firestore's offline copy are caches.
 - A write promise may not resolve until the server answers, so list actions never await it and
-  never show a spinner. Use `onError` with `showToast.error`.
+  never show a spinner. Use `onError` with `showMessage({ tone: 'failed' })`.
 - Use batches, not transactions. Transactions fail offline.
 - `createdAt` and `updatedAt` use `database.serverTime`.
 

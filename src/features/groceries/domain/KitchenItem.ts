@@ -17,3 +17,7 @@ export function sortByName(items: KitchenItem[]): KitchenItem[] {
 export function itemsToBuy(items: KitchenItem[]): KitchenItem[] {
   return items.filter(item => needsBuying(item.level));
 }
+
+export function countRunningOut(items: KitchenItem[]): number {
+  return itemsToBuy(items).length;
+}

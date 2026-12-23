@@ -4,7 +4,7 @@ export interface SessionPerson {
   userId: string;
   name: string;
   initial: string;
-  faceTone: 'needsYou' | 'fine';
+  faceTone: 'blush' | 'ink';
 }
 
 export interface CurrentSession {

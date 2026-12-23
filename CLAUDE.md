@@ -12,7 +12,12 @@ by default and switches to Firebase with one setting.
   Nestled is `nestled-d3ed5`. Spark plan only: no Cloud Functions, no phone auth.
 - Moving files and changing behaviour go in separate commits.
 - `design/` is reference only. Never import from it. `design/screens/*.jpg` is what each screen
-  must look like and `design/design-source.html` has sizes, copy and behaviour. The design wins.
+  must look like, `design/design-source.html` has sizes, copy and behaviour, and `design/system/*.jpg`
+  is the brand and design kit. The design wins. If a kit page and a screen picture disagree, the
+  screen picture wins.
+- Legibility first. IM Fell DW Pica is for page titles and the Nestled name only. Everything else,
+  and every number, is DM Sans. Nothing is under 17 except face initials. Oxblood as a box or a word
+  only means needs you, out, error or delete. Links are ink and underlined.
 
 ## Where things go
 
@@ -31,7 +36,7 @@ by default and switches to Firebase with one setting.
   `firebaseAuthClient.ts` import `@react-native-firebase`.
 - Anything from the database lives in TanStack Query through `liveQueryOptions`. Never copy it into
   Zustand or SecureStore.
-- List actions never wait for the server and never show a spinner. Errors show a toast.
+- List actions never wait for the server and never show a spinner. A server failure shows in the message strip.
 
 ## Checks
 

@@ -7,13 +7,13 @@ import {
   DMSans_700Bold,
 } from '@expo-google-fonts/dm-sans';
 import { IMFellDWPica_400Regular } from '@expo-google-fonts/im-fell-dw-pica';
-import { NanumPenScript_400Regular } from '@expo-google-fonts/nanum-pen-script';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { applyDevelopmentStartState } from '@/development/developmentStartState';
 import { accountQueryOptions } from '@/features/account';
 import {
   houseMembersQueryOptions,
@@ -23,7 +23,6 @@ import {
   type HouseMember,
 } from '@/features/house';
 import { HouseLoaderScreen } from '@/library/design/components/feedback/HouseLoaderScreen';
-import { ToastHost } from '@/library/design/components/feedback/Toast';
 import { queryClient } from '@/library/query/queryClient';
 import {
   SessionProvider,
@@ -35,6 +34,7 @@ import { useAppStore } from '@/library/state/useAppStore';
 import { startMocks } from '@/mocks/startMocks';
 
 startMocks();
+applyDevelopmentStartState();
 
 const OPENING_MESSAGE = 'Opening the house';
 
@@ -43,7 +43,7 @@ function toSessionPerson(member: HouseMember, house: House): SessionPerson {
     userId: member.userId,
     name: member.name,
     initial: member.initials,
-    faceTone: member.userId === house.createdById ? 'needsYou' : 'fine',
+    faceTone: member.userId === house.createdById ? 'blush' : 'ink',
   };
 }
 
@@ -95,7 +95,6 @@ export default function RootLayout() {
     DMSans_600SemiBold,
     DMSans_700Bold,
     IMFellDWPica_400Regular,
-    NanumPenScript_400Regular,
   });
 
   useEffect(() => {
@@ -121,7 +120,6 @@ export default function RootLayout() {
           ) : (
             <HouseLoaderScreen message={OPENING_MESSAGE} />
           )}
-          <ToastHost />
         </KeyboardProvider>
       </SafeAreaProvider>
     </QueryClientProvider>

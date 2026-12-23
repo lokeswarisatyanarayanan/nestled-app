@@ -3,19 +3,22 @@ import React from 'react';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { Screen } from '@/library/design/components/foundation/Screen';
+import { HeaderPill } from '@/library/design/components/navigation/HeaderPill';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
+import { layout } from '@/library/design/theme/constants';
+import { radius } from '@/library/design/theme/radius';
 
-import { ListCouldNotLoad } from './components/ListCouldNotLoad';
-import { ListGate } from './components/ListGate';
-import { ListRows } from './components/ListRows';
+import { ListBody } from './components/ListBody';
 import { useListScreen } from './useListScreen';
+import { AddToListField } from '../../components/addToList/AddToListField';
 
+const ROW_SHAPE = { width: '100%' as const, height: layout.row.regular, borderRadius: radius.box };
 const LOADING_SHAPES = [
-  { width: 220, height: 40, borderRadius: 8 },
-  { width: '100%' as const, height: 64, borderRadius: 8 },
-  { width: '100%' as const, height: 64, borderRadius: 8 },
-  { width: '100%' as const, height: 64, borderRadius: 8 },
-  { width: '100%' as const, height: 64, borderRadius: 8 },
+  { width: '60%' as const, height: layout.header.back, borderRadius: radius.box },
+  { width: '100%' as const, height: layout.control.addField, borderRadius: radius.field },
+  ROW_SHAPE,
+  ROW_SHAPE,
+  ROW_SHAPE,
 ];
 
 export function ListScreen() {
@@ -23,30 +26,8 @@ export function ListScreen() {
 
   if (list.isLoading) {
     return (
-      <Screen hasTabBarBelow>
-        <ChromeSkeletonList shapes={LOADING_SHAPES} />
-      </Screen>
-    );
-  }
-
-  if (list.hasFailed) {
-    return (
-      <Screen hasTabBarBelow header={<ScreenHeader title="The list" />}>
-        <ListCouldNotLoad onTryAgain={list.tryAgain} onAddOneThing={list.addOneThing} />
-      </Screen>
-    );
-  }
-
-  if (list.isEmpty) {
-    return (
-      <Screen
-        hasTabBarBelow
-        header={<ScreenHeader title={list.title} subtitle="Nothing on it since the last shop." />}
-        footer={
-          <NestledButton label="Just add one thing" variant="outlined" onPress={list.addOneThing} />
-        }
-      >
-        <ListGate invitation={list.sweepInvitation} onStartSweep={list.startSweep} />
+      <Screen hasTabBarBelow header={<ScreenHeader screenName="List" />}>
+        <ChromeSkeletonList shapes={LOADING_SHAPES} accessibilityLabel="Loading the list" />
       </Screen>
     );
   }
@@ -57,12 +38,31 @@ export function ListScreen() {
       header={
         <ScreenHeader
           title={list.title}
-          action={{ label: 'Send on WhatsApp', onPress: list.sendList }}
+          count={list.count}
+          titleSize="tab"
+          accessory={
+            <HeaderPill
+              label="Kitchen"
+              accessibilityLabel="Check the kitchen"
+              onPress={list.openKitchen}
+            />
+          }
         />
       }
-      footer={<NestledButton label={list.shopLabel} onPress={list.goToShop} />}
+      mainButton={
+        list.showsStartShopping ? (
+          <NestledButton label="Start shopping" onPress={list.startShopping} />
+        ) : undefined
+      }
     >
-      <ListRows rows={list.rows} onAddOneThing={list.addOneThing} onSweepAgain={list.startSweep} />
+      <ListBody list={list}>
+        <AddToListField
+          label={list.addLabel}
+          aboveTabBar
+          suggestsOftenBought={list.suggestsOftenBought}
+          onTypingChange={list.setIsTyping}
+        />
+      </ListBody>
     </Screen>
   );
 }

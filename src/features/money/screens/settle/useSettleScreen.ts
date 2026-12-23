@@ -1,7 +1,6 @@
 import { useRouter, type Href } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
-import { haptics } from '@/library/haptics/haptics';
 import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
@@ -53,7 +52,6 @@ export function useSettleScreen() {
   };
 
   const agree = () => {
-    haptics.success();
     agreeToSettle.mutate({ familyId, month });
     router.dismissTo(MONEY_TAB_ROUTE);
   };

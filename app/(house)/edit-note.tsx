@@ -1,1 +1,1 @@
-export { EditNoteScreen as default } from '@/features/home';
+export { EditNoteScreen as default } from '@/features/notes';

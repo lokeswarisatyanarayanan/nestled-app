@@ -1,6 +1,6 @@
 import { createMemoryDatabase, type MemoryDatabase } from '@/library/database/memoryDatabase';
 
-import { planPutAway } from '../../domain/putAwayPlan';
+import { leavingEndsTheShop, planShopFinish } from '../../domain/shopFinishPlan';
 import { createCartItemsRepository } from '../cartItemsRepository';
 import { toListItem } from '../cartItemsRepository';
 import type {
@@ -9,7 +9,7 @@ import type {
   StoredShoppingTrip,
 } from '../groceryCollections';
 import { createGroceryWrites } from '../groceryWrites';
-import { createInventoryItemsRepository, toKitchenItem } from '../inventoryItemsRepository';
+import { toKitchenItem } from '../inventoryItemsRepository';
 
 jest.mock('@/library/database/database', () => ({
   database: jest.requireActual('@/library/database/memoryDatabase').createMemoryDatabase(),
@@ -43,8 +43,8 @@ async function kitchenOf(database: MemoryDatabase) {
 function seededDatabase(): MemoryDatabase {
   const database = createMemoryDatabase();
   database.seed('inventoryItems', [
-    { id: 'ours_coffee beans', familyId: FAMILY_ID, name: 'Coffee beans', state: 'out' },
-    { id: 'ours_oat milk', familyId: FAMILY_ID, name: 'Oat milk', state: 'low' },
+    { id: 'ours_coffee', familyId: FAMILY_ID, name: 'Coffee', state: 'out' },
+    { id: 'ours_milk', familyId: FAMILY_ID, name: 'Milk', state: 'low' },
     { id: 'ours_rice', familyId: FAMILY_ID, name: 'Rice', state: 'plenty' },
   ]);
   return database;
@@ -65,65 +65,156 @@ describe('adding to the list', () => {
   });
 });
 
-describe('putting the sweep on the list', () => {
-  it('adds what is low or out and drops what went back to plenty, in one batch', async () => {
-    const database = seededDatabase();
+describe('quantity, unit and memo', () => {
+  it('starts a new item at one, with no unit and no memo', async () => {
+    const database = createMemoryDatabase();
+    await createCartItemsRepository(database).addItems(FAMILY_ID, MARA, [
+      { name: 'Milk', category: null, reason: null, isPicked: false, gettingById: null },
+    ]);
+
+    const [milk] = await listOf(database);
+    expect(milk).toMatchObject({ quantity: 1, unit: null, memo: null });
+  });
+
+  it('loads old documents that have none of the three', async () => {
+    const database = createMemoryDatabase();
     database.seed('cartItems', [
+      { id: 'ours_milk', familyId: FAMILY_ID, name: 'Milk', status: 'need', addedById: MARA },
       {
         id: 'ours_rice',
         familyId: FAMILY_ID,
         name: 'Rice',
-        status: 'need',
-        reason: 'low',
+        status: 'picked',
         addedById: MARA,
-      },
-      {
-        id: 'ours_birthday candles',
-        familyId: FAMILY_ID,
-        name: 'Birthday candles',
-        status: 'need',
-        reason: null,
-        addedById: MARA,
+        quantity: 0,
+        unit: '  ',
+        memo: '',
       },
     ]);
+
+    const list = await listOf(database);
+    expect(list.map(item => [item.name, item.quantity, item.unit, item.memo]).sort()).toEqual([
+      ['Milk', 1, null, null],
+      ['Rice', 1, null, null],
+    ]);
+  });
+
+  it('saves a new quantity and memo, and keeps them through an undo', async () => {
+    const database = createMemoryDatabase();
+    const cartItems = createCartItemsRepository(database);
+    await cartItems.addItems(FAMILY_ID, MARA, [
+      {
+        name: 'Milk',
+        category: null,
+        reason: null,
+        isPicked: false,
+        gettingById: null,
+        unit: 'packets',
+      },
+    ]);
+    await cartItems.setDetails('ours_milk', { quantity: 2, memo: ' Blue packet ' });
+
+    const [milk] = await listOf(database);
+    expect(milk).toMatchObject({ quantity: 2, unit: 'packets', memo: 'Blue packet' });
+
+    await cartItems.removeItems([milk.id]);
+    await cartItems.putBack(FAMILY_ID, [milk]);
+    expect((await listOf(database))[0]).toMatchObject({
+      quantity: 2,
+      unit: 'packets',
+      memo: 'Blue packet',
+    });
+  });
+});
+
+describe('the kitchen check', () => {
+  const press = async (
+    database: MemoryDatabase,
+    name: string,
+    pressed: 'low' | 'out' | null,
+    userId = MARA,
+  ) => {
+    const listItem = (await listOf(database)).find(item => item.name === name) ?? null;
+    await createGroceryWrites(database).setKitchenLevel({
+      familyId: FAMILY_ID,
+      userId,
+      name,
+      category: null,
+      pressed,
+      listItem,
+    });
+  };
+
+  it('puts a low thing on the list straight away, in the same batch', async () => {
+    const database = seededDatabase();
     const notified = jest.fn();
     const stop = database.subscribeToQuery('cartItems', [], notified, jest.fn());
     await new Promise(resolve => setTimeout(resolve, 5));
     notified.mockClear();
 
-    await createGroceryWrites(database).putSweepOnList({
-      familyId: FAMILY_ID,
-      userId: MARA,
-      kitchenItems: await kitchenOf(database),
-      listItems: await listOf(database),
-    });
+    await press(database, 'Rice', 'low');
     stop();
 
-    const list = await listOf(database);
     expect(notified).toHaveBeenCalledTimes(1);
-    expect(list.map(item => [item.name, item.reason]).sort()).toEqual([
-      ['Birthday candles', null],
-      ['Coffee beans', 'out'],
-      ['Oat milk', 'low'],
+    expect((await listOf(database)).map(item => [item.name, item.reason, item.quantity])).toEqual([
+      ['Rice', 'low', 1],
     ]);
+    expect((await kitchenOf(database)).find(item => item.name === 'Rice')?.level).toBe('low');
+  });
+
+  it('changes low to out without making a second row', async () => {
+    const database = seededDatabase();
+    await press(database, 'Rice', 'low');
+    await press(database, 'Rice', 'out');
+
+    expect((await listOf(database)).map(item => [item.id, item.reason])).toEqual([
+      ['ours_rice', 'out'],
+    ]);
+    expect((await kitchenOf(database)).find(item => item.name === 'Rice')?.level).toBe('out');
+  });
+
+  it('takes it off the list again when the kitchen put it there and it is cleared', async () => {
+    const database = seededDatabase();
+    await press(database, 'Rice', 'out');
+    await press(database, 'Rice', null);
+
+    expect(await listOf(database)).toEqual([]);
+    expect((await kitchenOf(database)).find(item => item.name === 'Rice')?.level).toBe('plenty');
+  });
+
+  it('never takes off something a person added, and keeps their details', async () => {
+    const database = seededDatabase();
+    const cartItems = createCartItemsRepository(database);
+    await cartItems.addItems(FAMILY_ID, 'dev', [
+      { name: 'Rice', category: null, reason: null, isPicked: false, gettingById: null },
+    ]);
+    await cartItems.setDetails('ours_rice', { quantity: 3 });
+
+    await press(database, 'Rice', null);
+
+    const [rice] = await listOf(database);
+    expect(rice).toMatchObject({ name: 'Rice', quantity: 3, addedById: 'dev', reason: null });
+  });
+
+  it('tracks something new in the kitchen when it is marked from the list', async () => {
+    const database = seededDatabase();
+    await press(database, 'Birthday candles', 'out');
+
+    const candles = (await kitchenOf(database)).find(item => item.name === 'Birthday candles');
+    expect(candles?.level).toBe('out');
   });
 });
 
 describe('finishing a shop', () => {
-  async function shopAndPutAway(database: MemoryDatabase) {
+  async function shopAndFinish(database: MemoryDatabase) {
     const writes = createGroceryWrites(database);
     const cartItems = createCartItemsRepository(database);
-    await writes.putSweepOnList({
-      familyId: FAMILY_ID,
-      userId: MARA,
-      kitchenItems: await kitchenOf(database),
-      listItems: [],
-    });
     await cartItems.addItems(FAMILY_ID, MARA, [
+      { name: 'Coffee', category: null, reason: 'out', isPicked: true, gettingById: null },
+      { name: 'Milk', category: null, reason: 'low', isPicked: false, gettingById: null },
       { name: 'Candles', category: null, reason: null, isPicked: true, gettingById: null },
-      { name: 'Tape', category: null, reason: null, isPicked: true, gettingById: null },
+      { name: 'Tape', category: null, reason: null, isPicked: false, gettingById: null },
     ]);
-    await cartItems.setPicked('ours_coffee beans', true);
     await database.setDocument('shoppingTrips', 'trip', {
       familyId: FAMILY_ID,
       shopperId: MARA,
@@ -132,41 +223,46 @@ describe('finishing a shop', () => {
       finishedAt: null,
     });
 
-    const listItems = await listOf(database);
-    const plan = planPutAway(
-      listItems,
-      ['ours_coffee beans', 'ours_candles'],
-      (await kitchenOf(database)).map(item => item.name),
-    );
-    await writes.putAway({ familyId: FAMILY_ID, userId: MARA, plan, tripId: 'trip' });
-    return plan;
+    const plan = planShopFinish(await listOf(database));
+    const notified = jest.fn();
+    const stop = database.subscribeToQuery('cartItems', [], notified, jest.fn());
+    await new Promise(resolve => setTimeout(resolve, 5));
+    notified.mockClear();
+    await writes.finishShop({
+      familyId: FAMILY_ID,
+      userId: MARA,
+      boughtItems: plan.boughtItems,
+      tripId: 'trip',
+    });
+    stop();
+    return { plan, notified };
   }
 
-  it('takes bought things off the list and leaves the rest as still needed', async () => {
+  it('takes the ticked things off the list in one batch and leaves the rest', async () => {
     const database = seededDatabase();
-    await shopAndPutAway(database);
+    const { plan, notified } = await shopAndFinish(database);
 
-    const list = await listOf(database);
-    expect(list.map(item => item.name).sort()).toEqual(['Oat milk', 'Tape']);
-    expect(list.every(item => !item.isPicked)).toBe(true);
+    expect(notified).toHaveBeenCalledTimes(1);
+    expect(plan.boughtItems.map(item => item.name).sort()).toEqual(['Candles', 'Coffee']);
+    expect(plan.stayingItems.map(item => item.name).sort()).toEqual(['Milk', 'Tape']);
+    expect((await listOf(database)).map(item => item.name).sort()).toEqual(['Milk', 'Tape']);
   });
 
-  it('sets bought kitchen things back to plenty and leaves one-trip things out of the kitchen', async () => {
+  it('sets everything bought to plenty with the day it was bought', async () => {
     const database = seededDatabase();
-    const plan = await shopAndPutAway(database);
+    await shopAndFinish(database);
 
     const kitchen = await kitchenOf(database);
-    const coffee = kitchen.find(item => item.name === 'Coffee beans');
-    expect(plan.boughtItems).toHaveLength(2);
+    const coffee = kitchen.find(item => item.name === 'Coffee');
     expect(coffee?.level).toBe('plenty');
     expect(coffee?.lastBoughtAt).toBeInstanceOf(Date);
-    expect(kitchen.find(item => item.name === 'Oat milk')?.level).toBe('low');
-    expect(kitchen.map(item => item.name)).not.toContain('Candles');
+    expect(kitchen.find(item => item.name === 'Candles')?.level).toBe('plenty');
+    expect(kitchen.find(item => item.name === 'Milk')?.level).toBe('low');
   });
 
   it('ends the trip', async () => {
     const database = seededDatabase();
-    await shopAndPutAway(database);
+    await shopAndFinish(database);
 
     const [trip] = await documentsOf<StoredShoppingTrip>(database, 'shoppingTrips');
     expect(trip.isActive).toBe(false);
@@ -174,13 +270,49 @@ describe('finishing a shop', () => {
   });
 });
 
+describe('leaving the shop', () => {
+  async function openTrip(database: MemoryDatabase, isPicked: boolean) {
+    await createCartItemsRepository(database).addItems(FAMILY_ID, MARA, [
+      { name: 'Milk', category: null, reason: null, isPicked, gettingById: null },
+    ]);
+    await database.setDocument('shoppingTrips', 'trip', {
+      familyId: FAMILY_ID,
+      shopperId: MARA,
+      isActive: true,
+      startedAt: database.serverTime,
+      finishedAt: null,
+    });
+    return listOf(database);
+  }
+
+  it('ends the shop when nothing is ticked', async () => {
+    const database = createMemoryDatabase();
+    const list = await openTrip(database, false);
+
+    expect(leavingEndsTheShop(list)).toBe(true);
+    await createGroceryWrites(database).endTrip('trip');
+
+    const [trip] = await documentsOf<StoredShoppingTrip>(database, 'shoppingTrips');
+    expect(trip.isActive).toBe(false);
+  });
+
+  it('keeps the shop open, with its ticks, when something is in the trolley', async () => {
+    const database = createMemoryDatabase();
+    const list = await openTrip(database, true);
+
+    expect(leavingEndsTheShop(list)).toBe(false);
+
+    const [trip] = await documentsOf<StoredShoppingTrip>(database, 'shoppingTrips');
+    expect(trip.isActive).toBe(true);
+    expect((await listOf(database))[0].isPicked).toBe(true);
+  });
+});
+
 describe('marking something out', () => {
   it('marks it out in the kitchen and puts it on the list for whoever claimed it', async () => {
     const database = seededDatabase();
-    const inventoryItems = createInventoryItemsRepository(database);
-    await inventoryItems.setLevel('ours_rice', MARA, 'plenty');
 
-    await createGroceryWrites(database).markOut({
+    await createGroceryWrites(database).claimItem({
       familyId: FAMILY_ID,
       userId: 'dev',
       name: 'rice',

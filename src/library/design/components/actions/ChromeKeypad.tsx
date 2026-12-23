@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated from 'react-native-reanimated';
 
 import { haptics } from '@/library/haptics/haptics';
@@ -38,7 +39,7 @@ function ChromeKey({ keypadKey, onPress }: ChromeKeyProps) {
       <Pressable
         style={styles.key}
         onPress={() => {
-          haptics.select();
+          haptics.key();
           onPress(keypadKey);
         }}
         onPressIn={onPressIn}
@@ -63,6 +64,7 @@ export interface ChromeKeypadProps {
   label: string;
   displayText: string;
   placeholder: string;
+  errorMessage?: string | null;
   showsPointKey?: boolean;
   onKeyPress: (key: KeypadKey) => void;
 }
@@ -71,10 +73,13 @@ export function ChromeKeypad({
   label,
   displayText,
   placeholder,
+  errorMessage,
   showsPointKey = false,
   onKeyPress,
 }: ChromeKeypadProps) {
   const isEmpty = displayText === '';
+  const showsError = isEmpty && Boolean(errorMessage);
+  const emptyText = showsError ? errorMessage : placeholder;
   const slots: KeypadSlot[] = [
     '1',
     '2',
@@ -91,42 +96,56 @@ export function ChromeKeypad({
   ];
 
   return (
-    <View style={styles.body}>
-      <View
-        style={styles.display}
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={`${label}: ${isEmpty ? 'empty' : displayText}`}
-        accessibilityLiveRegion="polite"
+    <View style={styles.wall}>
+      <LinearGradient
+        colors={colors.keypad.plate}
+        locations={colors.keypad.plateLocations}
+        start={{ x: 0.4, y: 0 }}
+        end={{ x: 0.6, y: 1 }}
+        style={styles.plate}
       >
-        <NestledText
-          variant={isEmpty ? 'keypadHint' : 'keypadDisplay'}
-          color={isEmpty ? colors.keypad.displayEmpty : colors.keypad.displayText}
-          numberOfLines={1}
-          adjustsFontSizeToFit
+        <View
+          style={[styles.display, showsError ? styles.displayWithError : null]}
+          accessible
+          accessibilityRole="text"
+          accessibilityLabel={`${label}: ${isEmpty ? (showsError ? emptyText : 'empty') : displayText}`}
+          accessibilityLiveRegion="polite"
         >
-          {isEmpty ? placeholder : displayText}
-        </NestledText>
-      </View>
-      <View style={styles.keys}>
-        {slots.map((slot, index) => (
-          <View key={slot ?? `blank-${index}`} style={styles.keyCell}>
-            <ChromeKey keypadKey={slot} onPress={onKeyPress} />
-          </View>
-        ))}
-      </View>
+          <NestledText
+            variant={isEmpty ? 'keypadHint' : 'keypadDisplay'}
+            color={isEmpty && !showsError ? colors.keypad.displayEmpty : colors.keypad.displayText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {isEmpty ? emptyText : displayText}
+          </NestledText>
+        </View>
+        <View style={styles.keys}>
+          {slots.map((slot, index) => (
+            <View key={slot ?? `blank-${index}`} style={styles.keyCell}>
+              <ChromeKey keypadKey={slot} onPress={onKeyPress} />
+            </View>
+          ))}
+        </View>
+      </LinearGradient>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  body: {
-    marginTop: spacing.large + spacing.xxsmall,
-    borderRadius: radius.xlarge,
-    borderWidth: layout.border.thick,
+  wall: {
+    marginHorizontal: -layout.screenPadding,
+    paddingTop: spacing.large,
+    paddingBottom: spacing.large + spacing.xxsmall,
+    paddingHorizontal: layout.screenPadding,
+    backgroundColor: colors.keypad.wall,
+  },
+  plate: {
+    borderRadius: radius.large + 2,
+    borderWidth: layout.keypad.frame,
     borderColor: colors.keypad.outline,
-    backgroundColor: colors.keypad.body,
-    padding: spacing.medium + spacing.xxsmall,
+    padding: spacing.medium,
+    overflow: 'hidden',
   },
   display: {
     height: layout.keypad.display,
@@ -136,6 +155,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.keypad.display,
     paddingHorizontal: spacing.large,
     justifyContent: 'center',
+  },
+  displayWithError: {
+    backgroundColor: colors.keypad.wall,
   },
   keys: {
     marginTop: spacing.medium,

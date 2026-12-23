@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
+import { haptics } from '@/library/haptics/haptics';
 import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
@@ -13,6 +14,8 @@ import { splitLabelFor } from '../../domain/split';
 import { useMoneyQueries } from '../../query/useMoneyQueries';
 import { useSetEntryQuestionMutation } from '../../query/useSetEntryQuestionMutation';
 
+const COMMENT_MISSING = 'Write something first';
+
 export function useQuestionScreen() {
   const router = useRouter();
   const { entryId } = useLocalSearchParams<{ entryId?: string }>();
@@ -21,6 +24,7 @@ export function useQuestionScreen() {
   const money = useMoneyQueries(familyId);
   const setQuestion = useSetEntryQuestionMutation();
   const [comment, setComment] = useState('');
+  const [commentIsMissing, setCommentIsMissing] = useState(false);
 
   const entry = money.entries.find(candidate => candidate.id === entryId) ?? null;
 
@@ -28,7 +32,8 @@ export function useQuestionScreen() {
     const question = comment.trim();
     if (!entry) return;
     if (question === '') {
-      showToast.error({ title: 'Write something first', footerButtons: 1 });
+      haptics.error();
+      setCommentIsMissing(true);
       return;
     }
     const questionBefore = entry.question;
@@ -52,7 +57,11 @@ export function useQuestionScreen() {
     paragraph: `${people.otherName} sees this on the line. The amount still counts until one of you changes it.`,
     sendLabel: `Send to ${people.otherName}`,
     comment,
-    setComment,
+    setComment: (text: string) => {
+      setComment(text);
+      setCommentIsMissing(false);
+    },
+    commentError: commentIsMissing ? COMMENT_MISSING : null,
     send,
     goBack: () => router.back(),
   };

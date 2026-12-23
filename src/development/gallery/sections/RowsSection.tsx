@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 
-import type { Level } from '@/features/groceries/components/levelAppearance';
-import { LevelPicker, LevelPickerHeader } from '@/features/groceries/components/LevelPicker';
 import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
+import { LevelButtons, type PressedLevel } from '@/library/design/components/inputs/LevelButtons';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 import { TickRow } from '@/library/design/components/rows/TickRow';
 import { formatMoney } from '@/library/money/formatMoney';
@@ -14,8 +13,8 @@ const doNothing = () => undefined;
 export function RowsSection({ componentState }: GallerySectionProps) {
   const [coffeeIsTicked, setCoffeeIsTicked] = useState(false);
   const [milkIsTicked, setMilkIsTicked] = useState(true);
-  const [riceLevel, setRiceLevel] = useState<Level>('plenty');
-  const [oilLevel, setOilLevel] = useState<Level>('low');
+  const [riceLevel, setRiceLevel] = useState<PressedLevel | null>(null);
+  const [oilLevel, setOilLevel] = useState<PressedLevel | null>('low');
   const isDisabled = componentState === 'disabled';
 
   return (
@@ -40,7 +39,7 @@ export function RowsSection({ componentState }: GallerySectionProps) {
         title="Groceries"
         subtitle="Dev paid"
         value={formatMoney(184050)}
-        face={{ initial: 'D', tone: 'fine' }}
+        face={{ initial: 'D', tone: 'ink' }}
         showsMore
         onPress={doNothing}
       />
@@ -56,9 +55,8 @@ export function RowsSection({ componentState }: GallerySectionProps) {
       />
       <ListRow title="Birthday candles" struck size="compact" />
       <SectionHeading text="Levels" />
-      <LevelPickerHeader />
-      <LevelPicker itemName="Rice" value={riceLevel} onChange={setRiceLevel} />
-      <LevelPicker itemName="Olive oil" value={oilLevel} onChange={setOilLevel} />
+      <LevelButtons itemName="Rice" value={riceLevel} onChange={setRiceLevel} />
+      <LevelButtons itemName="Olive oil" value={oilLevel} onChange={setOilLevel} />
     </>
   );
 }

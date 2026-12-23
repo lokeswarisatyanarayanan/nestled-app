@@ -62,8 +62,7 @@ export function ChoiceList({ label, choices, selectedKey, onSelect }: ChoiceList
 
 const styles = StyleSheet.create({
   list: {
-    marginTop: spacing.large + spacing.xxsmall,
-    gap: spacing.small + spacing.xxsmall,
+    gap: layout.gap.together,
   },
   choice: {
     minHeight: layout.control.codeCell,

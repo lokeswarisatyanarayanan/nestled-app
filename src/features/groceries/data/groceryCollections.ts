@@ -11,6 +11,9 @@ export interface StoredCartItem {
   familyId: string;
   name: string;
   category?: string | null;
+  quantity?: number | null;
+  unit?: string | null;
+  memo?: string | null;
   status: ListItemStatus;
   reason?: ListReason;
   addedById: string;

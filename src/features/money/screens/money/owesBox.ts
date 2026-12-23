@@ -63,6 +63,7 @@ export function owesBoxFor({
   }
 
   const iAsked = settlement?.askedById === userId;
+  const isAskedOfMe = settlement !== null && !iAsked;
   const askedText = iAsked
     ? `You asked to settle. Waiting for ${otherName} to say yes.`
     : `${askerName} asked to settle this.`;
@@ -73,7 +74,7 @@ export function owesBoxFor({
     title: owesLabel(balance, otherName),
     number: formatMoney(balance.amountPaise),
     text: settlement ? askedText : '',
-    tone: balance.direction === 'youOwe' ? 'needsYou' : 'soft',
+    tone: isAskedOfMe ? 'needsYou' : 'soft',
     isSettled: false,
     action: settlement ? actionAfterAsking : actionBeforeAsking,
   };

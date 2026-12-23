@@ -13,7 +13,6 @@ import {
 } from './groceryCollections';
 import { houseItemId, tidyItemName } from '../domain/itemNames';
 import { sortByName, type KitchenItem } from '../domain/KitchenItem';
-import type { Level } from '../domain/Level';
 
 export interface NewKitchenItem {
   name: string;
@@ -57,36 +56,6 @@ export function createInventoryItemsRepository(database: Database) {
             state: 'plenty',
             lastBoughtAt: null,
             updatedById: userId,
-            updatedAt: database.serverTime,
-          });
-        });
-      });
-    },
-
-    setLevel(itemId: string, userId: string, level: Level): Promise<void> {
-      return database.updateDocument(INVENTORY_ITEMS_COLLECTION, itemId, {
-        state: level,
-        updatedById: userId,
-        updatedAt: database.serverTime,
-      });
-    },
-
-    stopTracking(itemIds: string[]): Promise<void> {
-      return database.runBatch(batch => {
-        itemIds.forEach(itemId => batch.delete(INVENTORY_ITEMS_COLLECTION, itemId));
-      });
-    },
-
-    putBack(familyId: string, items: KitchenItem[]): Promise<void> {
-      return database.runBatch(batch => {
-        items.forEach(item => {
-          batch.set(INVENTORY_ITEMS_COLLECTION, item.id, {
-            familyId,
-            name: item.name,
-            category: item.category,
-            state: item.level,
-            lastBoughtAt: item.lastBoughtAt,
-            updatedById: item.updatedById,
             updatedAt: database.serverTime,
           });
         });

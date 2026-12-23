@@ -1,7 +1,7 @@
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 
 import { useGroceryMutation } from './useGroceryMutation';
-import type { NewListItem } from '../data/cartItemsRepository';
+import type { ListItemDetails, NewListItem } from '../data/cartItemsRepository';
 import { cartItemsRepository } from '../data/groceryData';
 import type { ListItem } from '../domain/ListItem';
 
@@ -15,6 +15,12 @@ export function useAddListItemsMutation() {
 export function useSetPickedMutation() {
   return useGroceryMutation(({ itemId, isPicked }: { itemId: string; isPicked: boolean }) =>
     cartItemsRepository.setPicked(itemId, isPicked),
+  );
+}
+
+export function useSetListItemDetailsMutation() {
+  return useGroceryMutation(({ itemId, details }: { itemId: string; details: ListItemDetails }) =>
+    cartItemsRepository.setDetails(itemId, details),
   );
 }
 

@@ -6,8 +6,9 @@ import { useRouter } from 'expo-router';
 import { Screen } from '@/library/design/components/foundation/Screen';
 import { TextScalePreview } from '@/library/design/components/foundation/TextScalePreview';
 import { ChipPicker } from '@/library/design/components/inputs/ChipPicker';
+import { HeaderPill } from '@/library/design/components/navigation/HeaderPill';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
-import { spacing } from '@/library/design/theme/spacing';
+import { layout } from '@/library/design/theme/constants';
 
 import type { GallerySectionName, GallerySectionProps } from './galleryTypes';
 import { BoxesSection } from './sections/BoxesSection';
@@ -43,15 +44,13 @@ export function GalleryScreen() {
       header={
         <ScreenHeader
           title="Gallery"
-          titleSize="medium"
           back={{
             label: 'Back',
             onPress: () => (router.canGoBack() ? router.back() : router.replace('/')),
           }}
-          action={{
-            label: controlsAreOpen ? 'Hide settings' : 'Settings',
-            onPress: toggleControls,
-          }}
+          accessory={
+            <HeaderPill label={controlsAreOpen ? 'Hide' : 'Settings'} onPress={toggleControls} />
+          }
         />
       }
     >
@@ -67,7 +66,6 @@ export function GalleryScreen() {
 
 const styles = StyleSheet.create({
   section: {
-    marginTop: spacing.large,
-    gap: spacing.medium,
+    gap: layout.gap.nextToEachOther,
   },
 });

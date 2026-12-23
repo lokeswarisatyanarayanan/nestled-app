@@ -35,11 +35,13 @@ index.ts                 the only door other code may use
 
 Who owns what:
 
-- `groceries`: list, kitchen levels, master list, shopping trip. `data/groceryWrites.ts` holds the
+- `groceries`: list, item, kitchen (Low and Out), master list, shopping trip, pick your regulars.
+  It exports `AddToListField` for Home and `useShopFinish` for the Finish screen. `data/groceryWrites.ts` holds the
   batches that touch more than one collection.
-- `money`: entries, balance, splitting, settling.
-- `notes`: the board note and `TapeNote`. No screens.
-- `home`: board, write and edit note, notifications, first time. It mixes the others.
+- `money`: bills, who owes whom, splitting, settling. It reads the monthly budget; `house` writes it.
+- `notes`: many notes per house, `TapeNote`, and the Notes, write and edit screens.
+- `home`: the Home tab, the Notes tab wrapper (the "I will get it" offer needs groceries), the
+  Finish screen (groceries and money together) and first time. It mixes the others.
 - `house`: create, join, invite, settings. `account`: sign in, sign up, reset. `onboarding`: welcome, tour.
 
 ## TanStack Query or Zustand

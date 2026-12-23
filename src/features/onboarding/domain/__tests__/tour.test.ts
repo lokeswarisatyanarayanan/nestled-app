@@ -14,10 +14,14 @@ describe('tour', () => {
     expect(messageOfTrack(0, TOUR_START)).toBe('');
   });
 
-  it('turns the reel through plenty, low and out', () => {
-    expect([nextLevel(0), nextLevel(1), nextLevel(2)]).toEqual([1, 2, 0]);
-    expect(messageOfTrack(1, { ...TOUR_START, level: 2 })).toBe(
-      'Coffee is out. It is on the list now.',
+  it('says it is running out with Low and Out, and plenty when neither is pressed', () => {
+    expect([nextLevel(null), nextLevel('low'), nextLevel('out')]).toEqual(['low', 'out', null]);
+    expect(messageOfTrack(1, TOUR_START)).toBe('Coffee');
+    expect(messageOfTrack(1, { ...TOUR_START, level: 'low' })).toBe(
+      'Coffee is low. It is on the list.',
+    );
+    expect(messageOfTrack(1, { ...TOUR_START, level: 'out' })).toBe(
+      'Coffee is out. It is on the list.',
     );
   });
 

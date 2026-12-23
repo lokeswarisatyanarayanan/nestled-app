@@ -27,7 +27,7 @@ export interface NestledTextProps extends TextProps {
 
 export function NestledText({
   children,
-  variant = 'body1',
+  variant = 'body',
   color,
   align = 'left',
   alignVertical,

@@ -1,41 +1,56 @@
 import React from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PaperBackground } from './PaperBackground';
 import { SurfaceProvider } from '../../surface/SurfaceProvider';
-import type { SurfaceName } from '../../theme/colors';
+import { surfaceColors, type SurfaceName } from '../../theme/colors';
 import { layout } from '../../theme/constants';
-import { spacing } from '../../theme/spacing';
+import { ScreenMessage } from '../feedback/ScreenMessage';
 
-const HEADER_TOP_GAP = 5;
-const FOOTER_BOTTOM_GAP = 8;
-const FOOTER_BOTTOM_GAP_ABOVE_TABS = 12;
+export type ContentStart = 'part' | 'rows' | 'note';
+
+const CONTENT_TOP: Record<ContentStart, number> = {
+  part: layout.headerToContent,
+  rows: layout.headerToContentWhenRows,
+  note: layout.notesTabTop,
+};
 
 export interface ScreenProps {
   children: React.ReactNode;
   surface?: SurfaceName;
   header?: React.ReactNode;
+  mainButton?: React.ReactNode;
   footer?: React.ReactNode;
-  overlay?: React.ReactNode;
+  tabs?: React.ReactNode;
   scrolls?: boolean;
   hasTabBarBelow?: boolean;
+  contentStartsWith?: ContentStart;
 }
 
 export function Screen({
   children,
   surface = 'paper',
   header,
+  mainButton,
   footer,
-  overlay,
+  tabs,
   scrolls = true,
   hasTabBarBelow = false,
+  contentStartsWith = 'part',
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
-  const bottomInset = hasTabBarBelow ? 0 : insets.bottom;
-  const footerBottomGap = hasTabBarBelow ? FOOTER_BOTTOM_GAP_ABOVE_TABS : FOOTER_BOTTOM_GAP;
+  const surfaceColor = surfaceColors[surface];
+  const buttons = mainButton ?? footer;
+  const tabsAreBelow = hasTabBarBelow || Boolean(tabs);
+  const bottomInset = tabsAreBelow ? 0 : insets.bottom;
+  const buttonsBottom = tabsAreBelow
+    ? layout.screen.footerBottomWithTabs
+    : Math.max(insets.bottom, layout.screen.footerBottom);
+  const contentStyle = [styles.content, { paddingTop: CONTENT_TOP[contentStartsWith] }];
 
   return (
     <SurfaceProvider surface={surface}>
@@ -45,28 +60,38 @@ export function Screen({
           style={styles.fill}
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          <View style={[styles.header, { paddingTop: insets.top + HEADER_TOP_GAP }]}>{header}</View>
-          {scrolls ? (
-            <ScrollView
-              style={styles.fill}
-              contentContainerStyle={styles.content}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
-              {children}
-            </ScrollView>
-          ) : (
-            <View style={[styles.fill, styles.content]}>{children}</View>
-          )}
-          {footer ? (
-            <View style={[styles.footer, { paddingBottom: bottomInset + footerBottomGap }]}>
-              {footer}
-            </View>
+          <View style={[styles.header, { paddingTop: insets.top + layout.screen.headerTop }]}>
+            {header}
+          </View>
+          <View style={styles.fill}>
+            {scrolls ? (
+              <ScrollView
+                style={styles.fill}
+                contentContainerStyle={contentStyle}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              <View style={[styles.fill, contentStyle]}>{children}</View>
+            )}
+            {scrolls ? (
+              <LinearGradient
+                pointerEvents="none"
+                colors={[surfaceColor.backgroundClear, surfaceColor.background]}
+                style={styles.fade}
+              />
+            ) : null}
+          </View>
+          <ScreenMessage hasMainButtonBelow={Boolean(buttons)} />
+          {buttons ? (
+            <View style={[styles.buttons, { paddingBottom: buttonsBottom }]}>{buttons}</View>
           ) : (
             <View style={{ height: bottomInset }} />
           )}
+          {tabs}
         </KeyboardAvoidingView>
-        {overlay}
       </PaperBackground>
     </SurfaceProvider>
   );
@@ -80,13 +105,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
   },
   content: {
-    paddingTop: spacing.xsmall,
     paddingHorizontal: layout.screenPadding,
-    paddingBottom: layout.screenPadding,
+    paddingBottom: layout.contentBottom,
+    gap: layout.gap.differentParts,
   },
-  footer: {
-    paddingTop: spacing.small + spacing.xxsmall,
+  fade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: layout.scrollFade,
+  },
+  buttons: {
+    paddingTop: layout.screen.footerTop,
     paddingHorizontal: layout.screenPadding,
-    gap: spacing.small,
+    gap: layout.betweenButtons,
   },
 });

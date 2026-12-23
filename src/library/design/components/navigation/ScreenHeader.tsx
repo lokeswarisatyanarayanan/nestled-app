@@ -1,14 +1,13 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { ChevronIcon } from '../../icons/ChevronIcon';
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
-import { spacing } from '../../theme/spacing';
-import type { TextVariantName } from '../../theme/typography';
+import { textVariants, typography, type TextVariantName } from '../../theme/typography';
+import { RoundButton } from '../actions/RoundButton';
 import { NestledText } from '../foundation/NestledText';
 
-export type ScreenTitleSize = 'regular' | 'medium' | 'large';
+export type ScreenTitleSize = 'inner' | 'tab' | 'shop';
 
 export interface ScreenHeaderAction {
   label: string;
@@ -16,85 +15,99 @@ export interface ScreenHeaderAction {
 }
 
 export interface ScreenHeaderProps {
-  title: string;
+  screenName?: string;
+  title?: string;
+  count?: string;
   titleSize?: ScreenTitleSize;
   subtitle?: string;
-  back?: ScreenHeaderAction;
   step?: string;
-  action?: ScreenHeaderAction;
+  back?: ScreenHeaderAction;
+  leading?: React.ReactNode;
   accessory?: React.ReactNode;
   onTitleLongPress?: () => void;
 }
 
-const TITLE_VARIANTS: Record<ScreenTitleSize, TextVariantName> = {
-  regular: 'title',
-  medium: 'titleMedium',
-  large: 'titleLarge',
-};
+const CANCEL_LABEL = 'Cancel';
+const BACK_LABEL = 'Back';
+const COUNT_GAP_SCALE = 0.22;
+
+function titleVariantFor(titleSize: ScreenTitleSize, hasCount: boolean): TextVariantName {
+  if (titleSize === 'tab') return 'titleTab';
+  if (titleSize === 'shop') return hasCount ? 'titleShop' : 'titleShopDone';
+  return 'title';
+}
 
 export function ScreenHeader({
+  screenName,
   title,
-  titleSize = 'regular',
+  count,
+  titleSize = 'inner',
   subtitle,
-  back,
   step,
-  action,
+  back,
+  leading,
   accessory,
   onTitleLongPress,
 }: ScreenHeaderProps) {
   const surface = useSurface();
-  const hasBar = Boolean(back || step || action);
+  const variant = titleVariantFor(titleSize, Boolean(count));
+  const countSize = textVariants[variant].fontSize * typography.titleCountScale;
+  const linesUpWithButton = titleSize === 'inner';
+  const cancels = back?.label === CANCEL_LABEL;
+  const underLine = step && subtitle ? `${step}. ${subtitle}` : (step ?? subtitle);
+  const hasRow = Boolean(back || leading || title || accessory);
 
   return (
     <View>
-      {hasBar ? (
-        <View style={styles.bar}>
+      {title ? null : (
+        <View
+          style={styles.name}
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={screenName}
+        />
+      )}
+      {hasRow ? (
+        <View style={[styles.row, linesUpWithButton ? styles.fromTop : styles.centred]}>
           {back ? (
-            <Pressable
-              style={styles.back}
+            <RoundButton
+              icon={cancels ? 'cross' : 'back'}
+              accessibilityLabel={cancels ? CANCEL_LABEL : BACK_LABEL}
               onPress={back.onPress}
-              accessibilityRole="button"
-              accessibilityLabel={back.label}
-            >
-              <ChevronIcon direction="back" color={surface.text} />
-              <NestledText variant="buttonSmall">{back.label}</NestledText>
-            </Pressable>
+            />
           ) : null}
-          {step ? (
-            <NestledText variant="caption" color={surface.muted} style={styles.trailing}>
-              {step}
+          {leading}
+          {title ? (
+            <NestledText
+              variant={variant}
+              style={[styles.title, linesUpWithButton && back ? styles.titleBesideButton : null]}
+              accessibilityRole="header"
+              onLongPress={onTitleLongPress}
+              suppressHighlighting
+            >
+              {count ? (
+                <NestledText
+                  variant={variant}
+                  style={[styles.count, { fontSize: countSize }]}
+                >{`${count}`}</NestledText>
+              ) : null}
+              {count ? (
+                <NestledText
+                  variant={variant}
+                  style={{ fontSize: countSize * COUNT_GAP_SCALE * 3 }}
+                >
+                  {' '}
+                </NestledText>
+              ) : null}
+              {title}
             </NestledText>
           ) : null}
-          {action ? (
-            <Pressable
-              style={[styles.action, styles.trailing]}
-              onPress={action.onPress}
-              accessibilityRole="button"
-              accessibilityLabel={action.label}
-            >
-              <NestledText variant="buttonSmall" color={surface.needsYou}>
-                {action.label}
-              </NestledText>
-            </Pressable>
-          ) : null}
+          {accessory}
         </View>
       ) : null}
-      <View style={styles.titleRow}>
-        {title ? (
-          <NestledText
-            variant={TITLE_VARIANTS[titleSize]}
-            style={styles.title}
-            onLongPress={onTitleLongPress}
-            suppressHighlighting
-          >
-            {title}
-          </NestledText>
-        ) : null}
-        {accessory}
-      </View>
-      {subtitle ? (
-        <NestledText variant="body" color={surface.muted} style={styles.subtitle}>
-          {subtitle}
+      {underLine ? (
+        <NestledText variant="body" color={surface.muted} style={styles.underLine}>
+          {underLine}
         </NestledText>
       ) : null}
     </View>
@@ -102,38 +115,36 @@ export function ScreenHeader({
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    minHeight: layout.touchTarget.minimum,
+  name: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 1,
+    height: 1,
+  },
+  row: {
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
+    gap: layout.backToTitle,
   },
-  back: {
-    minHeight: layout.touchTarget.minimum,
-    flexDirection: 'row',
+  fromTop: {
+    alignItems: 'flex-start',
+  },
+  centred: {
     alignItems: 'center',
-    gap: spacing.small,
-    paddingRight: spacing.medium,
-  },
-  trailing: {
-    marginLeft: 'auto',
-  },
-  action: {
-    minHeight: layout.touchTarget.minimum,
-    justifyContent: 'center',
-    paddingLeft: spacing.medium + spacing.xxsmall,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.small + spacing.xxsmall,
   },
   title: {
-    flexShrink: 1,
-    marginTop: spacing.xsmall,
+    flex: 1,
+    minWidth: 0,
   },
-  subtitle: {
-    marginTop: spacing.small,
+  titleBesideButton: {
+    paddingTop: layout.header.titleTop,
+  },
+  count: {
+    fontFamily: typography.fonts.primary.semiBold,
+    letterSpacing: -1,
+  },
+  underLine: {
+    marginTop: layout.titleToSubtitle,
   },
 });

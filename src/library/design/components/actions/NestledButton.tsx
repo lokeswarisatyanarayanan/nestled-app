@@ -14,7 +14,7 @@ import { haptics } from '@/library/haptics/haptics';
 
 import { usePressScale } from '../../motion/usePressScale';
 import { useSurface } from '../../surface/useSurface';
-import { colors } from '../../theme/colors';
+import { colors, surfaceColors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
@@ -88,9 +88,17 @@ export function NestledButton({
       border: colors.light.background,
       text: colors.light.text,
     },
-    link: { background: colors.transparent, border: colors.transparent, text: surface.needsYou },
+    link: { background: colors.transparent, border: colors.transparent, text: surface.text },
   };
-  const buttonColors = variantColors[variant];
+  const isPlain = variant === 'link' || variant === 'danger';
+  const buttonColors =
+    disabled && !isPlain
+      ? {
+          background: colors.meaning.fineSoft,
+          border: colors.meaning.fineSoft,
+          text: surfaceColors.paper.muted,
+        }
+      : variantColors[variant];
 
   const handlePress = useCallback(
     (event: GestureResponderEvent) => {
@@ -112,7 +120,7 @@ export function NestledButton({
           styles[size],
           variant === 'link' && styles.link,
           { backgroundColor: buttonColors.background, borderColor: buttonColors.border },
-          disabled && styles.disabled,
+          disabled && isPlain && styles.disabled,
         ]}
         onPress={handlePress}
         onPressIn={onPressIn}
@@ -126,10 +134,10 @@ export function NestledButton({
         <View style={styles.content}>
           {loading ? <ReelLoader size={LOADER_SIZE} /> : leftIcon}
           <NestledText
-            variant={LABEL_VARIANTS[size]}
+            variant={variant === 'link' ? 'link' : LABEL_VARIANTS[size]}
             color={buttonColors.text}
             align="center"
-            style={styles.label}
+            style={[styles.label, variant === 'link' && styles.underlined]}
           >
             {loading ? loadingLabel : label}
           </NestledText>
@@ -148,7 +156,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: layout.border.medium,
+    borderWidth: layout.border.thick,
     borderRadius: radius.medium,
     paddingVertical: spacing.small,
     paddingHorizontal: spacing.large,
@@ -163,6 +171,7 @@ const styles = StyleSheet.create({
   },
   large: {
     minHeight: layout.control.large,
+    borderRadius: radius.medium + 2,
   },
   link: {
     paddingHorizontal: 0,
@@ -176,6 +185,9 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
+  },
+  underlined: {
+    textDecorationLine: 'underline',
   },
   disabled: {
     opacity: 0.5,

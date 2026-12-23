@@ -17,8 +17,8 @@ const COULD_NOT_JOIN = 'Could not join just now. Try again.';
 function madeItText(invitation: HouseInvitation): string {
   const who = invitation.createdByName || 'Someone';
   return invitation.houseCreatedAt
-    ? `${who} made it ${formatTimeAgo(invitation.houseCreatedAt)}.`
-    : `${who} made it.`;
+    ? `Made by ${who}, ${formatTimeAgo(invitation.houseCreatedAt)}.`
+    : `Made by ${who}.`;
 }
 
 export function useConfirmHouseScreen() {

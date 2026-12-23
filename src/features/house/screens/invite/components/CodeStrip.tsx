@@ -3,10 +3,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { colors } from '@/library/design/theme/colors';
+import { layout } from '@/library/design/theme/constants';
 import { spacing } from '@/library/design/theme/spacing';
-
-const STRIP_BORDER_WIDTH = 2;
-const STRIP_LETTER_SPACING = 6;
 
 interface CodeStripProps {
   code: string;
@@ -24,7 +22,6 @@ export function CodeStrip({ code }: CodeStripProps) {
         variant="codeStrip"
         align="center"
         color={colors.label.text}
-        letterSpacing={STRIP_LETTER_SPACING}
         adjustsFontSizeToFit
         numberOfLines={1}
       >
@@ -36,12 +33,11 @@ export function CodeStrip({ code }: CodeStripProps) {
 
 const styles = StyleSheet.create({
   strip: {
-    marginTop: spacing.large + spacing.small - 2,
     paddingTop: spacing.xsmall,
     paddingBottom: spacing.small + spacing.xxsmall,
     backgroundColor: colors.label.background,
-    borderTopWidth: STRIP_BORDER_WIDTH,
-    borderBottomWidth: STRIP_BORDER_WIDTH,
+    borderTopWidth: layout.border.thick,
+    borderBottomWidth: layout.border.thick,
     borderColor: colors.label.border,
   },
 });

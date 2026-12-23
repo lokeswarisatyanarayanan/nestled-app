@@ -22,7 +22,6 @@ export function SectionHeading({ text }: SectionHeadingProps) {
 
 const styles = StyleSheet.create({
   heading: {
-    marginTop: spacing.xlarge,
     paddingBottom: spacing.xsmall + spacing.xxsmall,
     borderBottomWidth: layout.border.medium,
   },

@@ -24,14 +24,14 @@ const WELCOME_ROUTE = '/(getting-in)/welcome' as Href;
 const COPY = {
   signIn: {
     title: 'One list. No owner.',
-    subtitle: 'For two people sharing a kitchen. Both of you can add, change and undo anything.',
+    subtitle: 'For two people sharing a kitchen.',
     submit: 'Sign in',
     switchMode: 'I am new here',
     passwordHint: 'Your password',
   },
   signUp: {
     title: 'Make your account',
-    subtitle: 'Each of you gets your own. You join the same house next.',
+    subtitle: 'You join the same house next.',
     submit: 'Create my account',
     switchMode: 'I already have an account',
     passwordHint: 'At least 8 characters',

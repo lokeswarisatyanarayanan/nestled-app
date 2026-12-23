@@ -18,8 +18,6 @@ const MONTH_NAMES = [
   'December',
 ];
 
-const SHORT_MONTH_NAMES = MONTH_NAMES.map(name => name.slice(0, 3));
-
 function countOf(count: number, unit: string): string {
   return count === 1 ? `1 ${unit} ago` : `${count} ${unit}s ago`;
 }
@@ -40,10 +38,6 @@ export function formatDayAndMonth(date: Date): string {
 
 export function monthNameOf(date: Date): string {
   return MONTH_NAMES[date.getMonth()];
-}
-
-export function shortMonthNameOf(date: Date): string {
-  return SHORT_MONTH_NAMES[date.getMonth()];
 }
 
 export function monthKeyOf(date: Date): string {

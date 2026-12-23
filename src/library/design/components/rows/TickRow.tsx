@@ -29,6 +29,7 @@ export interface TickRowProps {
 const TITLE_VARIANTS: Record<TickRowSize, TextVariantName> = {
   compact: 'rowTitleCompact',
   regular: 'rowTitleRegular',
+  kitchen: 'rowTitleMedium',
   large: 'rowTitleLarge',
 };
 

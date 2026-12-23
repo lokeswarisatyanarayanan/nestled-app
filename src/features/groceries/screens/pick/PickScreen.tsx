@@ -15,11 +15,12 @@ export function PickScreen() {
       header={
         <ScreenHeader
           title="What do you two usually buy?"
-          step="Step 2 of 3"
+          subtitle="We ticked a few to start."
+          step="Step 2 of 2"
           back={{ label: 'Back', onPress: pick.goBack }}
         />
       }
-      footer={<NestledButton label={pick.continueLabel} onPress={pick.continueToLevels} />}
+      mainButton={<NestledButton label="Open the house" onPress={pick.openHouse} />}
     >
       <ItemPickerFields picker={pick.picker} alreadyThereText="is already picked." />
     </Screen>

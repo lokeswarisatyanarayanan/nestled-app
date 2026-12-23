@@ -8,6 +8,7 @@ import type { TabIconName } from '@/library/design/icons/TabIcon';
 const TAB_LABELS: Record<TabIconName, string> = {
   home: 'Home',
   list: 'List',
+  notes: 'Notes',
   money: 'Money',
 };
 

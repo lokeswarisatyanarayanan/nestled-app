@@ -1,7 +1,7 @@
 import type { House } from './House';
 import type { HouseMember } from './HouseMember';
 
-export type HouseFaceTone = 'needsYou' | 'fine' | 'empty';
+export type HouseFaceTone = 'blush' | 'ink' | 'empty';
 
 export interface HouseFace {
   key: string;
@@ -20,7 +20,7 @@ export function facesForHouse(house: House, members: HouseMember[]): HouseFace[]
   const faces = creatorFirst.map<HouseFace>(member => ({
     key: member.userId,
     initial: member.initials,
-    tone: member.userId === house.createdById ? 'needsYou' : 'fine',
+    tone: member.userId === house.createdById ? 'blush' : 'ink',
     name: member.name,
   }));
 

@@ -26,12 +26,12 @@ describe('facesForHouse', () => {
     const faces = facesForHouse(HOUSE, [DEV, MARA]);
 
     expect(faces.map(face => face.initial)).toEqual(['M', 'D']);
-    expect(faces.map(face => face.tone)).toEqual(['needsYou', 'fine']);
+    expect(faces.map(face => face.tone)).toEqual(['blush', 'ink']);
   });
 
   it('leaves an empty place while one person is alone', () => {
     const faces = facesForHouse(HOUSE, [MARA]);
 
-    expect(faces.map(face => face.tone)).toEqual(['needsYou', 'empty']);
+    expect(faces.map(face => face.tone)).toEqual(['blush', 'empty']);
   });
 });

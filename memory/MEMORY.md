@@ -1,1 +1,0 @@
-- [Nestled project context](project_nestled.md) — stack, architecture and where the rules live

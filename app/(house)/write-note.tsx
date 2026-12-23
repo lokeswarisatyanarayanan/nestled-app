@@ -1,1 +1,1 @@
-export { WriteNoteScreen as default } from '@/features/home';
+export { WriteNoteWithSuggestionScreen as default } from '@/features/home';

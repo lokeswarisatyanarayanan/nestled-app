@@ -63,9 +63,7 @@ export function NestledTextInput({
 
   return (
     <Animated.View style={[styles.container, shakeStyle]}>
-      <NestledText variant="label" style={styles.label}>
-        {label}
-      </NestledText>
+      <NestledText variant="label">{label}</NestledText>
       <View
         style={[
           styles.field,
@@ -97,7 +95,7 @@ export function NestledTextInput({
             accessibilityRole="button"
             accessibilityLabel={sideAction.accessibilityLabel}
           >
-            <NestledText variant="buttonSmall" color={surface.needsYou}>
+            <NestledText variant="link" style={styles.underlined}>
               {sideAction.label}
             </NestledText>
           </Pressable>
@@ -110,10 +108,7 @@ export function NestledTextInput({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: spacing.large + spacing.xxsmall,
-  },
-  label: {
-    marginBottom: spacing.xsmall + spacing.xxsmall,
+    gap: layout.labelToField,
   },
   field: {
     flexDirection: 'row',
@@ -133,6 +128,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.medium,
     fontFamily: textVariants.field.fontFamily,
     fontSize: textVariants.field.fontSize,
+  },
+  underlined: {
+    textDecorationLine: 'underline',
   },
   sideAction: {
     minHeight: layout.control.small,

@@ -23,6 +23,7 @@ export function TabsLayout() {
     <Tabs screenOptions={{ headerShown: false }} tabBar={props => <RoutedTabBar {...props} />}>
       <Tabs.Screen name="home" />
       <Tabs.Screen name="list" />
+      <Tabs.Screen name="notes" />
       <Tabs.Screen name="money" />
     </Tabs>
   );

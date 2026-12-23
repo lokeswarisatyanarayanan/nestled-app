@@ -24,7 +24,7 @@ describe('the box that says who owes', () => {
     expect(box).toMatchObject({ title: 'Dev owes you', number: '₹1,280', action: 'ask' });
   });
 
-  it('needs the person who owes, without an ask button', () => {
+  it('stays calm for the person who owes, without an ask button', () => {
     const box = owesBoxFor({
       ...NAMES,
       userId: 'dev',
@@ -33,7 +33,7 @@ describe('the box that says who owes', () => {
       settlement: null,
     });
 
-    expect(box).toMatchObject({ title: 'You owe Mara', tone: 'needsYou', action: null });
+    expect(box).toMatchObject({ title: 'You owe Mara', tone: 'soft', action: null });
   });
 
   it('lets the asker take it back and the other person have a look', () => {
@@ -50,8 +50,16 @@ describe('the box that says who owes', () => {
       settlement: ASKED,
     });
 
-    expect(forAsker.action).toBe('takeBack');
-    expect(forOther).toMatchObject({ action: 'look', text: 'Mara asked to settle this.' });
+    expect(forAsker).toMatchObject({
+      action: 'takeBack',
+      tone: 'soft',
+      text: 'You asked to settle. Waiting for Dev to say yes.',
+    });
+    expect(forOther).toMatchObject({
+      action: 'look',
+      tone: 'needsYou',
+      text: 'Mara asked to settle this.',
+    });
   });
 
   it('is stamped once both agree', () => {

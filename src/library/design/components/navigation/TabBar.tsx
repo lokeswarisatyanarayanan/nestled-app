@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
     borderTopColor: colors.transparent,
   },
   selectedTab: {
-    borderTopColor: colors.meaning.needsYou,
+    borderTopColor: colors.meaning.fine,
   },
 });

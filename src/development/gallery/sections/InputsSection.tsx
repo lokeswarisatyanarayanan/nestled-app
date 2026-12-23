@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 
+import { CassetteTape } from '@/library/design/components/boxes/CassetteTape';
+import { AddField } from '@/library/design/components/inputs/AddField';
 import { ChoiceList } from '@/library/design/components/inputs/ChoiceList';
 import { CodeField } from '@/library/design/components/inputs/CodeField';
+import { LevelButtons, type PressedLevel } from '@/library/design/components/inputs/LevelButtons';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
+import { QuantityStepper } from '@/library/design/components/inputs/QuantityStepper';
 
 import type { GallerySectionProps } from '../galleryTypes';
 
@@ -20,12 +24,37 @@ export function InputsSection({ componentState }: GallerySectionProps) {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('TAPE');
   const [choice, setChoice] = useState('half');
+  const [item, setItem] = useState('Milk');
+  const [quantity, setQuantity] = useState(2);
+  const [level, setLevel] = useState<PressedLevel | null>('low');
+  const [note, setNote] = useState('We need milk');
   const [passwordIsHidden, setPasswordIsHidden] = useState(true);
   const hasError = componentState === 'error';
   const isDisabled = componentState === 'disabled' || componentState === 'loading';
 
   return (
     <>
+      <AddField
+        label="Add to the list"
+        value={item}
+        placeholder="Milk, anything"
+        onChangeText={setItem}
+        onAdd={() => setItem('')}
+      />
+      <QuantityStepper
+        label="Buy"
+        valueText={`${quantity} packets`}
+        canGoLower={quantity > 1}
+        onLess={() => setQuantity(current => current - 1)}
+        onMore={() => setQuantity(current => current + 1)}
+      />
+      <LevelButtons itemName="Milk" value={level} onChange={setLevel} />
+      <CassetteTape
+        text={note}
+        onChangeText={setNote}
+        maximumLength={40}
+        placeholder="Write on the label"
+      />
       <NestledTextInput
         label="Email"
         value={email}

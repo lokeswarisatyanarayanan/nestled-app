@@ -31,12 +31,16 @@ export interface ListRowProps {
   action?: ListRowAction;
 }
 
-const MINIMUM_HEIGHTS: Record<ListRowSize, number> = { compact: 58, regular: 64, tall: 76 };
+const MINIMUM_HEIGHTS: Record<ListRowSize, number> = {
+  compact: layout.row.compact,
+  regular: layout.row.regular,
+  tall: layout.row.kitchen,
+};
 
 const TITLE_VARIANTS: Record<ListRowSize, TextVariantName> = {
   compact: 'rowTitleCompact',
   regular: 'rowTitleRegular',
-  tall: 'rowTitleCompact',
+  tall: 'rowTitleRegular',
 };
 
 const STACKING_TEXT_SCALE = 1.5;
@@ -47,7 +51,7 @@ export function ListRow({
   subtitleTone = 'muted',
   value,
   face,
-  size = 'compact',
+  size = 'regular',
   struck = false,
   showsMore = false,
   onPress,

@@ -9,7 +9,13 @@ import type {
 
 import { CART_ITEMS_COLLECTION, whereFamily, type StoredCartItem } from './groceryCollections';
 import { houseItemId, tidyItemName } from '../domain/itemNames';
-import { sortOldestFirst, type ListItem, type ListReason } from '../domain/ListItem';
+import {
+  quantityOrDefault,
+  sortOldestFirst,
+  textOrNothing,
+  type ListItem,
+  type ListReason,
+} from '../domain/ListItem';
 
 export interface NewListItem {
   name: string;
@@ -17,6 +23,14 @@ export interface NewListItem {
   reason: ListReason;
   isPicked: boolean;
   gettingById: string | null;
+  quantity?: number;
+  unit?: string | null;
+  memo?: string | null;
+}
+
+export interface ListItemDetails {
+  quantity?: number;
+  memo?: string | null;
 }
 
 export function toListItem(document: StoredDocument<StoredCartItem>): ListItem {
@@ -24,6 +38,9 @@ export function toListItem(document: StoredDocument<StoredCartItem>): ListItem {
     id: document.id,
     name: document.name,
     category: document.category ?? null,
+    quantity: quantityOrDefault(document.quantity),
+    unit: textOrNothing(document.unit),
+    memo: textOrNothing(document.memo),
     reason: document.reason ?? null,
     addedById: document.addedById,
     gettingById: document.gettingById ?? null,
@@ -43,6 +60,9 @@ export function newCartDocument(
     familyId,
     name: tidyItemName(item.name),
     category: item.category,
+    quantity: quantityOrDefault(item.quantity),
+    unit: textOrNothing(item.unit),
+    memo: textOrNothing(item.memo),
     status: item.isPicked ? 'picked' : 'need',
     reason: item.reason,
     addedById,
@@ -87,6 +107,16 @@ export function createCartItemsRepository(database: Database) {
       });
     },
 
+    setDetails(itemId: string, details: ListItemDetails): Promise<void> {
+      return database.updateDocument(CART_ITEMS_COLLECTION, itemId, {
+        ...(details.quantity === undefined
+          ? {}
+          : { quantity: quantityOrDefault(details.quantity) }),
+        ...(details.memo === undefined ? {} : { memo: textOrNothing(details.memo) }),
+        updatedAt: database.serverTime,
+      });
+    },
+
     removeItems(itemIds: string[]): Promise<void> {
       return database.runBatch(batch => {
         itemIds.forEach(itemId => batch.delete(CART_ITEMS_COLLECTION, itemId));
@@ -100,6 +130,9 @@ export function createCartItemsRepository(database: Database) {
             familyId,
             name: item.name,
             category: item.category,
+            quantity: item.quantity,
+            unit: item.unit,
+            memo: item.memo,
             status: item.isPicked ? 'picked' : 'need',
             reason: item.reason,
             addedById: item.addedById,

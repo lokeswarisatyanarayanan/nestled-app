@@ -27,10 +27,11 @@ describe('seedMemoryDatabase', () => {
     stopListening();
 
     expect(snapshots[0].map(item => item.id).sort()).toEqual([
+      'ours_birthday candles',
       'ours_bread',
-      'ours_coffee beans',
-      'ours_dish soap',
-      'ours_oat milk',
+      'ours_coffee',
+      'ours_dishwash',
+      'ours_milk',
     ]);
   });
 
@@ -71,6 +72,6 @@ describe('seedMemoryDatabase', () => {
     await settle();
     stopListening();
 
-    expect(snapshots[0]).toHaveLength(5);
+    expect(snapshots[0]).toHaveLength(7);
   });
 });

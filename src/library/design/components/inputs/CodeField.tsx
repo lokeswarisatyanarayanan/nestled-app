@@ -52,9 +52,7 @@ export function CodeField({
 
   return (
     <View style={styles.container}>
-      <NestledText variant="label" style={styles.label}>
-        {label}
-      </NestledText>
+      <NestledText variant="label">{label}</NestledText>
       <Animated.View style={shakeStyle}>
         <Pressable
           style={styles.cells}
@@ -105,10 +103,7 @@ export function CodeField({
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: spacing.large + spacing.xxsmall,
-  },
-  label: {
-    marginBottom: spacing.xsmall + spacing.xxsmall,
+    gap: layout.labelToField,
   },
   cells: {
     flexDirection: 'row',

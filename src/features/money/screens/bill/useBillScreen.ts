@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { useRouter, type Href } from 'expo-router';
 
-import { showToast } from '@/library/design/components/feedback/showToast';
+import { haptics } from '@/library/haptics/haptics';
 
 import {
   displayTypedAmount,
@@ -11,23 +11,28 @@ import {
   type AmountKey,
 } from '../../domain/amountTyping';
 
+const TITLE_MISSING = 'Say what it is for';
+const AMOUNT_MISSING = 'Type the amount first';
+
+type BillMistake = 'title' | 'amount';
+
 export function useBillScreen() {
   const router = useRouter();
   const [title, setTitle] = useState('');
   const [typed, setTyped] = useState('');
+  const [mistake, setMistake] = useState<BillMistake | null>(null);
+
+  const refuse = (found: BillMistake) => {
+    haptics.error();
+    setMistake(found);
+  };
 
   const goToSplit = () => {
     const amountPaise = paiseFromTyped(typed);
     const trimmedTitle = title.trim();
 
-    if (amountPaise === 0) {
-      showToast.error({ title: 'Type the amount first', footerButtons: 1 });
-      return;
-    }
-    if (trimmedTitle === '') {
-      showToast.error({ title: 'Say what it is for', footerButtons: 1 });
-      return;
-    }
+    if (trimmedTitle === '') return refuse('title');
+    if (amountPaise === 0) return refuse('amount');
     router.push(
       `/split?title=${encodeURIComponent(trimmedTitle)}&amountPaise=${amountPaise}` as Href,
     );
@@ -35,9 +40,17 @@ export function useBillScreen() {
 
   return {
     title,
-    setTitle,
+    setTitle: (text: string) => {
+      setTitle(text);
+      if (mistake === 'title') setMistake(null);
+    },
+    titleError: mistake === 'title' ? TITLE_MISSING : null,
+    amountError: mistake === 'amount' ? AMOUNT_MISSING : null,
     displayText: displayTypedAmount(typed),
-    pressKey: (key: AmountKey) => setTyped(current => typeAmountKey(current, key)),
+    pressKey: (key: AmountKey) => {
+      setTyped(current => typeAmountKey(current, key));
+      if (mistake === 'amount') setMistake(null);
+    },
     goToSplit,
     cancel: () => router.back(),
   };

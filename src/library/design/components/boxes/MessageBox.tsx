@@ -9,7 +9,8 @@ import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
 import { NestledText } from '../foundation/NestledText';
 
-export type MessageBoxTone = 'outline' | 'soft' | 'ink' | 'needsYou' | 'needsYouOutline';
+export type MessageBoxTone =
+  'outline' | 'soft' | 'goodToKnow' | 'ink' | 'needsYou' | 'needsYouOutline';
 
 interface ToneColors {
   background: string;
@@ -28,6 +29,12 @@ const TONES: Record<MessageBoxTone, ToneColors> = {
   soft: {
     background: colors.meaning.fineSoft,
     border: colors.meaning.fine,
+    text: colors.meaning.fine,
+    surface: 'paper',
+  },
+  goodToKnow: {
+    background: colors.meaning.fineSoft,
+    border: colors.meaning.fineSoft,
     text: colors.meaning.fine,
     surface: 'paper',
   },
@@ -106,11 +113,9 @@ export function MessageBox({
 
 const styles = StyleSheet.create({
   box: {
-    marginTop: spacing.large,
     borderWidth: layout.border.medium,
     borderRadius: radius.medium,
-    paddingVertical: spacing.large - 1,
-    paddingHorizontal: spacing.large,
+    padding: layout.boxPadding,
   },
   stamp: {
     position: 'absolute',
@@ -121,9 +126,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.xsmall + 1,
   },
   actions: {
-    marginTop: spacing.medium,
+    marginTop: layout.gap.nextToEachOther,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.small,
+    gap: layout.betweenButtons,
   },
 });

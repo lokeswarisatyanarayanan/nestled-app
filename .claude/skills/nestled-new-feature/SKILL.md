@@ -16,8 +16,8 @@ Read `nestled-architecture` first. Copy the shape of `src/features/notes` (data 
    documents to domain types here. Timestamps use `database.serverTime`. Writes to more than one
    document use `database.runBatch`. Example: `src/features/notes/data/notesRepository.ts`.
 4. `query/`: keys that include `familyId`, then `xQueryOptions(familyId)` built with
-   `liveQueryOptions`, then mutations with `onError` showing a toast.
-   Example: `src/features/notes/query/boardNoteQueryOptions.ts`.
+   `liveQueryOptions`, then mutations with `onError` showing a failed message.
+   Example: `src/features/notes/query/notesQueryOptions.ts`.
 5. `screens/<name>/`: `useXScreen.ts` returns what the screen shows and its handlers.
    `XScreen.tsx` only lays out library components.
    Example: `src/features/home/screens/writeNote`.

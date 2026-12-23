@@ -8,6 +8,7 @@ import {
   FAMILY_MEMBERS_COLLECTION,
 } from './houseCollections';
 import { isAloneIn, isFullHouse, type House } from '../domain/House';
+import { isBudgetChoice } from '../domain/houseBudget';
 import { createHouseCode } from '../domain/houseCode';
 import { HouseError } from '../domain/houseErrors';
 import type { HouseInvitation } from '../domain/HouseInvitation';
@@ -32,7 +33,7 @@ interface StoredHouse {
   name: string;
   code: string;
   memberIds: string[];
-  monthlyBudgetPaise: number;
+  monthlyBudgetPaise?: number;
   createdById: string;
 }
 
@@ -61,7 +62,7 @@ function toHouse(document: StoredDocument<StoredHouse>): House {
     name: document.name,
     code: document.code,
     memberIds: document.memberIds,
-    monthlyBudgetPaise: document.monthlyBudgetPaise,
+    monthlyBudgetPaise: document.monthlyBudgetPaise ?? DEFAULT_MONTHLY_BUDGET_PAISE,
     createdById: document.createdById,
   };
 }
@@ -235,6 +236,13 @@ export function createHouseRepository(
         batch.update(FAMILIES_COLLECTION, house.familyId, { name: houseName });
         batch.set(FAMILY_CODES_COLLECTION, house.code, { familyName: houseName }, { merge: true });
       });
+    },
+
+    setMonthlyBudget(familyId, monthlyBudgetPaise) {
+      if (!isBudgetChoice(monthlyBudgetPaise)) {
+        return Promise.reject(new Error('That is not one of the monthly budgets'));
+      }
+      return store.updateDocument(FAMILIES_COLLECTION, familyId, { monthlyBudgetPaise });
     },
 
     async leaveHouse(house, userId) {

@@ -12,13 +12,7 @@ export function DevelopmentPanelScreen() {
 
   return (
     <Screen
-      header={
-        <ScreenHeader
-          title="Development"
-          titleSize="medium"
-          back={{ label: 'Back', onPress: panel.goBack }}
-        />
-      }
+      header={<ScreenHeader title="Development" back={{ label: 'Back', onPress: panel.goBack }} />}
     >
       {panel.note ? <NestledText variant="note">{panel.note}</NestledText> : null}
       {panel.rows.map(row => (

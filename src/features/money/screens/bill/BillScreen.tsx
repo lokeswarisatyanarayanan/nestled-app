@@ -14,19 +14,21 @@ export function BillScreen() {
   return (
     <Screen
       header={<ScreenHeader title="Log a bill" back={{ label: 'Cancel', onPress: bill.cancel }} />}
-      footer={<NestledButton label="Next, split it" onPress={bill.goToSplit} />}
+      mainButton={<NestledButton label="Next, split it" onPress={bill.goToSplit} />}
     >
       <NestledTextInput
         label="What for"
         value={bill.title}
         onChangeText={bill.setTitle}
         placeholder="Internet, August"
+        errorMessage={bill.titleError}
         maxLength={80}
       />
       <ChromeKeypad
         label="Amount"
         displayText={bill.displayText}
         placeholder="How much"
+        errorMessage={bill.amountError}
         showsPointKey
         onKeyPress={bill.pressKey}
       />

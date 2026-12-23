@@ -22,8 +22,4 @@ export const budgetRepository = {
       onError,
     );
   },
-
-  setBudget(familyId: string, monthlyBudgetPaise: number): Promise<void> {
-    return database.updateDocument(FAMILIES_COLLECTION, familyId, { monthlyBudgetPaise });
-  },
 };

@@ -7,6 +7,8 @@ function play(effect: () => Promise<void>): void {
 export const haptics = {
   select: () => play(() => Haptics.selectionAsync()),
   light: () => play(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
+  key: () => play(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)),
+  heavy: () => play(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)),
   medium: () => play(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
   success: () => play(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
   warning: () => play(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)),

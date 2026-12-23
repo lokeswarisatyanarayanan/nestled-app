@@ -3,6 +3,7 @@ import React from 'react';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import { Screen } from '@/library/design/components/foundation/Screen';
+import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
@@ -36,19 +37,22 @@ export function QuestionScreen() {
           back={{ label: 'Back', onPress: question.goBack }}
         />
       }
-      footer={<NestledButton label={question.sendLabel} onPress={question.send} />}
+      mainButton={<NestledButton label={question.sendLabel} onPress={question.send} />}
     >
       {question.questionBefore ? (
         <MessageBox title="Already asked" text={question.questionBefore} tone="needsYouOutline" />
       ) : null}
-      <NestledTextInput
-        label="Something look off?"
-        value={question.comment}
-        onChangeText={question.setComment}
-        placeholder="Say what looks wrong"
-        maxLength={80}
-      />
-      <Paragraph text={question.paragraph} />
+      <Stack>
+        <NestledTextInput
+          label="Something look off?"
+          value={question.comment}
+          onChangeText={question.setComment}
+          placeholder="Say what looks wrong"
+          errorMessage={question.commentError}
+          maxLength={80}
+        />
+        <Paragraph text={question.paragraph} />
+      </Stack>
     </Screen>
   );
 }

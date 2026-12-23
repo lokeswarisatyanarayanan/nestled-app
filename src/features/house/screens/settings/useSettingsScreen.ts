@@ -7,24 +7,26 @@ import { useRouter } from 'expo-router';
 import { showToast } from '@/library/design/components/feedback/showToast';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 
-import { isFullHouse } from '../../domain/House';
-import { houseNameOrDefault } from '../../domain/housePerson';
+import { budgetChoicesFor } from '../../domain/houseBudget';
+import { DEFAULT_MONTHLY_BUDGET_PAISE, houseNameOrDefault } from '../../domain/housePerson';
 import { HOUSE_ROUTES } from '../../domain/houseRoutes';
 import { houseQueryOptions } from '../../query/houseQueryOptions';
 import { useLeaveHouseMutation } from '../../query/useLeaveHouseMutation';
 import { useRenameHouseMutation } from '../../query/useRenameHouseMutation';
+import { useSetMonthlyBudgetMutation } from '../../query/useSetMonthlyBudgetMutation';
 import { useSignOutMutation } from '../../query/useSignOutMutation';
 
 const FOOTER_BUTTONS = 2;
 
 export function useSettingsScreen() {
   const router = useRouter();
-  const { userId, familyId, houseName, other } = useCurrentSession();
+  const { userId, familyId, houseName, me, other } = useCurrentSession();
   const house = useQuery(houseQueryOptions(familyId)).data ?? null;
   const [draftName, setDraftName] = useState<string | null>(null);
   const renameHouseMutation = useRenameHouseMutation();
   const leaveHouseMutation = useLeaveHouseMutation();
   const signOutMutation = useSignOutMutation();
+  const setMonthlyBudgetMutation = useSetMonthlyBudgetMutation();
   const savedName = house?.name ?? houseName;
 
   const saveName = () => {
@@ -76,20 +78,45 @@ export function useSettingsScreen() {
     );
   };
 
+  const people = [
+    {
+      key: me.userId,
+      title: me.name,
+      subtitle: 'You',
+      face: { initial: me.initial, tone: me.faceTone },
+    },
+    other
+      ? {
+          key: other.userId,
+          title: other.name,
+          subtitle: 'Lives here too',
+          face: { initial: other.initial, tone: other.faceTone },
+        }
+      : {
+          key: 'nobody',
+          title: 'Nobody else yet',
+          subtitle: house ? `Code ${house.code}` : '',
+          face: { initial: '', tone: 'empty' as const },
+          showsMore: true,
+          onPress: () => router.push(HOUSE_ROUTES.inviteFromSettings),
+        },
+  ];
+
   return {
-    title: savedName,
     houseName: draftName ?? savedName,
     nameIsSaved: draftName === null && !renameHouseMutation.isPending,
-    inviteSubtitle: house
-      ? isFullHouse(house)
-        ? 'Both of you are in'
-        : `${house.code}, not used yet`
-      : '',
+    budgetGroups: [
+      {
+        name: 'Monthly budget',
+        items: budgetChoicesFor(house?.monthlyBudgetPaise ?? DEFAULT_MONTHLY_BUDGET_PAISE),
+      },
+    ],
+    chooseBudget: (key: string) =>
+      setMonthlyBudgetMutation.mutate({ familyId, monthlyBudgetPaise: Number(key) }),
+    people,
     isSigningOut: signOutMutation.isPending,
     changeHouseName: setDraftName,
     saveName,
-    openStaples: () => router.push(HOUSE_ROUTES.editStaples),
-    openInvite: () => router.push(HOUSE_ROUTES.inviteFromSettings),
     signOut,
     askToLeaveHouse,
     goBack: () => (router.canGoBack() ? router.back() : router.replace(HOUSE_ROUTES.home)),

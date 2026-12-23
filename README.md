@@ -1,6 +1,6 @@
 # Nestled
 
-A house app for two people: one shared list, the kitchen, notes on the board and money.
+A house app for two people: one shared list, the kitchen, notes and money.
 
 It runs on mock data by default, so it works with no network and no Firebase project. One setting
 switches it to Firebase.
@@ -67,10 +67,10 @@ None of these are in a release build.
 ```
 app/                      routes only, each file re-exports a screen
   (getting-in)/           welcome, tour, sign-in, house, confirm
-    (with-house)/         invite, first-time, pick, seed. Waits for the session
-  (tabs)/                 home, list, money
-  (house)/                shop, aisle, live, put-away, add, sweep, item-history, write-note,
-                          notifications, settings, total, bill, split, settle, question.
+    (with-house)/         invite, first-time, pick. Waits for the session
+  (tabs)/                 home, list, notes, money
+  (house)/                shop, finish, item, kitchen, write-note, edit-note, settings, bill,
+                          split, settle, question.
                           Waits for the session, and leaves when you sign out
 src/
   features/
@@ -80,7 +80,7 @@ src/
     money/  time/  text/  activity/  navigation/
   mocks/                  all sample data
   development/            panel and gallery
-design/                   reference only: design-source.html and screens/*.jpg
+design/                   reference only: design-source.html, screens/*.jpg and system/*.jpg (the kit)
 ```
 
 Inside a feature, only the folders it needs:
@@ -101,7 +101,7 @@ not import each other, except `home`, which puts groceries, notes, money and hou
 
 - Anything from the database is a TanStack query built with `liveQueryOptions`. It is never copied
   into Zustand or SecureStore.
-- List actions never wait for the server and never show a spinner. Errors show a toast.
+- List actions never wait for the server and never show a spinner. A server failure shows in the message strip.
 - Writes to more than one document use a batch.
 - Items on the list and in the kitchen use the id `familyId` plus the normalised name, so both
   phones adding milk make one row.
@@ -111,7 +111,9 @@ not import each other, except `home`, which puts groceries, notes, money and hou
 
 Paper and ink. Oxblood means it needs you, ink means fine, chrome means you can press it. The
 tokens and components are in `src/library/design`. `design/design-source.html` is the playable
-design and the source of truth for copy, sizes and behaviour.
+design and the source of truth for copy, sizes and behaviour. `design/system/*.jpg` is the brand and
+design kit: tokens, type sizes, buttons, fields, icons, loaders, motion and haptics. Where a kit page
+and a screen picture disagree, the screen picture wins.
 
 ## For Claude
 

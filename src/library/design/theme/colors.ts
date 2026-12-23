@@ -1,20 +1,26 @@
+import { tokens } from './tokens';
+
 const palette = {
-  paper: '#E9E4D1',
-  ink: '#1F2B31',
-  oxblood: '#7E1F24',
-  label: '#F6F2E4',
-  card: '#D3CDB7',
-  blush: '#E2BFB2',
-  quiet: '#55594F',
-  line: '#C9C3AC',
-  bone: '#F0EBDA',
-  outline: '#6F7267',
+  paper: tokens.color.page,
+  ink: tokens.color.ink,
+  oxblood: tokens.color.oxblood,
+  label: tokens.color.field,
+  card: tokens.color.card,
+  message: tokens.color.message,
+  blush: tokens.color.low,
+  quiet: tokens.color.quietText,
+  line: tokens.color.line,
+  bone: tokens.color.bone,
+  outline: tokens.color.fieldBorder,
+  maraFace: tokens.color.maraFace,
+  devFace: tokens.color.devFace,
   transparent: 'transparent',
 
-  inkLine: '#46525A',
-  inkField: '#2B3940',
-  quietOnInk: '#C4C0AE',
-  blushOnInk: '#EBB3A4',
+  inkLine: tokens.color.dark.line,
+  inkField: tokens.color.dark.field,
+  inkMessage: tokens.color.dark.message,
+  quietOnInk: tokens.color.dark.quietText,
+  blushOnInk: tokens.color.dark.oxblood,
   blushFill: '#DDB9AB',
   lcdText: '#E8E3CF',
   lcdEmpty: '#A9AB9D',
@@ -24,6 +30,8 @@ const palette = {
 
   reelIdle: '#CBC5AE',
   reelIdleOutline: '#85877A',
+
+  steelStops: ['#DDDCD4', '#B4B3AA', '#CFCEC6', '#A3A299', '#BDBCB3'] as const,
 
   chromeBase: '#D9D3BE',
   chromeShine: '#F6F3E8',
@@ -40,10 +48,13 @@ export type SurfaceName = 'paper' | 'ink';
 export interface SurfaceColors {
   name: SurfaceName;
   background: string;
+  backgroundClear: string;
   text: string;
   muted: string;
   line: string;
   field: string;
+  message: string;
+  messageLine: string;
   fieldBorder: string;
   needsYou: string;
   placeholder: string;
@@ -54,10 +65,13 @@ export const surfaceColors: Record<SurfaceName, SurfaceColors> = {
   paper: {
     name: 'paper',
     background: palette.paper,
+    backgroundClear: `${palette.paper}00`,
     text: palette.ink,
     muted: palette.quiet,
     line: palette.line,
     field: palette.label,
+    message: palette.message,
+    messageLine: palette.ink,
     fieldBorder: palette.outline,
     needsYou: palette.oxblood,
     placeholder: palette.inkPlaceholder,
@@ -66,10 +80,13 @@ export const surfaceColors: Record<SurfaceName, SurfaceColors> = {
   ink: {
     name: 'ink',
     background: palette.ink,
+    backgroundClear: `${palette.ink}00`,
     text: palette.bone,
     muted: palette.quietOnInk,
     line: palette.inkLine,
     field: palette.inkField,
+    message: palette.inkMessage,
+    messageLine: palette.bone,
     fieldBorder: palette.bone,
     needsYou: palette.blushOnInk,
     placeholder: palette.bonePlaceholder,
@@ -88,8 +105,14 @@ export const colors = {
     background: palette.bone,
     text: palette.ink,
   },
+  face: {
+    blush: { background: palette.maraFace, text: palette.ink },
+    ink: { background: palette.devFace, text: palette.bone },
+  },
   keypad: {
-    body: palette.oxblood,
+    wall: palette.oxblood,
+    plate: palette.steelStops,
+    plateLocations: [0, 0.34, 0.52, 0.78, 1] as const,
     outline: palette.ink,
     display: palette.ink,
     displayRim: palette.lcdRim,
@@ -105,6 +128,14 @@ export const colors = {
     empty: palette.barEmpty,
   },
   disabledText: palette.disabledInk,
+  message: {
+    text: palette.ink,
+    mark: palette.ink,
+    onMark: palette.bone,
+    failedMark: palette.oxblood,
+    undoBackground: palette.ink,
+    undoText: palette.bone,
+  },
   meaning: {
     needsYou: palette.oxblood,
     needsYouSoft: palette.blush,

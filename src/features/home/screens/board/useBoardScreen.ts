@@ -1,55 +1,77 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 import { facesForHouse, houseMembersQueryOptions, houseQueryOptions } from '@/features/house';
+import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
+import { usePeople } from '@/library/session/usePeople';
 
+import { useBoardGlance } from './useBoardGlance';
 import { useBoardNote } from './useBoardNote';
-import { useBoardNotices } from './useBoardNotices';
-import { useEarlierRows } from './useEarlierRows';
-import { useHouseStats } from '../../components/useHouseStats';
-import { countNews } from '../../domain/activity';
-import { activityQueryOptions } from '../../query/activityQueryOptions';
-import { useNotificationsSeen } from '../../query/useNotificationsSeen';
-
-const DEVELOPMENT_PANEL_ROUTE = '/development' as Href;
-const NOTIFICATIONS_ROUTE = '/notifications' as Href;
-const SETTINGS_ROUTE = '/settings' as Href;
-const WRITE_NOTE_ROUTE = '/write-note' as Href;
+import { HOME_ROUTES } from '../../domain/homeRoutes';
+import {
+  addFieldLabel,
+  boardSections,
+  kitchenValue,
+  moneyValue,
+  shoppingListValue,
+  showsTapeSlash,
+} from '../../domain/homeRows';
 
 export function useBoardScreen() {
   const router = useRouter();
-  const { familyId, userId, houseName, other } = useCurrentSession();
+  const { familyId, houseName, other } = useCurrentSession();
+  const people = usePeople();
   const houseQuery = useQuery(houseQueryOptions(familyId));
   const membersQuery = useQuery(houseMembersQueryOptions(familyId));
-  const activityQuery = useQuery(activityQueryOptions(familyId));
-  const { seenAt, hasLoaded } = useNotificationsSeen();
-  const boardNote = useBoardNote();
-  const houseStats = useHouseStats();
-  const notices = useBoardNotices(houseStats.settlement);
-  const earlierRows = useEarlierRows(houseStats.entries);
+  const glance = useBoardGlance();
+  const note = useBoardNote();
   const house = houseQuery.data ?? null;
+  const settlement = glance.settlementToAnswer;
+  const settleIsWaiting = settlement !== null;
 
   return {
-    title: houseName,
+    houseName,
     faces: house ? facesForHouse(house, membersQuery.data ?? []) : [],
-    newsCount: hasLoaded ? countNews(activityQuery.data ?? [], userId, seenAt) : 0,
-    isAlone: other === null,
-    isLoading: boardNote.isLoading || houseStats.isLoading,
-    hasFailed: boardNote.hasFailed || houseStats.hasFailed,
+    isLoading: glance.isLoading || note.isLoading,
+    hasFailed: glance.hasFailed || note.hasFailed,
     tryAgain: () => {
-      boardNote.tryAgain();
-      houseStats.tryAgain();
+      glance.tryAgain();
+      note.tryAgain();
     },
-    notices,
-    note: boardNote.note,
-    noteAuthor: boardNote.author,
-    noteActions: boardNote.actions,
-    stats: houseStats.stats,
-    earlierRows,
-    openNotifications: () => router.push(NOTIFICATIONS_ROUTE),
-    openSettings: () => router.push(SETTINGS_ROUTE),
-    writeNote: () => router.push(WRITE_NOTE_ROUTE),
-    openDevelopmentPanel: __DEV__ ? () => router.push(DEVELOPMENT_PANEL_ROUTE) : undefined,
+    sections: boardSections({ isAlone: other === null, settleIsWaiting }),
+    solo: {
+      text: `${people.otherName} has not joined yet. The code is ${house?.code ?? ''}.`,
+      sendAgain: () => router.push(HOME_ROUTES.invite),
+    },
+    settle: {
+      title: settlement
+        ? `Settle ${formatMoney(settlement.amountPaise)} with ${people.otherName}?`
+        : '',
+      open: () => router.push(HOME_ROUTES.settle),
+    },
+    note: { ...note, showsSlash: showsTapeSlash(settleIsWaiting) },
+    addLabel: addFieldLabel(glance.shopperName),
+    rows: [
+      {
+        title: 'Shopping list',
+        value: shoppingListValue({ toGet: glance.toGet, shopperName: glance.shopperName }),
+        onPress: () => router.push(HOME_ROUTES.list),
+      },
+      {
+        title: 'Kitchen',
+        value: kitchenValue(glance.runningOut),
+        onPress: () => router.push(HOME_ROUTES.kitchen),
+      },
+      {
+        title: 'Money',
+        value: moneyValue(glance.balance.direction, glance.balance.amountPaise, people.otherName),
+        onPress: () => router.push(HOME_ROUTES.money),
+      },
+    ],
+    openSettings: () => router.push(HOME_ROUTES.settings),
+    openDevelopmentPanel: __DEV__ ? () => router.push(HOME_ROUTES.developmentPanel) : undefined,
   };
 }
+
+export type Board = ReturnType<typeof useBoardScreen>;

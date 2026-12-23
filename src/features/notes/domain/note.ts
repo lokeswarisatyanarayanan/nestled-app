@@ -5,10 +5,22 @@ export interface Note {
   createdAt: Date;
 }
 
-export const NOTE_MAXIMUM_LENGTH = 60;
+export const NOTE_MAXIMUM_LENGTH = 40;
+export const NOTES_SHOWN = 20;
 
-export function boardNoteId(familyId: string): string {
-  return `${familyId}_board`;
+export function newestFirst(notes: Note[]): Note[] {
+  return [...notes].sort(
+    (first, second) =>
+      second.createdAt.getTime() - first.createdAt.getTime() || second.id.localeCompare(first.id),
+  );
+}
+
+export function notesToShow(notes: Note[]): Note[] {
+  return newestFirst(notes).slice(0, NOTES_SHOWN);
+}
+
+export function canChangeNote(note: Note, userId: string): boolean {
+  return note.authorId === userId;
 }
 
 export function lettersLeft(text: string): number {

@@ -29,7 +29,6 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     gap: spacing.small,
-    marginTop: spacing.small + spacing.xxsmall,
   },
   badge: {
     marginTop: 1,

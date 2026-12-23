@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { CassetteTape } from '@/library/design/components/boxes/CassetteTape';
 import { MessageBox, type MessageBoxTone } from '@/library/design/components/boxes/MessageBox';
 import { StatBox } from '@/library/design/components/boxes/StatBox';
 import { Face } from '@/library/design/components/foundation/Face';
@@ -18,10 +19,18 @@ export function BoxesSection() {
         <StatBox number="2" label="running low" tone="needsYou" onPress={doNothing} />
       </View>
       <View style={styles.row}>
-        <Face initial="M" tone="needsYou" />
-        <Face initial="D" tone="fine" />
+        <Face initial="M" tone="blush" />
+        <Face initial="D" tone="ink" />
         <Face initial="?" tone="empty" outlined />
       </View>
+      <CassetteTape text="Back by 7. Dinner is on me" />
+      <CassetteTape text="Plumber comes Saturday at ten, be in" showsSlash={false} />
+      <CassetteTape text="" placeholder="None yet" showsSlash={false} />
+      <MessageBox
+        tone="goodToKnow"
+        title="No signal"
+        text="Keep going. It is saved on this phone."
+      />
       {TONES.map(tone => (
         <MessageBox
           key={tone}

@@ -64,12 +64,10 @@ interface ChipPickerProps {
 
 export function ChipPicker({ groups, onToggle }: ChipPickerProps) {
   return (
-    <View>
+    <View style={styles.groups}>
       {groups.map(group => (
         <View key={group.name} style={styles.group}>
-          <NestledText variant="heading" style={styles.groupName}>
-            {group.name}
-          </NestledText>
+          <NestledText variant="heading">{group.name}</NestledText>
           <View style={styles.chips}>
             {group.items.map(item => (
               <Chip key={item.key} item={item} onToggle={onToggle} />
@@ -82,16 +80,16 @@ export function ChipPicker({ groups, onToggle }: ChipPickerProps) {
 }
 
 const styles = StyleSheet.create({
-  group: {
-    paddingTop: spacing.large + spacing.xxsmall,
+  groups: {
+    gap: layout.gap.differentParts,
   },
-  groupName: {
-    marginBottom: spacing.small,
+  group: {
+    gap: layout.gap.together,
   },
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.small,
+    gap: layout.betweenChips,
   },
   chip: {
     minHeight: layout.control.small,

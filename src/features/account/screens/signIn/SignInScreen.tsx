@@ -1,11 +1,10 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { Screen } from '@/library/design/components/foundation/Screen';
+import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
-import { spacing } from '@/library/design/theme/spacing';
 
 import { useSignInScreen } from './useSignInScreen';
 
@@ -17,12 +16,11 @@ export function SignInScreen() {
       header={
         <ScreenHeader
           title={form.copy.title}
-          titleSize="medium"
           subtitle={form.copy.subtitle}
           back={{ label: 'Back', onPress: form.goBack }}
         />
       }
-      footer={
+      mainButton={
         <>
           <NestledButton label={form.copy.submit} loading={form.isBusy} onPress={form.submit} />
           <NestledButton
@@ -34,33 +32,33 @@ export function SignInScreen() {
         </>
       }
     >
-      <View style={styles.fields}>
-        {form.isSigningUp ? (
-          <NestledTextInput
-            label="Your name"
-            value={form.name}
-            onChangeText={form.changeName}
-            placeholder="What the other person calls you"
-            errorMessage={form.nameError}
-            autoCapitalize="words"
-            autoComplete="given-name"
-            textContentType="givenName"
-            returnKeyType="next"
-          />
-        ) : null}
+      {form.isSigningUp ? (
         <NestledTextInput
-          label="Email"
-          value={form.email}
-          onChangeText={form.changeEmail}
-          placeholder="you@example.com"
-          errorMessage={form.emailError}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          textContentType="emailAddress"
+          label="Your name"
+          value={form.name}
+          onChangeText={form.changeName}
+          placeholder="What the other person calls you"
+          errorMessage={form.nameError}
+          autoCapitalize="words"
+          autoComplete="given-name"
+          textContentType="givenName"
           returnKeyType="next"
         />
+      ) : null}
+      <NestledTextInput
+        label="Email"
+        value={form.email}
+        onChangeText={form.changeEmail}
+        placeholder="you@example.com"
+        errorMessage={form.emailError}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        textContentType="emailAddress"
+        returnKeyType="next"
+      />
+      <Stack gap="nextToEachOther">
         <NestledTextInput
           label="Password"
           value={form.password}
@@ -81,23 +79,9 @@ export function SignInScreen() {
           }}
         />
         {form.isSigningUp ? null : (
-          <NestledButton
-            label="Forgot password"
-            variant="danger"
-            style={styles.reset}
-            onPress={form.sendReset}
-          />
+          <NestledButton label="Forgot password" variant="link" onPress={form.sendReset} />
         )}
-      </View>
+      </Stack>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  fields: {
-    paddingBottom: spacing.large,
-  },
-  reset: {
-    marginTop: spacing.small,
-  },
-});

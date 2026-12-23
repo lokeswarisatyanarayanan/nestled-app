@@ -5,49 +5,53 @@ import { DEV, MARA } from './people';
 interface MockCategory {
   slug: string;
   name: string;
-  emoji: string;
-  room: 'fridge' | 'pantry' | 'bathroom' | 'cleaning' | 'misc';
   items: string[];
 }
 
 const CATALOGUE: MockCategory[] = [
   {
+    slug: 'fruits-and-vegetables',
+    name: 'Fruits and Vegetables',
+    items: [
+      'Onion',
+      'Tomato',
+      'Potato',
+      'Green Chilli',
+      'Curry Leaves',
+      'Coriander',
+      'Banana',
+      'Lemon',
+      'Ginger',
+      'Garlic',
+    ],
+  },
+  {
+    slug: 'dairy-and-meat',
+    name: 'Dairy and Meat',
+    items: ['Milk', 'Curd', 'Paneer', 'Eggs', 'Butter', 'Ghee', 'Chicken Breast'],
+  },
+  {
     slug: 'pantry',
     name: 'Pantry',
-    emoji: '🫙',
-    room: 'pantry',
-    items: ['Coffee beans', 'Rice', 'Pasta', 'Olive oil'],
+    items: ['Rice', 'Atta', 'Toor Dal', 'Oil', 'Sugar', 'Salt', 'Bread', 'Maggi'],
   },
   {
-    slug: 'dairy-and-fridge',
-    name: 'Dairy and fridge',
-    emoji: '🥛',
-    room: 'fridge',
-    items: ['Oat milk', 'Milk', 'Eggs', 'Butter', 'Cheese'],
+    slug: 'sauces-and-snacks',
+    name: 'Sauces and Snacks',
+    items: ['Biscuits', 'Ketchup', 'Pickle'],
+  },
+  { slug: 'drinks', name: 'Drinks', items: ['Coffee', 'Tea', 'Juice'] },
+  {
+    slug: 'cleaning',
+    name: 'Cleaning',
+    items: ['Dishwash', 'Laundry Detergent', 'Garbage Bags', 'Floor Cleaner', 'Toilet Paper'],
   },
   {
-    slug: 'produce',
-    name: 'Produce',
-    emoji: '🍌',
-    room: 'pantry',
-    items: ['Bananas', 'Onions', 'Garlic'],
+    slug: 'bathroom-and-health',
+    name: 'Bathroom and Health',
+    items: ['Soap', 'Shampoo', 'Toothpaste'],
   },
-  { slug: 'bakery', name: 'Bakery', emoji: '🍞', room: 'pantry', items: ['Bread'] },
-  {
-    slug: 'meat-and-seafood',
-    name: 'Meat and seafood',
-    emoji: '🍗',
-    room: 'fridge',
-    items: ['Chicken breast'],
-  },
-  { slug: 'frozen', name: 'Frozen', emoji: '🧊', room: 'fridge', items: ['Frozen veggies'] },
-  {
-    slug: 'household',
-    name: 'Household',
-    emoji: '🧽',
-    room: 'cleaning',
-    items: ['Dish soap', 'Paper towels', 'Toilet paper', 'Trash bags', 'Laundry detergent'],
-  },
+  { slug: 'pets', name: 'Pets', items: ['Cat Food', 'Dog Food', 'Litter'] },
 ];
 
 function normaliseName(name: string): string {
@@ -62,15 +66,14 @@ function houseDocumentId(name: string): string {
   return `${MOCK_FAMILY_ID}_${normaliseName(name)}`;
 }
 
-function categoryOf(itemName: string): MockCategory {
-  return CATALOGUE.find(category => category.items.includes(itemName)) ?? CATALOGUE[0];
+function categoryNameOf(itemName: string): string | null {
+  return CATALOGUE.find(category => category.items.includes(itemName))?.name ?? null;
 }
 
 export const MOCK_GROCERY_CATEGORIES = CATALOGUE.map((category, index) => ({
   id: category.slug,
   name: category.name,
   slug: category.slug,
-  emoji: category.emoji,
   order: index,
 }));
 
@@ -80,24 +83,74 @@ export const MOCK_GROCERY_ITEMS = CATALOGUE.flatMap(category =>
     name,
     category: category.name,
     'category-id': category.slug,
-    emoji: category.emoji,
-    defaultQuantity: 1,
-    unit: 'pack',
-    frequency: 'weekly',
   })),
 );
 
-const LIST: { name: string; reason: 'low' | 'out'; addedById: string; minutesOld: number }[] = [
-  { name: 'Coffee beans', reason: 'out', addedById: DEV.id, minutesOld: 1500 },
-  { name: 'Oat milk', reason: 'low', addedById: MARA.id, minutesOld: 200 },
-  { name: 'Dish soap', reason: 'low', addedById: MARA.id, minutesOld: 190 },
-  { name: 'Bread', reason: 'low', addedById: DEV.id, minutesOld: 24 },
+interface MockListItem {
+  name: string;
+  quantity: number;
+  unit: string | null;
+  memo: string | null;
+  reason: 'low' | 'out' | null;
+  addedById: string;
+  minutesOld: number;
+}
+
+const LIST: MockListItem[] = [
+  {
+    name: 'Milk',
+    quantity: 2,
+    unit: 'packets',
+    memo: null,
+    reason: 'low',
+    addedById: MARA.id,
+    minutesOld: 200,
+  },
+  {
+    name: 'Coffee',
+    quantity: 1,
+    unit: null,
+    memo: null,
+    reason: 'out',
+    addedById: MARA.id,
+    minutesOld: 190,
+  },
+  {
+    name: 'Dishwash',
+    quantity: 1,
+    unit: null,
+    memo: null,
+    reason: 'low',
+    addedById: MARA.id,
+    minutesOld: 180,
+  },
+  {
+    name: 'Bread',
+    quantity: 1,
+    unit: null,
+    memo: null,
+    reason: 'low',
+    addedById: MARA.id,
+    minutesOld: 170,
+  },
+  {
+    name: 'Birthday candles',
+    quantity: 1,
+    unit: null,
+    memo: 'The number ones, 3 and 0',
+    reason: null,
+    addedById: DEV.id,
+    minutesOld: 24,
+  },
 ];
 
 export const MOCK_CART_ITEMS = LIST.map(item => ({
   id: houseDocumentId(item.name),
   name: item.name,
-  category: categoryOf(item.name).name,
+  category: categoryNameOf(item.name),
+  quantity: item.quantity,
+  unit: item.unit,
+  memo: item.memo,
   status: 'need',
   reason: item.reason,
   addedById: item.addedById,
@@ -107,21 +160,23 @@ export const MOCK_CART_ITEMS = LIST.map(item => ({
   updatedAt: minutesAgo(item.minutesOld),
 }));
 
-const KITCHEN: { name: string; state: 'plenty' | 'low' | 'out'; updatedById: string }[] = [
-  { name: 'Coffee beans', state: 'out', updatedById: DEV.id },
-  { name: 'Oat milk', state: 'low', updatedById: MARA.id },
-  { name: 'Dish soap', state: 'low', updatedById: MARA.id },
-  { name: 'Bread', state: 'low', updatedById: DEV.id },
-  { name: 'Rice', state: 'plenty', updatedById: MARA.id },
+const KITCHEN: { name: string; state: 'plenty' | 'low' | 'out' }[] = [
+  { name: 'Milk', state: 'low' },
+  { name: 'Curd', state: 'plenty' },
+  { name: 'Eggs', state: 'plenty' },
+  { name: 'Rice', state: 'plenty' },
+  { name: 'Bread', state: 'low' },
+  { name: 'Coffee', state: 'out' },
+  { name: 'Dishwash', state: 'low' },
 ];
 
 export const MOCK_INVENTORY_ITEMS = KITCHEN.map(item => ({
   id: houseDocumentId(item.name),
   name: item.name,
-  category: categoryOf(item.name).name,
+  category: categoryNameOf(item.name),
   state: item.state,
   lastBoughtAt: daysAgo(21),
-  updatedById: item.updatedById,
+  updatedById: MARA.id,
   updatedAt: daysAgo(1),
   familyId: MOCK_FAMILY_ID,
 }));

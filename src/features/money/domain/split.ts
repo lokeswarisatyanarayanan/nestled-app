@@ -2,10 +2,12 @@ import type { MoneyEntry } from './moneyEntry';
 
 export type SplitChoice = 'half' | 'allMine' | 'another';
 
-export const SPLIT_CHOICES: SplitChoice[] = ['half', 'allMine', 'another'];
-
 export function halfOf(amountPaise: number): number {
   return Math.floor(amountPaise / 2);
+}
+
+export function halfOwedPaise(amountPaise: number): number {
+  return halfOf(Math.max(0, amountPaise));
 }
 
 export function owedPaiseFor(

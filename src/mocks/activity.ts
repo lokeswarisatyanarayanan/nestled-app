@@ -9,7 +9,7 @@ export const MOCK_ACTIVITY = [
     kind: 'note',
     actorId: DEV.id,
     text: 'posted a note',
-    detail: '“Finished the coffee, sorry. Not surviving tomorrow.”',
+    detail: '“Finished the coffee, sorry.”',
     createdAt: minutesAgo(24),
   },
   {

@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { useLocalSearchParams } from 'expo-router';
+
 import type { ChipGroup } from '@/library/design/components/inputs/ChipPicker';
 
 import { GALLERY_START, GALLERY_STARTS_WITH_SETTINGS_OPEN } from './galleryStart';
@@ -31,9 +33,20 @@ const SETTING_CHOICES: Record<SettingName, string[]> = {
 const SETTING_NAMES = Object.keys(SETTING_TITLES) as SettingName[];
 const KEY_SEPARATOR = ':';
 
+function startFrom(requested: Partial<Record<SettingName, string>>): GallerySettings {
+  const chosen = SETTING_NAMES.flatMap(settingName => {
+    const choice = requested[settingName];
+    return choice && SETTING_CHOICES[settingName].includes(choice) ? [[settingName, choice]] : [];
+  });
+  return { ...GALLERY_START, ...Object.fromEntries(chosen) };
+}
+
 export function useGalleryScreen() {
-  const [settings, setSettings] = useState<GallerySettings>(GALLERY_START);
-  const [controlsAreOpen, setControlsAreOpen] = useState(GALLERY_STARTS_WITH_SETTINGS_OPEN);
+  const requested = useLocalSearchParams<Partial<Record<SettingName | 'settings', string>>>();
+  const [settings, setSettings] = useState<GallerySettings>(() => startFrom(requested));
+  const [controlsAreOpen, setControlsAreOpen] = useState(
+    requested.settings ? requested.settings === 'open' : GALLERY_STARTS_WITH_SETTINGS_OPEN,
+  );
 
   const chipGroups = useMemo<ChipGroup[]>(
     () =>

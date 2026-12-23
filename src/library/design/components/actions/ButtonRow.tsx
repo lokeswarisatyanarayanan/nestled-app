@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { spacing } from '../../theme/spacing';
+import { layout } from '../../theme/constants';
 
 interface ButtonRowProps {
   children: React.ReactNode;
@@ -21,13 +21,11 @@ export function ButtonRow({ children, wraps = false }: ButtonRowProps) {
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: spacing.small + spacing.xxsmall,
-    marginTop: spacing.medium + spacing.xxsmall,
+    gap: layout.betweenButtons,
   },
   wrapping: {
     flexWrap: 'wrap',
-    gap: spacing.small,
-    marginTop: spacing.medium,
+    gap: layout.betweenButtons,
   },
   equalShare: {
     flex: 1,

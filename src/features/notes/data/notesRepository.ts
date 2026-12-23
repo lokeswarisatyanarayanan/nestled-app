@@ -1,10 +1,11 @@
 import { addActivityToBatch } from '@/library/activity/activityWrites';
+import { createDocumentId } from '@/library/database/createDocumentId';
 import { database } from '@/library/database/database';
 import type { StopListening, StoredDocument } from '@/library/database/databaseTypes';
 
-import { boardNoteId, tidyNoteText, type Note } from '../domain/note';
+import { notesToShow, tidyNoteText, type Note } from '../domain/note';
 
-const NOTES_COLLECTION = 'notes';
+export const NOTES_COLLECTION = 'notes';
 
 interface StoredNote {
   familyId: string;
@@ -29,15 +30,15 @@ export interface NewNote {
 }
 
 export const notesRepository = {
-  subscribeToBoardNote(
+  subscribeToNotes(
     familyId: string,
-    onData: (note: Note | null) => void,
+    onData: (notes: Note[]) => void,
     onError: (error: Error) => void,
   ): StopListening {
-    return database.subscribeToDocument<StoredNote>(
+    return database.subscribeToQuery<StoredNote>(
       NOTES_COLLECTION,
-      boardNoteId(familyId),
-      document => onData(document ? toNote(document) : null),
+      [{ field: 'familyId', equals: familyId }],
+      documents => onData(notesToShow(documents.map(toNote))),
       onError,
     );
   },
@@ -46,7 +47,7 @@ export const notesRepository = {
     const tidyText = tidyNoteText(text);
 
     return database.runBatch(batch => {
-      batch.set(NOTES_COLLECTION, boardNoteId(familyId), {
+      batch.set(NOTES_COLLECTION, createDocumentId(), {
         familyId,
         authorId,
         text: tidyText,
@@ -62,18 +63,16 @@ export const notesRepository = {
     });
   },
 
-  editNote(familyId: string, text: string): Promise<void> {
-    return database.updateDocument(NOTES_COLLECTION, boardNoteId(familyId), {
-      text: tidyNoteText(text),
-    });
+  editNote(noteId: string, text: string): Promise<void> {
+    return database.updateDocument(NOTES_COLLECTION, noteId, { text: tidyNoteText(text) });
   },
 
-  takeDownNote(familyId: string): Promise<void> {
-    return database.deleteDocument(NOTES_COLLECTION, boardNoteId(familyId));
+  deleteNote(noteId: string): Promise<void> {
+    return database.deleteDocument(NOTES_COLLECTION, noteId);
   },
 
   putNoteBack(familyId: string, note: Note): Promise<void> {
-    return database.setDocument(NOTES_COLLECTION, boardNoteId(familyId), {
+    return database.setDocument(NOTES_COLLECTION, note.id, {
       familyId,
       authorId: note.authorId,
       text: note.text,

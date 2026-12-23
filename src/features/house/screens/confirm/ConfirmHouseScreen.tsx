@@ -4,7 +4,9 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
+import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { Screen } from '@/library/design/components/foundation/Screen';
+import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
 import { useConfirmHouseScreen } from './useConfirmHouseScreen';
@@ -23,7 +25,7 @@ export function ConfirmHouseScreen() {
           back={{ label: 'Not my house', onPress: confirm.goBack }}
         />
       }
-      footer={
+      mainButton={
         canJoin ? (
           <NestledButton
             label={`Yes, join ${confirm.houseName}`}
@@ -36,7 +38,12 @@ export function ConfirmHouseScreen() {
       {confirm.isLoading ? <ChromeSkeletonList shapes={LOADING_SHAPES} /> : null}
       {confirm.errorText ? <ErrorNote text={confirm.errorText} /> : null}
       {canJoin ? (
-        <MessageBox tone="soft" title={confirm.houseName} text={confirm.madeItText} />
+        <Stack gap="nextToEachOther">
+          <MessageBox tone="soft" title={confirm.houseName} text={confirm.madeItText} />
+          <NestledText variant="note">
+            You will both see the same list, notes and bills.
+          </NestledText>
+        </Stack>
       ) : null}
     </Screen>
   );

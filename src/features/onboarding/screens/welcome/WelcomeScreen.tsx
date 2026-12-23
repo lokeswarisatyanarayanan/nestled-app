@@ -9,11 +9,11 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { ReelLoader } from '@/library/design/components/feedback/ReelLoader';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { PaperBackground } from '@/library/design/components/foundation/PaperBackground';
+import { Stack } from '@/library/design/components/foundation/Stack';
 import { TransportIcon } from '@/library/design/icons/TransportIcon';
 import { SurfaceProvider } from '@/library/design/surface/SurfaceProvider';
 import { colors } from '@/library/design/theme/colors';
 import { layout } from '@/library/design/theme/constants';
-import { spacing } from '@/library/design/theme/spacing';
 
 import { useWelcomeScreen } from './useWelcomeScreen';
 
@@ -53,10 +53,10 @@ export function WelcomeScreen() {
           { paddingTop: insets.top + TOP_GAP, paddingBottom: insets.bottom + BOTTOM_GAP },
         ]}
       >
-        <NestledText variant="wordmark">Nestled</NestledText>
-        <NestledText variant="tagline" style={styles.tagline}>
-          One house, two phones.
-        </NestledText>
+        <View style={styles.name}>
+          <NestledText variant="wordmark">Nestled</NestledText>
+          <NestledText variant="tagline">One house, two phones.</NestledText>
+        </View>
         <View style={styles.stage}>
           <View
             style={[styles.frame, { transform: [{ scale: frameScale }] }]}
@@ -74,21 +74,23 @@ export function WelcomeScreen() {
           </View>
         </View>
         <SurfaceProvider surface="ink">
-          <NestledButton
-            label="Press play"
-            leftIcon={<TransportIcon name="play" color={colors.meaning.needsYou} />}
-            onPress={welcome.pressPlay}
-          />
-          <Pressable
-            style={styles.textButton}
-            onPress={welcome.begin}
-            accessibilityRole="button"
-            accessibilityLabel="I have an account or a code"
-          >
-            <NestledText variant="bodyStrong" color={colors.meaning.onNeedsYou}>
-              I have an account or a code
-            </NestledText>
-          </Pressable>
+          <Stack>
+            <NestledButton
+              label="Press play"
+              leftIcon={<TransportIcon name="play" color={colors.meaning.needsYou} />}
+              onPress={welcome.pressPlay}
+            />
+            <Pressable
+              style={styles.textButton}
+              onPress={welcome.begin}
+              accessibilityRole="button"
+              accessibilityLabel="I have an account or a code"
+            >
+              <NestledText variant="bodyStrong" color={colors.meaning.onNeedsYou}>
+                I have an account or a code
+              </NestledText>
+            </Pressable>
+          </Stack>
         </SurfaceProvider>
       </View>
     </PaperBackground>
@@ -100,8 +102,8 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: SIDE_PADDING,
   },
-  tagline: {
-    marginTop: spacing.medium,
+  name: {
+    gap: layout.titleToSubtitle,
   },
   stage: {
     flex: 1,
@@ -118,8 +120,7 @@ const styles = StyleSheet.create({
     top: REEL_TOP,
   },
   textButton: {
-    minHeight: layout.touchTarget.minimum + spacing.xsmall + spacing.xxsmall,
-    marginTop: spacing.small + spacing.xxsmall,
+    minHeight: layout.touchTarget.minimum,
     alignItems: 'center',
     justifyContent: 'center',
   },

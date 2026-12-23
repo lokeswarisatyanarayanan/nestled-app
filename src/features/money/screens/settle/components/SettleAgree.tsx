@@ -5,6 +5,7 @@ import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import type { FaceTone } from '@/library/design/components/foundation/Face';
 import { Screen } from '@/library/design/components/foundation/Screen';
 import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
+import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 
@@ -41,7 +42,7 @@ export function SettleAgree({
   return (
     <Screen
       header={<ScreenHeader title={title} back={{ label: 'Back', onPress: onBack }} />}
-      footer={<NestledButton label="Yes, agreed" onPress={onAgree} />}
+      mainButton={<NestledButton label="Yes, agreed" onPress={onAgree} />}
     >
       <MessageBox
         title={boxTitle}
@@ -49,11 +50,15 @@ export function SettleAgree({
         text="Pay it however you like, outside the app."
         tone="needsYou"
       />
-      <SectionHeading text="What is in it" />
-      {rows.map(({ key, ...row }) => (
-        <ListRow key={key} {...row} showsMore />
-      ))}
-      <Paragraph text={paragraph} />
+      <Stack gap="nextToEachOther">
+        <Stack gap="none">
+          <SectionHeading text="What is in it" />
+          {rows.map(({ key, ...row }) => (
+            <ListRow key={key} {...row} showsMore />
+          ))}
+        </Stack>
+        <Paragraph text={paragraph} />
+      </Stack>
     </Screen>
   );
 }

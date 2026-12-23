@@ -15,6 +15,7 @@ import {
   TOUR_START,
   TOUR_TRACK_COUNT,
   typedNote,
+  type TourLevel,
   type TourProgress,
   type TourTrackNumber,
 } from '../../domain/tour';
@@ -55,6 +56,7 @@ export function useTourScreen() {
     title: titleOfTrack(track),
     hint: hintOfTrack(track),
     message: messageOfTrack(track, progress),
+    messageIsLarge: isLastTrack,
     note: typedNote(progress),
     level: progress.level,
     coinIsSplit: progress.coinIsSplit,
@@ -69,8 +71,9 @@ export function useTourScreen() {
       haptics.select();
       setProgress(current => ({ ...current, level: nextLevel(current.level) }));
     },
+    setLevel: (level: TourLevel) => setProgress(current => ({ ...current, level })),
     splitCoin: () => {
-      haptics.medium();
+      haptics.heavy();
       setProgress(current => ({ ...current, coinIsSplit: !current.coinIsSplit }));
     },
     goBack: () => {

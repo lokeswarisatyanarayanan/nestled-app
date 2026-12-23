@@ -5,9 +5,10 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
 import { HouseLoader } from '@/library/design/components/feedback/HouseLoader';
+import { showMessage } from '@/library/design/components/feedback/messageStore';
+import { MessageStrip } from '@/library/design/components/feedback/MessageStrip';
 import { ReelLoader } from '@/library/design/components/feedback/ReelLoader';
-import { showToast } from '@/library/design/components/feedback/showToast';
-import { useSurface } from '@/library/design/surface/useSurface';
+import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
 import { spacing } from '@/library/design/theme/spacing';
 
 import type { GallerySectionProps } from '../galleryTypes';
@@ -22,8 +23,6 @@ const HOUSE_LOADER_SIZE = 140;
 const doNothing = () => undefined;
 
 export function FeedbackSection({ componentState }: GallerySectionProps) {
-  const surface = useSurface();
-
   return (
     <>
       <View style={styles.row}>
@@ -33,27 +32,21 @@ export function FeedbackSection({ componentState }: GallerySectionProps) {
       <HouseLoader message="Opening the house" size={HOUSE_LOADER_SIZE} />
       <ChromeSkeletonList shapes={SKELETON_SHAPES} />
       {componentState === 'error' ? <ErrorNote text="We could not load your list" /> : null}
+      <SectionHeading text="Messages" />
+      <MessageStrip text="Curd is on the list" onUndo={doNothing} />
+      <MessageStrip text="Milk is on the list" />
+      <MessageStrip text="That did not save. Try again." tone="failed" />
       <NestledButton
-        label="Show a toast"
+        label="Show a message with undo"
         variant="outlined"
         size="medium"
-        onPress={() => showToast.success({ title: 'Milk is on the list', surface: surface.name })}
+        onPress={() => showMessage({ text: 'Took milk off', onUndo: doNothing })}
       />
       <NestledButton
-        label="Show a toast with undo"
+        label="Show a failed message"
         variant="outlined"
         size="medium"
-        onPress={() =>
-          showToast.info({ title: 'Took milk off', onUndo: doNothing, surface: surface.name })
-        }
-      />
-      <NestledButton
-        label="Show an error toast"
-        variant="outlined"
-        size="medium"
-        onPress={() =>
-          showToast.error({ title: 'That did not save. Try again.', surface: surface.name })
-        }
+        onPress={() => showMessage({ text: 'That did not save. Try again.', tone: 'failed' })}
       />
     </>
   );

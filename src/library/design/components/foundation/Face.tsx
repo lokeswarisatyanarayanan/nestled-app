@@ -6,7 +6,7 @@ import { useSurface } from '../../surface/useSurface';
 import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 
-export type FaceTone = 'needsYou' | 'fine' | 'empty';
+export type FaceTone = 'blush' | 'ink' | 'empty';
 
 interface FaceProps {
   initial: string;
@@ -18,26 +18,31 @@ interface FaceProps {
 export function Face({ initial, tone, size = 'row', outlined = false }: FaceProps) {
   const surface = useSurface();
   const diameter = layout.face[size];
-  const hasBorder = outlined || tone === 'empty';
+  const isEmpty = tone === 'empty';
+  const inkOnInk = tone === 'ink' && surface.name === 'ink';
+  const hasBorder = outlined || isEmpty || inkOnInk;
+  const faceColors = isEmpty
+    ? { background: colors.transparent, text: surface.text }
+    : colors.face[tone];
 
   return (
     <View
       style={[
         styles.face,
-        { width: diameter, height: diameter, borderRadius: diameter / 2 },
-        tone === 'needsYou' && styles.needsYou,
-        tone === 'fine' && { backgroundColor: surface.text },
+        {
+          width: diameter,
+          height: diameter,
+          borderRadius: diameter / 2,
+          backgroundColor: faceColors.background,
+        },
         hasBorder && { borderWidth: layout.border.medium, borderColor: surface.text },
-        tone === 'empty' && styles.empty,
+        isEmpty && styles.empty,
       ]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <NestledText
-        variant="face"
-        color={tone === 'needsYou' ? colors.meaning.onNeedsYou : surface.onText}
-      >
-        {tone === 'empty' ? '' : initial}
+      <NestledText variant={size === 'small' ? 'faceSmall' : 'face'} color={faceColors.text}>
+        {isEmpty ? '' : initial}
       </NestledText>
     </View>
   );
@@ -47,9 +52,6 @@ const styles = StyleSheet.create({
   face: {
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  needsYou: {
-    backgroundColor: colors.meaning.needsYou,
   },
   empty: {
     borderStyle: 'dashed',

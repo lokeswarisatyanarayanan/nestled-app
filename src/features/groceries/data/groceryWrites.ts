@@ -1,4 +1,3 @@
-import { addActivityToBatch } from '@/library/activity/activityWrites';
 import type { BatchWriter, Database } from '@/library/database/databaseTypes';
 
 import { newCartDocument } from './cartItemsRepository';
@@ -7,23 +6,28 @@ import {
   INVENTORY_ITEMS_COLLECTION,
   SHOPPING_TRIPS_COLLECTION,
 } from './groceryCollections';
-import { hasItemName, houseItemId, tidyItemName } from '../domain/itemNames';
-import { itemsToBuy, type KitchenItem } from '../domain/KitchenItem';
+import { houseItemId, tidyItemName } from '../domain/itemNames';
+import {
+  levelFromPressed,
+  listChangeForLevel,
+  type PressedKitchenLevel,
+} from '../domain/kitchenLevelChange';
 import type { ListItem } from '../domain/ListItem';
-import type { PutAwayPlan } from '../domain/putAwayPlan';
 
-export interface PutAwayInput {
+export interface KitchenLevelInput {
   familyId: string;
   userId: string;
-  plan: PutAwayPlan;
-  tripId: string | null;
+  name: string;
+  category: string | null;
+  pressed: PressedKitchenLevel;
+  listItem: ListItem | null;
 }
 
-export interface SweepToListInput {
+export interface FinishShopInput {
   familyId: string;
   userId: string;
-  kitchenItems: KitchenItem[];
-  listItems: ListItem[];
+  boughtItems: ListItem[];
+  tripId: string | null;
 }
 
 export interface MarkOutInput {
@@ -34,13 +38,8 @@ export interface MarkOutInput {
   gettingById: string | null;
 }
 
-export interface LeaveShopInput {
-  tripId: string | null;
-  pickedItemIds: string[];
-}
-
 export function createGroceryWrites(database: Database) {
-  const finishTrip = (batch: BatchWriter, tripId: string | null) => {
+  const endTripInBatch = (batch: BatchWriter, tripId: string | null) => {
     if (!tripId) return;
     batch.update(SHOPPING_TRIPS_COLLECTION, tripId, {
       isActive: false,
@@ -84,10 +83,51 @@ export function createGroceryWrites(database: Database) {
   };
 
   return {
-    putAway({ familyId, userId, plan, tripId }: PutAwayInput): Promise<void> {
+    setKitchenLevel(input: KitchenLevelInput): Promise<void> {
+      const itemId = houseItemId(input.familyId, input.name);
+      const listChange = listChangeForLevel(input.pressed, input.listItem);
+
       return database.runBatch(batch => {
-        plan.boughtItems.forEach(item => batch.delete(CART_ITEMS_COLLECTION, item.id));
-        plan.itemsBackToPlenty.forEach(item => {
+        batch.set(
+          INVENTORY_ITEMS_COLLECTION,
+          itemId,
+          {
+            familyId: input.familyId,
+            name: tidyItemName(input.name),
+            category: input.category,
+            state: levelFromPressed(input.pressed),
+            updatedById: input.userId,
+            updatedAt: database.serverTime,
+          },
+          { merge: true },
+        );
+        if (listChange.kind === 'add') {
+          batch.set(
+            CART_ITEMS_COLLECTION,
+            itemId,
+            newCartDocument(database, input.familyId, input.userId, {
+              name: input.name,
+              category: input.category,
+              reason: listChange.reason,
+              isPicked: false,
+              gettingById: null,
+            }),
+          );
+        }
+        if (listChange.kind === 'setReason') {
+          batch.update(CART_ITEMS_COLLECTION, itemId, {
+            reason: listChange.reason,
+            updatedAt: database.serverTime,
+          });
+        }
+        if (listChange.kind === 'remove') batch.delete(CART_ITEMS_COLLECTION, itemId);
+      });
+    },
+
+    finishShop({ familyId, userId, boughtItems, tripId }: FinishShopInput): Promise<void> {
+      return database.runBatch(batch => {
+        boughtItems.forEach(item => {
+          batch.delete(CART_ITEMS_COLLECTION, item.id);
           batch.set(
             INVENTORY_ITEMS_COLLECTION,
             houseItemId(familyId, item.name),
@@ -103,52 +143,12 @@ export function createGroceryWrites(database: Database) {
             { merge: true },
           );
         });
-        plan.itemsStayingOnList
-          .filter(item => item.isPicked)
-          .forEach(item => {
-            batch.update(CART_ITEMS_COLLECTION, item.id, {
-              status: 'need',
-              updatedAt: database.serverTime,
-            });
-          });
-        finishTrip(batch, tripId);
+        endTripInBatch(batch, tripId);
       });
     },
 
-    putSweepOnList({ familyId, userId, kitchenItems, listItems }: SweepToListInput) {
-      const namesToBuy = itemsToBuy(kitchenItems).map(item => item.name);
-      const kitchenNames = kitchenItems.map(item => item.name);
-
-      return database.runBatch(batch => {
-        listItems
-          .filter(
-            item => hasItemName(kitchenNames, item.name) && !hasItemName(namesToBuy, item.name),
-          )
-          .forEach(item => batch.delete(CART_ITEMS_COLLECTION, item.id));
-
-        itemsToBuy(kitchenItems).forEach(kitchenItem => {
-          const reason = kitchenItem.level === 'out' ? 'out' : 'low';
-          const existingItem = listItems.find(item => item.id === kitchenItem.id);
-          if (existingItem) {
-            batch.update(CART_ITEMS_COLLECTION, existingItem.id, {
-              reason,
-              updatedAt: database.serverTime,
-            });
-            return;
-          }
-          batch.set(
-            CART_ITEMS_COLLECTION,
-            houseItemId(familyId, kitchenItem.name),
-            newCartDocument(database, familyId, userId, {
-              name: kitchenItem.name,
-              category: kitchenItem.category,
-              reason,
-              isPicked: false,
-              gettingById: null,
-            }),
-          );
-        });
-      });
+    endTrip(tripId: string | null): Promise<void> {
+      return database.runBatch(batch => endTripInBatch(batch, tripId));
     },
 
     markOut(input: MarkOutInput): Promise<void> {
@@ -156,28 +156,9 @@ export function createGroceryWrites(database: Database) {
     },
 
     claimItem(input: MarkOutInput): Promise<void> {
-      return database.runBatch(batch => {
-        markOutInBatch(batch, { ...input, gettingById: input.userId });
-        addActivityToBatch(batch, {
-          familyId: input.familyId,
-          kind: 'handled',
-          actorId: input.userId,
-          text: `is getting the ${tidyItemName(input.name).toLocaleLowerCase()}`,
-          detail: 'It is off your plate.',
-        });
-      });
-    },
-
-    leaveShop({ tripId, pickedItemIds }: LeaveShopInput): Promise<void> {
-      return database.runBatch(batch => {
-        pickedItemIds.forEach(itemId => {
-          batch.update(CART_ITEMS_COLLECTION, itemId, {
-            status: 'need',
-            updatedAt: database.serverTime,
-          });
-        });
-        finishTrip(batch, tripId);
-      });
+      return database.runBatch(batch =>
+        markOutInBatch(batch, { ...input, gettingById: input.userId }),
+      );
     },
   };
 }

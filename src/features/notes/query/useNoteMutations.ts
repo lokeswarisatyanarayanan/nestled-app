@@ -22,19 +22,16 @@ export function usePostNoteMutation() {
 }
 
 export function useEditNoteMutation() {
-  const { familyId } = useCurrentSession();
-
   return useMutation({
-    mutationFn: (text: string) => notesRepository.editNote(familyId, text),
+    mutationFn: ({ noteId, text }: { noteId: string; text: string }) =>
+      notesRepository.editNote(noteId, text),
     onError: showSaveError,
   });
 }
 
-export function useTakeDownNoteMutation() {
-  const { familyId } = useCurrentSession();
-
+export function useDeleteNoteMutation() {
   return useMutation({
-    mutationFn: () => notesRepository.takeDownNote(familyId),
+    mutationFn: (noteId: string) => notesRepository.deleteNote(noteId),
     onError: showSaveError,
   });
 }

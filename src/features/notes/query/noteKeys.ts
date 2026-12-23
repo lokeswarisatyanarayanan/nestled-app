@@ -1,3 +1,3 @@
 export const noteKeys = {
-  board: (familyId: string) => ['notes', familyId, 'board'] as const,
+  all: (familyId: string) => ['notes', familyId, 'all'] as const,
 };

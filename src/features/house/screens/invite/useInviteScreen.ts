@@ -9,7 +9,7 @@ import { useCurrentSession } from '@/library/session/useCurrentSession';
 
 import { isFullHouse } from '../../domain/House';
 import { HOUSE_ERROR_MESSAGES, reasonOf } from '../../domain/houseErrors';
-import { HOUSE_ROUTES } from '../../domain/houseRoutes';
+import { HOUSE_ROUTES, setupStepLabel } from '../../domain/houseRoutes';
 import { houseQueryOptions } from '../../query/houseQueryOptions';
 import { useMakeNewCodeMutation } from '../../query/useMakeNewCodeMutation';
 
@@ -62,6 +62,7 @@ export function useInviteScreen() {
   return {
     code,
     isSettingUp,
+    stepLabel: setupStepLabel(1),
     isFull: house ? isFullHouse(house) : false,
     otherName: other?.name ?? null,
     isMakingNewCode: makeNewCodeMutation.isPending,

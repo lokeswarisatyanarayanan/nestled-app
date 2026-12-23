@@ -82,16 +82,4 @@ export const moneyEntriesRepository = {
   setEntryQuestion(entryId: string, question: string | null): Promise<void> {
     return database.updateDocument(MONEY_ENTRIES_COLLECTION, entryId, { question });
   },
-
-  logShopWithoutTotal(familyId: string, actorId: string): Promise<void> {
-    return database.runBatch(batch =>
-      addActivityToBatch(batch, {
-        familyId,
-        kind: 'money',
-        actorId,
-        text: 'finished a shop',
-        detail: 'No total logged.',
-      }),
-    );
-  },
 };

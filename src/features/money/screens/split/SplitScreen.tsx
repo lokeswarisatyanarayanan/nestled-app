@@ -20,7 +20,7 @@ export function SplitScreen() {
           back={{ label: 'Back', onPress: split.goBack }}
         />
       }
-      footer={<NestledButton label="Save the bill" onPress={split.saveBill} />}
+      mainButton={<NestledButton label="Save the bill" onPress={split.saveBill} />}
     >
       <ChoiceList
         label="How is this split"
