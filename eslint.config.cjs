@@ -16,6 +16,33 @@ module.exports = [
     },
   },
   {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      '@tanstack/query/prefer-query-options': 'error',
+    },
+  },
+  {
+    files: ['**/*.{ts,tsx,js,jsx}'],
+    ignores: [
+      'src/library/database/firestoreDatabase.ts',
+      'src/library/auth/firebaseAuthClient.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@react-native-firebase/*'],
+              message:
+                'Only firestoreDatabase.ts and firebaseAuthClient.ts may import Firebase. Use database or authClient.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ignores: [
       'commitlint.config.js',
       'node_modules/**',

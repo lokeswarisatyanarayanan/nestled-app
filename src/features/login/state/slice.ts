@@ -66,7 +66,6 @@ export const createAuthSlice: CreateSlice<AuthSlice, AppState> = (set, get) => (
       const result = await authRepository.login({ email, password });
       set(state => {
         state.auth.user = result.user;
-        state.app.authenticated = true;
       });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Login failed. Please try again.';
@@ -93,7 +92,6 @@ export const createAuthSlice: CreateSlice<AuthSlice, AppState> = (set, get) => (
       const result = await authRepository.login({ email, password });
       set(state => {
         state.auth.user = result.user;
-        state.app.authenticated = true;
       });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Signup failed. Please try again.';
@@ -120,7 +118,6 @@ export const createAuthSlice: CreateSlice<AuthSlice, AppState> = (set, get) => (
         state.auth.email = '';
         state.auth.password = '';
         state.auth.confirmPassword = '';
-        state.app.authenticated = false;
       });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Logout failed.';

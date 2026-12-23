@@ -1,11 +1,5 @@
-import {
-  addDocument,
-  deleteDocument,
-  queryHelpers,
-  subscribeToQuery,
-  toDate,
-  updateDocument,
-} from '@/library/firebase/firestore';
+import { createDocumentId } from '@/library/database/createDocumentId';
+import { database } from '@/library/database/database';
 
 import type { Letter, ILettersRepository, CreateLetterInput } from '../../domain';
 import { sortNewestFirst } from '../../domain';
@@ -32,16 +26,16 @@ function mapLetter(doc: FirestoreLetter & { id: string }): Letter {
     fromMemberName: doc.fromMemberName,
     familyId: doc.familyId,
     status: doc.status,
-    createdAt: toDate(doc.createdAt),
-    updatedAt: toDate(doc.updatedAt),
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
   };
 }
 
 export const lettersRepository: ILettersRepository = {
   subscribeToLetters(familyId, onData, onError) {
-    return subscribeToQuery<FirestoreLetter>(
+    return database.subscribeToQuery<FirestoreLetter>(
       COLLECTION,
-      [queryHelpers.where('familyId', '==', familyId)],
+      [{ field: 'familyId', equals: familyId }],
       documents => onData(sortNewestFirst(documents.map(mapLetter))),
       onError,
     );
@@ -59,14 +53,14 @@ export const lettersRepository: ILettersRepository = {
       createdAt: now,
       updatedAt: now,
     };
-    await addDocument(COLLECTION, { ...data });
+    await database.setDocument(COLLECTION, createDocumentId(), { ...data });
   },
 
   async markAsRead(letterId: string): Promise<void> {
-    await updateDocument(COLLECTION, letterId, { status: 'read', updatedAt: new Date() });
+    await database.updateDocument(COLLECTION, letterId, { status: 'read', updatedAt: new Date() });
   },
 
   async deleteLetter(letterId: string): Promise<void> {
-    await deleteDocument(COLLECTION, letterId);
+    await database.deleteDocument(COLLECTION, letterId);
   },
 };

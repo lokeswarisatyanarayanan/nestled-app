@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { useCurrentSession } from '@/library/session';
+import { useCurrentSession } from '@/library/session/useCurrentSession';
 
 import type { CartItem, CartMember, SuggestedItem, CartSection } from '../domain';
 import {
@@ -17,11 +17,11 @@ import {
   cartKeys,
   useAddToCartMutation,
   useAssignToMemberMutation,
-  useCartItemsQuery,
-  useCartMembersQuery,
+  cartItemsQueryOptions,
+  cartMembersQueryOptions,
   useFinishShoppingMutation,
   useRemoveFromCartMutation,
-  useSuggestedItemsQuery,
+  suggestedItemsQueryOptions,
   useUpdateNoteMutation,
   useUpdateQuantityMutation,
   useUpdateStatusMutation,
@@ -68,9 +68,9 @@ export function useCart(): UseCartReturn {
   const { familyId, userId } = useCurrentSession();
   const queryClient = useQueryClient();
 
-  const cartItemsQuery = useCartItemsQuery(familyId);
-  const membersQuery = useCartMembersQuery(familyId);
-  const suggestedItemsQuery = useSuggestedItemsQuery(familyId);
+  const cartItemsQuery = useQuery(cartItemsQueryOptions(familyId));
+  const membersQuery = useQuery(cartMembersQueryOptions(familyId));
+  const suggestedItemsQuery = useQuery(suggestedItemsQueryOptions(familyId));
 
   const { mutate: addItem } = useAddToCartMutation();
   const { mutate: changeQuantity } = useUpdateQuantityMutation();

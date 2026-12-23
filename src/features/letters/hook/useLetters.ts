@@ -1,13 +1,15 @@
 import { useCallback, useMemo } from 'react';
 
-import { useCurrentSession } from '@/library/session';
+import { useQuery } from '@tanstack/react-query';
+
+import { useCurrentSession } from '@/library/session/useCurrentSession';
 
 import type { CreateLetterInput, Letter } from '../domain';
 import { countUnread } from '../domain';
 import {
   useCreateLetterMutation,
   useDeleteLetterMutation,
-  useLettersQuery,
+  lettersQueryOptions,
   useMarkLetterAsReadMutation,
 } from '../query';
 
@@ -28,7 +30,7 @@ export interface UseLettersReturn {
 export function useLetters(): UseLettersReturn {
   const { familyId } = useCurrentSession();
 
-  const lettersQuery = useLettersQuery(familyId);
+  const lettersQuery = useQuery(lettersQueryOptions(familyId));
   const { mutate: sendLetter } = useCreateLetterMutation();
   const { mutate: markLetterAsRead } = useMarkLetterAsReadMutation();
   const { mutate: removeLetter } = useDeleteLetterMutation();

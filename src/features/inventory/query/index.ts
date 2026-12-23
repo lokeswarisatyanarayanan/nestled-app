@@ -1,5 +1,5 @@
 export { inventoryKeys } from './keys';
-export { useInventoryItemsQuery } from './useInventoryItemsQuery';
+export { inventoryItemsQueryOptions } from './inventoryItemsQueryOptions';
 export { useSetItemStateMutation } from './useSetItemStateMutation';
 export { useMoveItemToRoomMutation } from './useMoveItemToRoomMutation';
 export { useSetItemRhythmMutation } from './useSetItemRhythmMutation';

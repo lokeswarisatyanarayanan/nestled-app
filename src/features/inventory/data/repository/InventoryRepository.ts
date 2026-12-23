@@ -1,9 +1,4 @@
-import {
-  queryHelpers,
-  subscribeToQuery,
-  toDate,
-  updateDocument,
-} from '@/library/firebase/firestore';
+import { database } from '@/library/database/database';
 
 import type {
   InventoryItem,
@@ -35,13 +30,13 @@ function mapInventoryItem(doc: FirestoreInventoryItem & { id: string }): Invento
     room: doc.room,
     state: doc.state,
     rhythm: doc.rhythm,
-    lastBoughtAt: doc.lastBoughtAt ? toDate(doc.lastBoughtAt) : undefined,
+    lastBoughtAt: doc.lastBoughtAt,
     hidden: doc.hidden,
   };
 }
 
 function updateItem(itemId: string, changes: Partial<FirestoreInventoryItem>): Promise<void> {
-  return updateDocument(INVENTORY_ITEMS_COLLECTION, itemId, {
+  return database.updateDocument(INVENTORY_ITEMS_COLLECTION, itemId, {
     ...changes,
     updatedAt: new Date(),
   });
@@ -49,9 +44,9 @@ function updateItem(itemId: string, changes: Partial<FirestoreInventoryItem>): P
 
 export const inventoryRepository: IInventoryRepository = {
   subscribeToItems(familyId, onData, onError) {
-    return subscribeToQuery<FirestoreInventoryItem>(
+    return database.subscribeToQuery<FirestoreInventoryItem>(
       INVENTORY_ITEMS_COLLECTION,
-      [queryHelpers.where('familyId', '==', familyId)],
+      [{ field: 'familyId', equals: familyId }],
       documents => onData(sortByName(documents.map(mapInventoryItem))),
       onError,
     );

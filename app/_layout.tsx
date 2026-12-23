@@ -9,16 +9,43 @@ import {
 } from '@expo-google-fonts/dm-sans';
 import { IMFellDWPica_400Regular } from '@expo-google-fonts/im-fell-dw-pica';
 import { NanumPenScript_400Regular } from '@expo-google-fonts/nanum-pen-script';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { Slot } from 'expo-router';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import Toast from 'react-native-toast-message';
 
 import { Base } from '@components';
-import { queryClient } from '@src/library/query';
+import { queryClient } from '@src/library/query/queryClient';
+import { SessionProvider, type SessionState } from '@src/library/session/SessionProvider';
 import { toastConfig } from '@src/library/toast';
 import { hydrateStoreFromSecureStorage, useAppStore } from '@src/state';
+
+import { accountQueryOptions } from '@/features/account';
+import { membershipQueryOptions } from '@/features/house';
+import { startMocks } from '@/mocks/startMocks';
+
+startMocks();
+
+function useSessionFromAccountAndHouse(): SessionState {
+  const accountQuery = useQuery(accountQueryOptions());
+  const userId = accountQuery.data?.userId ?? '';
+  const membershipQuery = useQuery({ ...membershipQueryOptions(userId), enabled: userId !== '' });
+
+  if (accountQuery.isPending) return { status: 'loading', session: null };
+  if (!accountQuery.data) return { status: 'signedOut', session: null };
+  if (membershipQuery.isPending) return { status: 'loading', session: null };
+  if (!membershipQuery.data) return { status: 'withoutHouse', session: null };
+
+  return {
+    status: 'ready',
+    session: { userId, familyId: membershipQuery.data.familyId },
+  };
+}
+
+function SessionFromAccountAndHouse({ children }: { children: React.ReactNode }) {
+  return <SessionProvider value={useSessionFromAccountAndHouse()}>{children}</SessionProvider>;
+}
 
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
@@ -53,7 +80,9 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <Base>
         <KeyboardProvider>
-          <Slot />
+          <SessionFromAccountAndHouse>
+            <Slot />
+          </SessionFromAccountAndHouse>
           <Toast config={toastConfig} />
         </KeyboardProvider>
       </Base>

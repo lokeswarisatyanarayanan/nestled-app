@@ -1,4 +1,4 @@
-export type InventoryState = 'confident' | 'low' | 'out';
+export type InventoryState = 'plenty' | 'low' | 'out';
 
 export type RoomType = 'fridge' | 'pantry' | 'bathroom' | 'cleaning' | 'misc';
 

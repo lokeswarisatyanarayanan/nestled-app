@@ -1,10 +1,11 @@
 import React from 'react';
 
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@library/design/hooks';
 import { layout } from '@library/design/theme';
+import { useSessionState } from '@library/session/useSessionState';
 
 import { NestledTabIcon, type NestledTabIconProps } from '@/library/design/components/Tab';
 import {
@@ -15,6 +16,11 @@ import {
 function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { colors, spacing } = useTheme();
+  const { status } = useSessionState();
+
+  if (status !== 'ready') {
+    return <Redirect href="/" />;
+  }
 
   return (
     <Tabs

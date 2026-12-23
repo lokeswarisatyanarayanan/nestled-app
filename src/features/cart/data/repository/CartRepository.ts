@@ -1,11 +1,5 @@
-import {
-  addDocument,
-  commitBatch,
-  queryHelpers,
-  subscribeToQuery,
-  toDate,
-  updateDocument,
-} from '@/library/firebase/firestore';
+import { createDocumentId } from '@/library/database/createDocumentId';
+import { database } from '@/library/database/database';
 
 import type {
   CartItem,
@@ -67,8 +61,8 @@ function mapCartItem(doc: FirestoreCartItem & { id: string }): CartItem {
     assignedToId: doc.assignedToId,
     status: doc.status,
     familyId: doc.familyId,
-    createdAt: toDate(doc.createdAt),
-    updatedAt: toDate(doc.updatedAt),
+    createdAt: doc.createdAt,
+    updatedAt: doc.updatedAt,
   };
 }
 
@@ -93,12 +87,12 @@ function mapSuggestedItem(doc: FirestoreSuggestedItem & { id: string }): Suggest
 }
 
 function whereFamily(familyId: string) {
-  return [queryHelpers.where('familyId', '==', familyId)];
+  return [{ field: 'familyId', equals: familyId }];
 }
 
 export const cartRepository: ICartRepository = {
   subscribeToCartItems(familyId, onData, onError) {
-    return subscribeToQuery<FirestoreCartItem>(
+    return database.subscribeToQuery<FirestoreCartItem>(
       CART_ITEMS_COLLECTION,
       whereFamily(familyId),
       documents => onData(sortNewestFirst(documents.map(mapCartItem))),
@@ -107,7 +101,7 @@ export const cartRepository: ICartRepository = {
   },
 
   subscribeToMembers(familyId, onData, onError) {
-    return subscribeToQuery<FirestoreMember>(
+    return database.subscribeToQuery<FirestoreMember>(
       MEMBERS_COLLECTION,
       whereFamily(familyId),
       documents => onData(documents.map(mapMember)),
@@ -116,7 +110,7 @@ export const cartRepository: ICartRepository = {
   },
 
   subscribeToSuggestedItems(familyId, onData, onError) {
-    return subscribeToQuery<FirestoreSuggestedItem>(
+    return database.subscribeToQuery<FirestoreSuggestedItem>(
       SUGGESTED_ITEMS_COLLECTION,
       whereFamily(familyId),
       documents => onData(documents.map(mapSuggestedItem)),
@@ -143,25 +137,25 @@ export const cartRepository: ICartRepository = {
       document.note = input.note;
     }
 
-    await addDocument(CART_ITEMS_COLLECTION, { ...document });
+    await database.setDocument(CART_ITEMS_COLLECTION, createDocumentId(), { ...document });
   },
 
   async updateQuantity(itemId: string, quantity: number): Promise<void> {
-    await updateDocument(CART_ITEMS_COLLECTION, itemId, {
+    await database.updateDocument(CART_ITEMS_COLLECTION, itemId, {
       quantity,
       updatedAt: new Date(),
     });
   },
 
   async updateStatus(itemId: string, status: CartItemStatus): Promise<void> {
-    await updateDocument(CART_ITEMS_COLLECTION, itemId, {
+    await database.updateDocument(CART_ITEMS_COLLECTION, itemId, {
       status,
       updatedAt: new Date(),
     });
   },
 
   async updateNote(itemId: string, note: string | undefined): Promise<void> {
-    await updateDocument(CART_ITEMS_COLLECTION, itemId, {
+    await database.updateDocument(CART_ITEMS_COLLECTION, itemId, {
       note: note || null,
       updatedAt: new Date(),
     });
@@ -169,7 +163,7 @@ export const cartRepository: ICartRepository = {
 
   async assignToMember(itemIds: string[], memberId: string): Promise<void> {
     const updatedAt = new Date();
-    await commitBatch(batch => {
+    await database.runBatch(batch => {
       itemIds.forEach(itemId => {
         batch.update(CART_ITEMS_COLLECTION, itemId, { assignedToId: memberId, updatedAt });
       });
@@ -177,7 +171,7 @@ export const cartRepository: ICartRepository = {
   },
 
   async removeFromCart(itemIds: string[]): Promise<void> {
-    await commitBatch(batch => {
+    await database.runBatch(batch => {
       itemIds.forEach(itemId => {
         batch.delete(CART_ITEMS_COLLECTION, itemId);
       });

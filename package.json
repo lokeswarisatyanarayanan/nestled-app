@@ -96,6 +96,9 @@
       "^@/(.*)$": "<rootDir>/src/$1",
       "^@src/(.*)$": "<rootDir>/src/$1",
       "^@library/(.*)$": "<rootDir>/src/library/$1"
-    }
+    },
+    "testMatch": [
+      "**/__tests__/**/*.test.[jt]s?(x)"
+    ]
   }
 }

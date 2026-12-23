@@ -27,18 +27,18 @@ function StateDots({
   styles: any;
   theme: any;
 }) {
-  const dots: Array<'confident' | 'low' | 'out'> = [];
+  const dots: Array<'plenty' | 'low' | 'out'> = [];
 
-  // Add dots in order: confident first, then low, then out (max 5 visible)
-  for (let i = 0; i < Math.min(counts.confident, 5); i++) dots.push('confident');
+  // Add dots in order: plenty first, then low, then out (max 5 visible)
+  for (let i = 0; i < Math.min(counts.plenty, 5); i++) dots.push('plenty');
   for (let i = 0; i < Math.min(counts.low, 5 - dots.length); i++) dots.push('low');
   for (let i = 0; i < Math.min(counts.out, 5 - dots.length); i++) dots.push('out');
 
   if (dots.length === 0) return null;
 
-  const getColor = (state: 'confident' | 'low' | 'out') => {
+  const getColor = (state: 'plenty' | 'low' | 'out') => {
     switch (state) {
-      case 'confident':
+      case 'plenty':
         return theme.colors.palette.ink;
       case 'low':
         return theme.colors.palette.oxblood;

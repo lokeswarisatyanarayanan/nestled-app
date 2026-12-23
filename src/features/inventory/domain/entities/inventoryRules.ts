@@ -1,15 +1,15 @@
 import type { InventoryItem, InventoryState, RoomType } from './InventoryItem';
 
 export interface RoomStateCounts {
-  confident: number;
+  plenty: number;
   low: number;
   out: number;
 }
 
 const NEXT_STATE: Record<InventoryState, InventoryState> = {
-  confident: 'low',
+  plenty: 'low',
   low: 'out',
-  out: 'confident',
+  out: 'plenty',
 };
 
 export function getNextState(currentState: InventoryState): InventoryState {
@@ -33,7 +33,7 @@ export function searchInventoryItems(items: InventoryItem[], searchText: string)
 }
 
 export function countRoomStates(items: InventoryItem[], room: RoomType): RoomStateCounts {
-  const counts: RoomStateCounts = { confident: 0, low: 0, out: 0 };
+  const counts: RoomStateCounts = { plenty: 0, low: 0, out: 0 };
 
   selectItemsInRoom(items, room).forEach(item => {
     counts[item.state] += 1;

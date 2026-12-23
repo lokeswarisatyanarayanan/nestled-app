@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
+
 import { mapNeededEntriesByGroceryItemId, useCart } from '@/features/cart';
 
 import type { GroceryCategory, GroceryItem } from '../domain';
 import { filterGroceryItemsByCategory, searchGroceryItems } from '../domain';
-import { useGroceryCategoriesQuery, useGroceryItemsQuery } from '../query';
+import { groceryCategoriesQueryOptions, groceryItemsQueryOptions } from '../query';
 
 const NO_ITEMS: GroceryItem[] = [];
 const NO_CATEGORIES: GroceryCategory[] = [];
@@ -26,8 +28,8 @@ export interface UseHomeReturn {
 }
 
 export function useHome(): UseHomeReturn {
-  const groceryItemsQuery = useGroceryItemsQuery();
-  const groceryCategoriesQuery = useGroceryCategoriesQuery();
+  const groceryItemsQuery = useQuery(groceryItemsQueryOptions());
+  const groceryCategoriesQuery = useQuery(groceryCategoriesQueryOptions());
   const { cartItems, addToCart, incrementQuantity, decrementQuantity } = useCart();
 
   const groceryItems = groceryItemsQuery.data ?? NO_ITEMS;

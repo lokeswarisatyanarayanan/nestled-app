@@ -1,28 +1,29 @@
-import type { AuthCredentials, AuthResult, User, IAuthRepository } from '../../domain';
+import { authClient } from '@/library/auth/authClient';
+
+import type { AuthCredentials, AuthResult, IAuthRepository } from '../../domain';
 
 export const authRepository: IAuthRepository = {
   async login(credentials: AuthCredentials): Promise<AuthResult> {
-    await new Promise(resolve => setTimeout(resolve, 1200));
-
-    const user: User = {
-      id: '1',
-      email: credentials.email,
-      displayName: credentials.email.split('@')[0],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
+    const signedInUser = await authClient.signIn(credentials);
+    const now = new Date();
 
     return {
-      user,
-      token: 'mock-jwt-token',
+      user: {
+        id: signedInUser.id,
+        email: signedInUser.email,
+        displayName: signedInUser.name,
+        createdAt: now,
+        updatedAt: now,
+      },
+      token: '',
     };
   },
 
-  async forgotPassword(email: string): Promise<void> {
-    await new Promise(resolve => setTimeout(resolve, 1000));
+  forgotPassword(email: string): Promise<void> {
+    return authClient.sendPasswordReset(email);
   },
 
-  async logout(): Promise<void> {
-    await new Promise(resolve => setTimeout(resolve, 500));
+  logout(): Promise<void> {
+    return authClient.signOut();
   },
 };

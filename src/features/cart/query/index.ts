@@ -1,7 +1,7 @@
 export { cartKeys } from './keys';
-export { useCartItemsQuery } from './useCartItemsQuery';
-export { useCartMembersQuery } from './useCartMembersQuery';
-export { useSuggestedItemsQuery } from './useSuggestedItemsQuery';
+export { cartItemsQueryOptions } from './cartItemsQueryOptions';
+export { cartMembersQueryOptions } from './cartMembersQueryOptions';
+export { suggestedItemsQueryOptions } from './suggestedItemsQueryOptions';
 export { useAddToCartMutation } from './useAddToCartMutation';
 export { useUpdateQuantityMutation } from './useUpdateQuantityMutation';
 export { useUpdateStatusMutation } from './useUpdateStatusMutation';

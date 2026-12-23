@@ -119,7 +119,7 @@ function LoginScreen() {
         title: 'Welcome back!',
         message: 'Successfully signed in',
       });
-      router.replace('/(tabs)/home');
+      router.replace('/');
     } catch {
       showToast.error({
         title: 'Sign in failed',
@@ -137,7 +137,7 @@ function LoginScreen() {
         title: 'Welcome!',
         message: 'Account created successfully',
       });
-      router.replace('/(tabs)/home');
+      router.replace('/');
     } catch {
       showToast.error({
         title: 'Sign up failed',

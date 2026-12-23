@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { useCurrentSession } from '@/library/session';
+import { useCurrentSession } from '@/library/session/useCurrentSession';
 
 import type { InventoryItem, RoomType, ItemRhythm, Room, RoomStateCounts } from '../domain';
 import {
@@ -16,7 +16,7 @@ import {
 import {
   inventoryKeys,
   useHideItemMutation,
-  useInventoryItemsQuery,
+  inventoryItemsQueryOptions,
   useMoveItemToRoomMutation,
   useSetItemRhythmMutation,
   useSetItemStateMutation,
@@ -48,7 +48,7 @@ export function useInventory(): UseInventoryReturn {
   const { familyId } = useCurrentSession();
   const queryClient = useQueryClient();
 
-  const inventoryItemsQuery = useInventoryItemsQuery(familyId);
+  const inventoryItemsQuery = useQuery(inventoryItemsQueryOptions(familyId));
   const { mutate: setItemState } = useSetItemStateMutation();
   const { mutate: moveItemToRoom } = useMoveItemToRoomMutation();
   const { mutate: setItemRhythm } = useSetItemRhythmMutation();

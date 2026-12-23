@@ -1,8 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
 
-import { NestledText } from '@components/Core/NestledText';
-import { layout } from '@library/design/theme';
 import Animated, {
   useAnimatedStyle,
   interpolate,
@@ -10,10 +8,13 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import { NestledText } from '@components/Core/NestledText';
+import { layout } from '@library/design/theme';
+
 import type { IllustrationType, OnboardingSlide as SlideType } from '../domain';
-import { useStyles } from '../screen/styles';
 import { WelcomeIllustration, ListIllustration, InventoryIllustration } from './illustrations';
 import { useComponentStyles } from './styles';
+import { useStyles } from '../screen/styles';
 
 const SCREEN_WIDTH = layout.screen.width;
 

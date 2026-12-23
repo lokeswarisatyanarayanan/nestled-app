@@ -44,7 +44,7 @@ export const InventoryItemRow = memo(function InventoryItemRow({
   const { inventoryItem: styles, theme } = useComponentStyles();
 
   const stateStyle =
-    item.state === 'confident'
+    item.state === 'plenty'
       ? styles.stateConfident
       : item.state === 'low'
         ? styles.stateLow

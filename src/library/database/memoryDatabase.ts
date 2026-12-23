@@ -1,0 +1,231 @@
+import { AppError } from '@/library/error/AppError';
+
+import type {
+  BatchWriter,
+  Database,
+  DocumentData,
+  OnError,
+  QueryFilter,
+  SetOptions,
+  StoredDocument,
+} from './databaseTypes';
+import { assertNoUndefinedValues, copyValue } from './documentValues';
+
+type Collections = Map<string, Map<string, DocumentData>>;
+
+interface Subscriber {
+  collection: string;
+  deliver: () => void;
+  onError: OnError;
+}
+
+type PendingWrite =
+  | { kind: 'set'; collection: string; id: string; data: DocumentData; merge: boolean }
+  | { kind: 'update'; collection: string; id: string; data: DocumentData }
+  | { kind: 'delete'; collection: string; id: string };
+
+export interface MemoryDatabase extends Database {
+  seed(collection: string, documents: StoredDocument<DocumentData>[]): void;
+  clear(): void;
+  setLoadingDelay(milliseconds: number): void;
+  setFailure(error: Error | null): void;
+}
+
+function matchesFilters(data: DocumentData, filters: QueryFilter[]): boolean {
+  return filters.every(filter => data[filter.field] === filter.equals);
+}
+
+function copyCollections(collections: Collections): Collections {
+  const copy: Collections = new Map();
+  collections.forEach((documents, name) => {
+    copy.set(name, new Map(documents));
+  });
+  return copy;
+}
+
+function documentsOf(collections: Collections, collection: string): Map<string, DocumentData> {
+  const existing = collections.get(collection);
+  if (existing) return existing;
+
+  const created = new Map<string, DocumentData>();
+  collections.set(collection, created);
+  return created;
+}
+
+function applyWrite(collections: Collections, write: PendingWrite): void {
+  const documents = documentsOf(collections, write.collection);
+
+  if (write.kind === 'delete') {
+    documents.delete(write.id);
+    return;
+  }
+
+  assertNoUndefinedValues(write.collection, write.id, write.data);
+  const current = documents.get(write.id);
+
+  if (write.kind === 'update') {
+    if (!current) {
+      throw new AppError({
+        code: 'NOT_FOUND',
+        message: `Cannot update ${write.collection}/${write.id} because it does not exist`,
+      });
+    }
+    documents.set(write.id, { ...current, ...copyValue(write.data) });
+    return;
+  }
+
+  documents.set(
+    write.id,
+    write.merge && current ? { ...current, ...copyValue(write.data) } : copyValue(write.data),
+  );
+}
+
+export function createMemoryDatabase(): MemoryDatabase {
+  let collections: Collections = new Map();
+  let loadingDelay = 0;
+  let failure: Error | null = null;
+  const subscribers = new Set<Subscriber>();
+
+  function toStored<Fields>(id: string, data: DocumentData): StoredDocument<Fields> {
+    return { ...(copyValue(data) as Fields), id };
+  }
+
+  function notify(changedCollections: Set<string>): void {
+    [...subscribers]
+      .filter(subscriber => changedCollections.has(subscriber.collection))
+      .forEach(subscriber => subscriber.deliver());
+  }
+
+  function commit(writes: PendingWrite[]): Promise<void> {
+    if (failure) return Promise.reject(failure);
+
+    try {
+      const workingCopy = copyCollections(collections);
+      writes.forEach(write => applyWrite(workingCopy, write));
+      collections = workingCopy;
+    } catch (error) {
+      return Promise.reject(error);
+    }
+
+    notify(new Set(writes.map(write => write.collection)));
+    return Promise.resolve();
+  }
+
+  function subscribe(collection: string, deliver: () => void, onError: OnError) {
+    const subscriber: Subscriber = { collection, deliver, onError };
+    let isListening = true;
+
+    const start = () => {
+      if (!isListening) return;
+      if (failure) {
+        onError(failure);
+        return;
+      }
+      subscribers.add(subscriber);
+      deliver();
+    };
+
+    const timer = setTimeout(start, loadingDelay);
+
+    return () => {
+      isListening = false;
+      clearTimeout(timer);
+      subscribers.delete(subscriber);
+    };
+  }
+
+  function waitForLoading(): Promise<void> {
+    if (failure) return Promise.reject(failure);
+    return new Promise(resolve => setTimeout(resolve, loadingDelay));
+  }
+
+  return {
+    subscribeToQuery<Fields>(
+      collection: string,
+      filters: QueryFilter[],
+      onData: (documents: StoredDocument<Fields>[]) => void,
+      onError: OnError,
+    ) {
+      const deliver = () => {
+        const matching: StoredDocument<Fields>[] = [];
+        documentsOf(collections, collection).forEach((data, id) => {
+          if (matchesFilters(data, filters)) matching.push(toStored<Fields>(id, data));
+        });
+        onData(matching);
+      };
+      return subscribe(collection, deliver, onError);
+    },
+
+    subscribeToDocument<Fields>(
+      collection: string,
+      id: string,
+      onData: (document: StoredDocument<Fields> | null) => void,
+      onError: OnError,
+    ) {
+      const deliver = () => {
+        const data = documentsOf(collections, collection).get(id);
+        onData(data ? toStored<Fields>(id, data) : null);
+      };
+      return subscribe(collection, deliver, onError);
+    },
+
+    async getDocument<Fields>(collection: string, id: string) {
+      await waitForLoading();
+      const data = documentsOf(collections, collection).get(id);
+      return data ? toStored<Fields>(id, data) : null;
+    },
+
+    setDocument(collection: string, id: string, data: DocumentData, options?: SetOptions) {
+      return commit([{ kind: 'set', collection, id, data, merge: options?.merge ?? false }]);
+    },
+
+    updateDocument(collection: string, id: string, data: DocumentData) {
+      return commit([{ kind: 'update', collection, id, data }]);
+    },
+
+    deleteDocument(collection: string, id: string) {
+      return commit([{ kind: 'delete', collection, id }]);
+    },
+
+    runBatch(write: (batch: BatchWriter) => void) {
+      const writes: PendingWrite[] = [];
+      write({
+        set: (collection, id, data, options) =>
+          writes.push({ kind: 'set', collection, id, data, merge: options?.merge ?? false }),
+        update: (collection, id, data) => writes.push({ kind: 'update', collection, id, data }),
+        delete: (collection, id) => writes.push({ kind: 'delete', collection, id }),
+      });
+      return commit(writes);
+    },
+
+    seed(collection: string, documents: StoredDocument<DocumentData>[]) {
+      const target = documentsOf(collections, collection);
+      documents.forEach(({ id, ...data }) => {
+        assertNoUndefinedValues(collection, id, data);
+        target.set(id, copyValue(data));
+      });
+      notify(new Set([collection]));
+    },
+
+    clear() {
+      const changedCollections = new Set(collections.keys());
+      collections = new Map();
+      notify(changedCollections);
+    },
+
+    setLoadingDelay(milliseconds: number) {
+      loadingDelay = milliseconds;
+    },
+
+    setFailure(error: Error | null) {
+      failure = error;
+      if (!error) return;
+      [...subscribers].forEach(subscriber => {
+        subscribers.delete(subscriber);
+        subscriber.onError(error);
+      });
+    },
+  };
+}
+
+export const memoryDatabase = createMemoryDatabase();

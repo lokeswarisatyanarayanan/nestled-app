@@ -1,4 +1,4 @@
-import { subscribeToQuery } from '@/library/firebase/firestore';
+import { database } from '@/library/database/database';
 
 import type { GroceryCategory, GroceryItem, IGroceryRepository } from '../../domain';
 import { sortCategoriesByOrder } from '../../domain';
@@ -39,7 +39,7 @@ function mapGroceryCategory(doc: FirestoreGroceryCategory & { id: string }): Gro
 
 export const groceryRepository: IGroceryRepository = {
   subscribeToItems(onData, onError) {
-    return subscribeToQuery<FirestoreGroceryItem>(
+    return database.subscribeToQuery<FirestoreGroceryItem>(
       GROCERY_ITEMS_COLLECTION,
       [],
       documents => onData(documents.map(mapGroceryItem)),
@@ -48,7 +48,7 @@ export const groceryRepository: IGroceryRepository = {
   },
 
   subscribeToCategories(onData, onError) {
-    return subscribeToQuery<FirestoreGroceryCategory>(
+    return database.subscribeToQuery<FirestoreGroceryCategory>(
       GROCERY_CATEGORIES_COLLECTION,
       [],
       documents => onData(sortCategoriesByOrder(documents.map(mapGroceryCategory))),
