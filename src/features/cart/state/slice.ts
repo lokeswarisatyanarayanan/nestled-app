@@ -66,7 +66,6 @@ export const createCartSlice: CreateSlice<CartSlice, AppState> = (set, get) => (
 
     try {
       const items = await cartRepository.getCartItems(familyId);
-      console.log('[Cart] Fetched items from Firestore:', items.length, 'for family:', familyId);
 
       // Enrich items with member data
       const members = get().cart.members;
@@ -150,7 +149,6 @@ export const createCartSlice: CreateSlice<CartSlice, AppState> = (set, get) => (
       if (input.note) {
         addInput.note = input.note;
       }
-      console.log('[Cart] Adding to cart with input:', JSON.stringify(addInput));
       const newItem = await cartRepository.addToCart(addInput);
 
       // Enrich with member data

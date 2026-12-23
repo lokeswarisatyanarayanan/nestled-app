@@ -7,8 +7,6 @@ export interface NestledTabButtonProps {
   children: React.ReactNode;
   onPress?: (e: GestureResponderEvent) => void;
   accessibilityState?: { selected?: boolean };
-  routeName: string;
-  focused: boolean;
 }
 
 export const NestledTabButton = ({ children, onPress }: NestledTabButtonProps) => {

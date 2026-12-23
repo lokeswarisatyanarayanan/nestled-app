@@ -36,6 +36,11 @@ export function useComponentStyles() {
         borderWidth: 0,
         borderColor: theme.colors.palette.transparent,
       },
+      categoryEmoji: {
+        fontSize: layout.icon.medium,
+        lineHeight: layout.icon.medium * 1.25,
+        textAlign: 'center',
+      },
       categoryTextSelected: {
         color: theme.colors.text.primary,
         fontWeight: '600',

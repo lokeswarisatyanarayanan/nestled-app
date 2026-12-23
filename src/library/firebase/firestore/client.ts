@@ -13,16 +13,18 @@ import {
   limit,
   startAfter,
   endBefore,
+  type DocumentData,
   type QueryConstraint,
+  type QueryDocumentSnapshot,
+  type QuerySnapshot,
 } from '@react-native-firebase/firestore';
-import type { FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
 
 export type WithId<T> = T & { id: string };
 
 const db = getFirestore();
 
-function mapSnapshot<T>(snapshot: FirebaseFirestoreTypes.QuerySnapshot): WithId<T>[] {
-  return snapshot.docs.map((docSnap: FirebaseFirestoreTypes.QueryDocumentSnapshot) => ({
+function mapSnapshot<T>(snapshot: QuerySnapshot): WithId<T>[] {
+  return snapshot.docs.map((docSnap: QueryDocumentSnapshot) => ({
     id: docSnap.id,
     ...(docSnap.data() as T),
   }));
@@ -39,10 +41,7 @@ export async function getDocById<T>(path: string, id: string): Promise<WithId<T>
   return { id: docSnap.id, ...(docSnap.data() as T) };
 }
 
-export async function addDocument<T extends FirebaseFirestoreTypes.DocumentData>(
-  path: string,
-  data: T,
-): Promise<string> {
+export async function addDocument<T extends DocumentData>(path: string, data: T): Promise<string> {
   const docRef = await addDoc(collection(db, path), data);
   return docRef.id;
 }
@@ -50,7 +49,7 @@ export async function addDocument<T extends FirebaseFirestoreTypes.DocumentData>
 export async function updateDocument(
   path: string,
   id: string,
-  data: Partial<FirebaseFirestoreTypes.DocumentData>,
+  data: Partial<DocumentData>,
 ): Promise<void> {
   await updateDoc(doc(db, path, id), data);
 }

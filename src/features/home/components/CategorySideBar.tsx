@@ -1,15 +1,10 @@
 import React from 'react';
 import { View, Pressable, ScrollView } from 'react-native';
 
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-
 import { NestledText } from '@components/Core/NestledText';
-import { layout } from '@library/design/theme';
 
 import type { GroceryCategory } from '../domain';
 import { useComponentStyles } from './styles';
-
-type MCIIconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
 interface CategorySidebarProps {
   selectedCategory: string;
@@ -22,12 +17,12 @@ export function CategorySidebar({
   onSelectCategory,
   categories,
 }: CategorySidebarProps) {
-  const { sidebar: styles, theme } = useComponentStyles();
+  const { sidebar: styles } = useComponentStyles();
 
   return (
     <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
-        {categories.map(({ id, slug, icon, name }) => {
+        {categories.map(({ id, slug, emoji, name }) => {
           const isSelected = slug === selectedCategory;
 
           return (
@@ -42,11 +37,7 @@ export function CategorySidebar({
                   isSelected ? styles.iconCircleSelected : styles.iconCircleUnselected,
                 ]}
               >
-                <MaterialCommunityIcons
-                  name={icon as MCIIconName}
-                  size={layout.icon.medium}
-                  color={isSelected ? theme.colors.icon.active : theme.colors.icon.inactive}
-                />
+                <NestledText style={styles.categoryEmoji}>{emoji}</NestledText>
               </View>
               <NestledText
                 variant="caption"
