@@ -36,7 +36,8 @@ grep -rnE "EXPO_PUBLIC_DATA_SOURCE|startMocks|dataSource" src app
 2. Add something on one phone and see it on the other.
 3. Go to the shop on one, tick things, watch them on the other.
 4. Put one phone in airplane mode, tick three things, reconnect, and check the other catches up.
-5. Finish the shop, check the kitchen shows plenty, log the total, and check the balance on both.
+5. Finish the shop, check the kitchen shows Fine, log the total, and check the balance on both.
+6. Leave a bill unpaid, wait for the next month, and check it is still owed on both.
 
 ## Never
 

@@ -35,7 +35,8 @@ index.ts                 the only door other code may use
 
 Who owns what:
 
-- `groceries`: list, item, kitchen (Low and Out), master list, shopping trip, pick your regulars.
+- `groceries`: the Shopping tab (To get and Kitchen side by side), item, edit kitchen, the add page, master list, shopping trip, pick your regulars.
+  Routes: pages with tabs live under `app/(tabs)/<tab>/`, sheets under `app/(sheets)`, and only the shop and the add page under `app/(house)`, with no tabs.
   It exports `AddToListField` for Home and `useShopFinish` for the Finish screen. `data/groceryWrites.ts` holds the
   batches that touch more than one collection.
 - `money`: bills, who owes whom, splitting, settling. It also owns the month plan: the monthly budget and its parts, read and written on the house document.

@@ -18,17 +18,19 @@ surface/      SurfaceProvider and useSurface
 motion/       usePressFeedback, usePressScale, usePop, useShake, useGlow, useCountTo, useTickHold, useSheetSlide
 icons/        drawn from the design with react-native-svg, on a 28 grid with a 1.9 line
 components/
-  foundation/ NestledText, Page, Sheet, Section, TabsBelow, PaperBackground, Face
-  actions/    NestledButton, Touchable, ButtonRow, ChromeKeypad, DeckKeys
-  inputs/     NestledTextInput, AddField, QuantityStepper, LevelButtons, CodeField, ChipPicker, ChoiceList
+  foundation/ NestledText, Page, Sheet, Section, TabsBelow, PaperBackground, Face, TextScalePreview
+  actions/    NestledButton, RoundButton, Touchable, ButtonRow, ChromeKeypad, DeckKeys
+  inputs/     NestledTextInput, AddField, AddSearchField, SegmentedTabs, ChipButtons, ChipPicker, ChoiceList,
+              QuantityStepper, LevelPill, LevelButtons, SwitchKnob, CodeField
   rows/       TickRow, ListRow
-  boxes/      MessageBox, CassetteTape
-  feedback/   ReelLoader, HouseLoader, HouseLoaderScreen, ChromeSkeleton, ErrorNote, MessageStrip, ScreenMessage, messageStore
-  navigation/ TabBar, ScreenHeader, HeaderPill
+  boxes/      MessageBox, NoteCard, CassetteTape
+  feedback/   ReelLoader, HouseLoader, HouseLoaderScreen, ChromeSkeleton, ErrorNote, MessageStrip, ScreenMessage,
+              ThinBar, messageStore
+  navigation/ TabBar, ScreenHeader, HeaderPill, HeaderButton
 ```
 
-`TapeNote` lives in `src/features/notes/components` and wraps `CassetteTape`. `SpentBar` and
-`SettledBox` live in `src/features/money/components`.
+`TapeNote` lives in `src/features/notes/components` and wraps `CassetteTape`. `SettledBox` and
+`CoinDrop` live in `src/features/money/components`.
 
 ## Colour and meaning
 
@@ -92,9 +94,18 @@ Amounts use `formatMoney`.
 
 ## Components to reach for
 
-- `AddField`: label, field and the chrome plus key. On Home, the List and in the shop.
+- `AddField`: a button that looks like the field with the chrome plus key. It opens the add page
+  (`app/(house)/add.tsx`), where `AddSearchField` is the real field with Cancel or Done beside it.
+- `SegmentedTabs`: To get and Kitchen side by side on Shopping.
+- `LevelPill`: Fine, Low or Out at the end of a kitchen row. A tap moves to the next one.
+- `ChipButtons`: a title and chips that act at once (often bought, one tap replies). `ChipPicker`
+  is for choosing one.
+- `NoteCard`: the last note on Home, with Reply.
+- `ThinBar`: spent against the month. `SwitchKnob`: shown by `ListRow` when `switchedOn` is set.
+- `ListRow` draws its own arrow when it opens something, and none when it has a plus, a switch or
+  a trailing piece. `TickRow` waits 620 ms before a ticked row moves.
 - `QuantityStepper`: chrome minus and plus keys around a value.
-- `LevelButtons`: Low and Out. Nothing pressed means plenty; pressing the pressed one clears it.
+- `LevelButtons`: Low and Out, used by the tour only.
 - `HeaderButton` and `HeaderPill`: a word at the top right (Edit, Done), or the two faces on Home.
 - `CassetteTape`: the tape on the 350 by 222 design, reels at top 126. Always straight, nothing
   behind it.
@@ -139,6 +150,10 @@ Amounts use `formatMoney`.
 
   Keys buzz and sound as the finger goes down. Coins and the tape do when the thing lands.
 - One `StyleSheet.create` at the bottom of each file. Components take plain props and callbacks.
+- Every control is at least 44 by 44 with a spoken name; `components/__tests__/everyControl.test.tsx`
+  checks it. Add a new control there.
+- One main button at the bottom of a page or sheet, and at most one more inside a `MessageBox`.
+  `navigation/__tests__/usabilityRules.test.ts` reads the screens and fails on a second one.
 
 ## Copy
 

@@ -36,11 +36,11 @@ Nestled is `nestled-d3ed5`. Spark plan only.
 | `familyMembers` | name, initials, color, familyId. The id is the user id |
 | `groceryItems`, `groceryCategories` | the master list, read only, keeps `category-id` |
 | `cartItems` | the list, with status, quantity (default 1), optional unit and memo |
-| `inventoryItems` | the kitchen, with plenty, low or out |
+| `inventoryItems` | the kitchen, with plenty (shown as Fine), low or out |
 | `shoppingTrips` | familyId, shopperId, startedAt, finishedAt |
 | `notes` | familyId, authorId, text, createdAt. Many per house, newest first, 40 letters |
-| `moneyEntries` | familyId, title, amountPaise, paidById, owedPaise, spentAt, question |
-| `settlements` | familyId, month, amountPaise, askedById, status |
+| `moneyEntries` | familyId, title, amountPaise, paidById, owedPaise, spentAt, question, part, isUndone |
+| `settlements` | familyId, month, amountPaise, askedById, owesId, status. The id is `familyId_uniqueId`, many per month |
 | `activity` | familyId, kind, actorId, text, detail, createdAt |
 
 - Every house document has `familyId` and every query filters on it.
@@ -95,7 +95,12 @@ must be allowed by it. The points below are what the rules are expected to hold.
   are in after the batch. Members read.
 - House collections: only members of that `familyId`.
 - Notes: only the author edits or deletes, and only the text changes. 1 to 40 letters.
-- Money entries: after creating, only `question` and `isUndone` change. Settlements: the asker
-  creates and takes back, the other person agrees, and an agreed one never changes.
+- Money entries: after creating, only `question` and `isUndone` change. So changing a bill is one
+  batch that marks the old one undone and creates a new one with the old `spentAt`, and deleting
+  marks it undone. Undone bills count nowhere.
+- Settlements: the asker creates and takes back, the other person agrees, and an agreed one never
+  changes. Either person can start, so `owesId` says who owes; old ones without it mean the other
+  person than `askedById`. The balance counts every bill since the last agreed settlement, across
+  months. Settlements are read with a list query.
 - Activity: create only, with yourself as `actorId`.
 - Everything else denied.
