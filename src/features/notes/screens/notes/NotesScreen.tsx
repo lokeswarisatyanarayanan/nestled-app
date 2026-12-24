@@ -6,11 +6,12 @@ import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
+import { ChipButtons } from '@/library/design/components/inputs/ChipButtons';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { useSurface } from '@/library/design/surface/useSurface';
 
 import { EarlierNotes } from './components/EarlierNotes';
-import { useNotesScreen } from './useNotesScreen';
+import { useNotesScreen, type NoteOffer } from './useNotesScreen';
 import { TapeNote } from '../../components/TapeNote';
 
 const LOADING_SHAPES = [
@@ -20,19 +21,11 @@ const LOADING_SHAPES = [
   { width: '100%' as const, height: 76, borderRadius: 8 },
 ];
 
-export interface NoteOffer {
-  label: string;
-  onPress: () => void;
-}
-
 interface NotesPageProps {
   offer?: NoteOffer | null;
 }
 
-function NotesContent({
-  notes,
-  offer,
-}: NotesPageProps & { notes: ReturnType<typeof useNotesScreen> }) {
+function NotesContent({ notes }: { notes: ReturnType<typeof useNotesScreen> }) {
   const surface = useSurface();
 
   if (notes.hasFailed) {
@@ -67,29 +60,22 @@ function NotesContent({
         author={notes.newestAuthor}
         authorAction={notes.newestAction}
       />
-      {offer ? (
-        <NestledButton
-          label={offer.label}
-          variant="outlined"
-          size="medium"
-          onPress={offer.onPress}
-        />
-      ) : null}
+      <ChipButtons title="Quick reply" chips={notes.replies} />
       <EarlierNotes rows={notes.earlier} onOpen={notes.openNote} />
     </>
   );
 }
 
 export function NotesScreen({ offer = null }: NotesPageProps) {
-  const notes = useNotesScreen();
+  const notes = useNotesScreen(offer);
 
   return (
     <Page
       contentStartsWith="section"
-      header={<ScreenHeader screenName="Notes" />}
+      header={<ScreenHeader title="Notes" titleSize="tab" />}
       mainButton={<NestledButton label="Write a note" onPress={notes.writeNote} />}
     >
-      <NotesContent notes={notes} offer={offer} />
+      <NotesContent notes={notes} />
     </Page>
   );
 }
