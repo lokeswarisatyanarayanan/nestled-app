@@ -1,5 +1,5 @@
 import { hasItemName, isSameItemName, tidyItemName, withoutRepeatedNames } from './itemNames';
-import type { MasterList } from './MasterItem';
+import type { MasterItem, MasterList } from './MasterItem';
 
 export interface PickerGroup {
   name: string;
@@ -20,6 +20,7 @@ export interface PickerResult {
 }
 
 export const OWN_GROUP_NAME = 'Your own';
+export const OTHER_GROUP_NAME = 'Everything else';
 
 function capitaliseFirstLetter(text: string): string {
   return text.charAt(0).toLocaleUpperCase() + text.slice(1);
@@ -27,6 +28,20 @@ function capitaliseFirstLetter(text: string): string {
 
 export function nameFromTyping(query: string): string {
   return capitaliseFirstLetter(tidyItemName(query));
+}
+
+function groupNameOf(masterList: MasterList, item: MasterItem): string {
+  const category =
+    masterList.categories.find(known => known.id === item.categoryId) ??
+    masterList.categories.find(known => isSameItemName(known.name, item.category ?? ''));
+  return category?.name ?? (tidyItemName(item.category ?? '') || OTHER_GROUP_NAME);
+}
+
+function groupNamesInOrder(masterList: MasterList): string[] {
+  return withoutRepeatedNames([
+    ...masterList.categories.map(category => category.name),
+    ...masterList.items.map(item => groupNameOf(masterList, item)),
+  ]);
 }
 
 export function buildPickerGroups({
@@ -53,11 +68,13 @@ export function buildPickerGroups({
     groups.push({ name: OWN_GROUP_NAME, itemNames: shownOwnNames });
   }
 
-  masterList.categories.forEach(category => {
+  groupNamesInOrder(masterList).forEach(groupName => {
     const itemNames = withoutRepeatedNames(
-      masterList.items.filter(item => item.categoryId === category.id).map(item => item.name),
+      masterList.items
+        .filter(item => groupNameOf(masterList, item) === groupName)
+        .map(item => item.name),
     ).filter(isShown);
-    if (itemNames.length > 0) groups.push({ name: category.name, itemNames });
+    if (itemNames.length > 0) groups.push({ name: groupName, itemNames });
   });
 
   const everyName = [...masterNames, ...ownItemNames, ...hiddenNames];

@@ -11,8 +11,8 @@ export function useMasterList(): MasterList {
 
   return useMemo(
     () =>
-      itemsQuery.data && categoriesQuery.data
-        ? { items: itemsQuery.data, categories: categoriesQuery.data }
+      itemsQuery.data
+        ? { items: itemsQuery.data, categories: categoriesQuery.data ?? [] }
         : EMPTY_MASTER_LIST,
     [itemsQuery.data, categoriesQuery.data],
   );

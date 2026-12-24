@@ -32,6 +32,34 @@ describe('buildPickerGroups', () => {
     expect(groups[1].itemNames).toEqual(['Coffee beans', 'Rice']);
   });
 
+  it('still shows items whose category id matches nothing, under their category name', () => {
+    const { groups } = build({
+      masterList: {
+        categories: [{ id: 'abc123', name: 'Pantry', order: 0 }],
+        items: [
+          { id: 'rice', name: 'Rice', category: 'pantry', categoryId: 'pantry' },
+          { id: 'milk', name: 'Milk', category: 'Dairy', categoryId: 'dairy' },
+          { id: 'soap', name: 'Soap', category: '', categoryId: '' },
+        ],
+      },
+    });
+
+    expect(groups).toEqual([
+      { name: 'Pantry', itemNames: ['Rice'] },
+      { name: 'Dairy', itemNames: ['Milk'] },
+      { name: 'Everything else', itemNames: ['Soap'] },
+    ]);
+  });
+
+  it('shows the items even when no categories arrived', () => {
+    const { groups } = build({
+      query: 'mil',
+      masterList: { categories: [], items: MASTER_LIST.items },
+    });
+
+    expect(groups).toEqual([{ name: 'Dairy and fridge', itemNames: ['Milk'] }]);
+  });
+
   it('hides what is already there and filters by what was typed', () => {
     const { groups } = build({ query: 'ri', hiddenNames: ['Milk'] });
 
