@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useRouter } from 'expo-router';
 
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { TextScalePreview } from '@/library/design/components/foundation/TextScalePreview';
 import { ChipPicker } from '@/library/design/components/inputs/ChipPicker';
 import { HeaderPill } from '@/library/design/components/navigation/HeaderPill';
@@ -39,7 +39,7 @@ export function GalleryScreen() {
   const Section = SECTIONS[settings.section];
 
   return (
-    <Screen
+    <Page
       surface={settings.surface}
       header={
         <ScreenHeader
@@ -60,7 +60,7 @@ export function GalleryScreen() {
           <Section componentState={settings.componentState} />
         </TextScalePreview>
       </View>
-    </Screen>
+    </Page>
   );
 }
 

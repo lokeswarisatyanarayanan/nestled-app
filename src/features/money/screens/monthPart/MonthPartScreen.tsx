@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { ChipPicker } from '@/library/design/components/inputs/ChipPicker';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
@@ -13,7 +13,7 @@ export function MonthPartScreen() {
   const part = useMonthPartScreen();
 
   return (
-    <Screen
+    <Page
       header={<ScreenHeader title={part.title} back={{ label: 'Back', onPress: part.goBack }} />}
       mainButton={
         <>
@@ -42,6 +42,6 @@ export function MonthPartScreen() {
       />
       <ChipPicker groups={part.whoGroups} onToggle={part.chooseWho} />
       <Paragraph text="So nobody has to ask. Bills are still split how you like." />
-    </Screen>
+    </Page>
   );
 }

@@ -3,7 +3,7 @@ import React from 'react';
 import { TapeNote } from '@/features/notes';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { useSurface } from '@/library/design/surface/useSurface';
@@ -15,7 +15,7 @@ export function FirstTimeScreen() {
   const surface = useSurface();
 
   return (
-    <Screen
+    <Page
       header={<ScreenHeader title="You are in" />}
       mainButton={
         <>
@@ -35,6 +35,6 @@ export function FirstTimeScreen() {
           {screen.advice}
         </NestledText>
       </Stack>
-    </Screen>
+    </Page>
   );
 }

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DeckKeys } from '@/library/design/components/actions/DeckKeys';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { surfaceColors } from '@/library/design/theme/colors';
 import { layout } from '@/library/design/theme/constants';
@@ -19,7 +19,7 @@ export function TourScreen() {
   const tour = useTourScreen();
 
   return (
-    <Screen
+    <Page
       mainButton={
         <DeckKeys
           keys={[
@@ -66,7 +66,7 @@ export function TourScreen() {
           {tour.message}
         </NestledText>
       </View>
-    </Screen>
+    </Page>
   );
 }
 

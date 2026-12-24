@@ -5,7 +5,7 @@ import { Redirect } from 'expo-router';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { HouseLoaderScreen } from '@/library/design/components/feedback/HouseLoaderScreen';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { CodeField } from '@/library/design/components/inputs/CodeField';
@@ -37,7 +37,7 @@ export function HouseScreen() {
   }
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title="Is there already a house?"
@@ -84,6 +84,6 @@ export function HouseScreen() {
           onPress={house.findHouse}
         />
       </Stack>
-    </Screen>
+    </Page>
   );
 }

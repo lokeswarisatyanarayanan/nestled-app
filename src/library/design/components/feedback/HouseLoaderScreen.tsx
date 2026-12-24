@@ -2,21 +2,21 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { HouseLoader } from './HouseLoader';
-import { Screen } from '../foundation/Screen';
+import { Page } from '../foundation/Page';
 
 const LOADER_TOP_GAP = 130;
 
-interface HouseLoaderScreenProps {
+interface HouseLoaderPageProps {
   message: string;
 }
 
-export function HouseLoaderScreen({ message }: HouseLoaderScreenProps) {
+export function HouseLoaderScreen({ message }: HouseLoaderPageProps) {
   return (
-    <Screen scrolls={false}>
+    <Page scrolls={false}>
       <View style={styles.loader}>
         <HouseLoader message={message} />
       </View>
-    </Screen>
+    </Page>
   );
 }
 

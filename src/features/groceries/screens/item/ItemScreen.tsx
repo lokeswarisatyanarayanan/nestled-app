@@ -2,7 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { QuantityStepper } from '@/library/design/components/inputs/QuantityStepper';
@@ -18,19 +18,19 @@ export function ItemScreen() {
 
   if (!item.isOnList) {
     return (
-      <Screen
+      <Page
         header={<ScreenHeader title={item.title} back={{ label: 'List', onPress: item.goBack }} />}
         mainButton={<NestledButton label="Done" onPress={item.goBack} />}
       >
         {item.isLoading ? null : (
           <NestledText variant="body">This is not on the list any more.</NestledText>
         )}
-      </Screen>
+      </Page>
     );
   }
 
   return (
-    <Screen
+    <Page
       header={<ScreenHeader title={item.title} back={{ label: 'List', onPress: item.goBack }} />}
       mainButton={
         <>
@@ -68,6 +68,6 @@ export function ItemScreen() {
           onChange={item.setLevel}
         />
       </Stack>
-    </Screen>
+    </Page>
   );
 }

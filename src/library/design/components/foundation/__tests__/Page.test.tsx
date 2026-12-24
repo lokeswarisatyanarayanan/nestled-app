@@ -4,7 +4,7 @@ import { AccessibilityInfo, Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { hideMessage, showMessage } from '../../feedback/messageStore';
-import { Screen } from '../Screen';
+import { Page } from '../Page';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }),
@@ -16,7 +16,7 @@ function textOrder(): string[] {
     .map(node => String(node.props.children));
 }
 
-describe('Screen', () => {
+describe('Page', () => {
   beforeEach(() => {
     jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => undefined);
   });
@@ -28,13 +28,13 @@ describe('Screen', () => {
 
   it('puts the five parts in order, with the message above the main button', async () => {
     await render(
-      <Screen
+      <Page
         header={<Text>Header</Text>}
         mainButton={<Text>Main button</Text>}
         tabs={<Text>Tabs</Text>}
       >
         <Text>Content</Text>
-      </Screen>,
+      </Page>,
     );
     await act(async () => showMessage({ text: 'Curd is on the list' }));
 
@@ -51,9 +51,9 @@ describe('Screen', () => {
     const onUndo = jest.fn();
     showMessage({ text: 'Curd is on the list', onUndo });
     await render(
-      <Screen>
+      <Page>
         <Text>Content</Text>
-      </Screen>,
+      </Page>,
     );
 
     expect(screen.getByText('Curd is on the list')).toBeTruthy();
@@ -65,9 +65,9 @@ describe('Screen', () => {
 
   it('shows a server failure without a tick or undo', async () => {
     await render(
-      <Screen>
+      <Page>
         <Text>Content</Text>
-      </Screen>,
+      </Page>,
     );
     await act(async () => showMessage({ text: 'That did not save. Try again.', tone: 'failed' }));
 

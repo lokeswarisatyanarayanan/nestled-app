@@ -2,7 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
@@ -16,7 +16,7 @@ export function MonthScreen() {
   const month = useMonthScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title={month.isSettingUp ? 'What does a month cost?' : 'Your month'}
@@ -55,6 +55,6 @@ export function MonthScreen() {
       </Stack>
       {month.note?.isError ? <ErrorNote text={month.note.text} /> : null}
       {month.note && !month.note.isError ? <Paragraph text={month.note.text} /> : null}
-    </Screen>
+    </Page>
   );
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
 import { usePickScreen } from './usePickScreen';
@@ -11,7 +11,7 @@ export function PickScreen() {
   const pick = usePickScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title="What do you two usually buy?"
@@ -23,6 +23,6 @@ export function PickScreen() {
       mainButton={<NestledButton label="Open the house" onPress={pick.openHouse} />}
     >
       <ItemPickerFields picker={pick.picker} alreadyThereText="is already picked." />
-    </Screen>
+    </Page>
   );
 }

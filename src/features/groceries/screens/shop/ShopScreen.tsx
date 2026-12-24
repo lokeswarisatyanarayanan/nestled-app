@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
@@ -14,7 +14,7 @@ export function ShopScreen() {
   const shop = useShopScreen();
 
   return (
-    <Screen
+    <Page
       surface="ink"
       contentStartsWith={shop.startsWithRows ? 'rows' : 'part'}
       header={
@@ -58,6 +58,6 @@ export function ShopScreen() {
           ))}
         </View>
       ) : null}
-    </Screen>
+    </Page>
   );
 }

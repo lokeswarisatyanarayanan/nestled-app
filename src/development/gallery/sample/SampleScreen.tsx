@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { TextScalePreview } from '@/library/design/components/foundation/TextScalePreview';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { TabBar } from '@/library/design/components/navigation/TabBar';
@@ -21,7 +21,7 @@ export function SampleScreen() {
 
   return (
     <TextScalePreview scale={textScale}>
-      <Screen
+      <Page
         surface={surface}
         header={
           <ScreenHeader
@@ -61,7 +61,7 @@ export function SampleScreen() {
             />
           ))}
         </View>
-      </Screen>
+      </Page>
     </TextScalePreview>
   );
 }

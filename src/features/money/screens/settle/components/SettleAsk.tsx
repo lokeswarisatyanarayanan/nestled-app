@@ -2,7 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
@@ -28,7 +28,7 @@ export function SettleAsk({
   onCancel,
 }: SettleAskProps) {
   return (
-    <Screen
+    <Page
       header={<ScreenHeader title="Settle up" back={{ label: 'Cancel', onPress: onCancel }} />}
       mainButton={<NestledButton label={buttonLabel} onPress={onStart} />}
     >
@@ -36,6 +36,6 @@ export function SettleAsk({
         <MessageBox title={boxTitle} number={amount} text={boxText} tone="soft" />
         <Paragraph text={paragraph} />
       </Stack>
-    </Screen>
+    </Page>
   );
 }

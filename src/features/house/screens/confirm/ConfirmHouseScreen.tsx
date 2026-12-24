@@ -5,7 +5,7 @@ import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
@@ -18,7 +18,7 @@ export function ConfirmHouseScreen() {
   const canJoin = !confirm.isLoading && !confirm.errorText;
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title="Is this the right house?"
@@ -45,6 +45,6 @@ export function ConfirmHouseScreen() {
           </NestledText>
         </Stack>
       ) : null}
-    </Screen>
+    </Page>
   );
 }

@@ -3,7 +3,7 @@ import React from 'react';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { surfaceColors } from '@/library/design/theme/colors';
 
@@ -19,7 +19,7 @@ export function FinishShopScreen() {
   const screen = useFinishShopScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title={screen.title}
@@ -39,6 +39,6 @@ export function FinishShopScreen() {
           <CostField value={screen.cost} onChangeText={screen.setCost} line={screen.costLine} />
         </>
       )}
-    </Screen>
+    </Page>
   );
 }

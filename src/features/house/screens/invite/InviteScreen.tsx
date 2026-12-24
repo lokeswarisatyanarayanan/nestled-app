@@ -3,7 +3,7 @@ import React from 'react';
 import { ButtonRow } from '@/library/design/components/actions/ButtonRow';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
@@ -14,7 +14,7 @@ export function InviteScreen() {
   const invite = useInviteScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title={invite.isFull ? 'You are both in' : 'Nestled is no use alone'}
@@ -67,6 +67,6 @@ export function InviteScreen() {
           />
         </Stack>
       )}
-    </Screen>
+    </Page>
   );
 }

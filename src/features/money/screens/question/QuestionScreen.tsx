@@ -2,7 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
@@ -15,7 +15,7 @@ export function QuestionScreen() {
 
   if (question.isMissing) {
     return (
-      <Screen
+      <Page
         header={
           <ScreenHeader
             title="That line is gone"
@@ -24,12 +24,12 @@ export function QuestionScreen() {
         }
       >
         <Paragraph text="It may have been taken back by one of you." />
-      </Screen>
+      </Page>
     );
   }
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title={question.title}
@@ -53,6 +53,6 @@ export function QuestionScreen() {
         />
         <Paragraph text={question.paragraph} />
       </Stack>
-    </Screen>
+    </Page>
   );
 }

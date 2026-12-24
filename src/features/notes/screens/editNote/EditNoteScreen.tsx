@@ -2,7 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { surfaceColors } from '@/library/design/theme/colors';
@@ -14,7 +14,7 @@ export function EditNoteScreen() {
   const screen = useEditNoteScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader title="Edit your note" back={{ label: 'Cancel', onPress: screen.cancel }} />
       }
@@ -36,6 +36,6 @@ export function EditNoteScreen() {
           {screen.lettersLeft}
         </NestledText>
       </Stack>
-    </Screen>
+    </Page>
   );
 }

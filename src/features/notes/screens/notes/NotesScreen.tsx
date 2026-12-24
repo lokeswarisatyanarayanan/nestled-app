@@ -4,7 +4,7 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { useSurface } from '@/library/design/surface/useSurface';
@@ -25,14 +25,14 @@ export interface NoteOffer {
   onPress: () => void;
 }
 
-interface NotesScreenProps {
+interface NotesPageProps {
   offer?: NoteOffer | null;
 }
 
 function NotesContent({
   notes,
   offer,
-}: NotesScreenProps & { notes: ReturnType<typeof useNotesScreen> }) {
+}: NotesPageProps & { notes: ReturnType<typeof useNotesScreen> }) {
   const surface = useSurface();
 
   if (notes.hasFailed) {
@@ -80,17 +80,17 @@ function NotesContent({
   );
 }
 
-export function NotesScreen({ offer = null }: NotesScreenProps) {
+export function NotesScreen({ offer = null }: NotesPageProps) {
   const notes = useNotesScreen();
 
   return (
-    <Screen
+    <Page
       hasTabBarBelow
       contentStartsWith="note"
       header={<ScreenHeader screenName="Notes" />}
       mainButton={<NestledButton label="Write a note" onPress={notes.writeNote} />}
     >
       <NotesContent notes={notes} offer={offer} />
-    </Screen>
+    </Page>
   );
 }

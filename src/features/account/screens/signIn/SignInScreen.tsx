@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
@@ -12,7 +12,7 @@ export function SignInScreen() {
   const form = useSignInScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title={form.copy.title}
@@ -82,6 +82,6 @@ export function SignInScreen() {
           <NestledButton label="Forgot password" variant="link" onPress={form.sendReset} />
         )}
       </Stack>
-    </Screen>
+    </Page>
   );
 }

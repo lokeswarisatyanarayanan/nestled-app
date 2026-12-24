@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
@@ -14,7 +14,7 @@ export function SettingsScreen() {
   const settings = useSettingsScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader title="Your house" back={{ label: 'Back', onPress: settings.goBack }} />
       }
@@ -56,6 +56,6 @@ export function SettingsScreen() {
           <ListRow key={key} {...person} />
         ))}
       </Stack>
-    </Screen>
+    </Page>
   );
 }

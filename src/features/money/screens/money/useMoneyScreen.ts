@@ -23,7 +23,7 @@ import { useMoneyQueries } from '../../query/useMoneyQueries';
 const CURRENT_MONTH_INDEX = MONTHS_SHOWN - 1;
 const BILL_ROUTE = '/bill' as Href;
 const SETTLE_ROUTE = '/settle' as Href;
-const MONTH_ROUTE = '/month' as Href;
+const MONTH_ROUTE = '/(tabs)/money/month' as Href;
 
 export function useMoneyScreen() {
   const router = useRouter();

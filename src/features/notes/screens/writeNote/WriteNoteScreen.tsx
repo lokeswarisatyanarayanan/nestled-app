@@ -2,7 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { useSurface } from '@/library/design/surface/useSurface';
@@ -10,7 +10,7 @@ import { useSurface } from '@/library/design/surface/useSurface';
 import { useWriteNoteScreen } from './useWriteNoteScreen';
 import { TapeNote } from '../../components/TapeNote';
 
-interface WriteNoteScreenProps {
+interface WriteNotePageProps {
   renderBelowNote?: (draft: string) => React.ReactNode;
 }
 
@@ -24,11 +24,11 @@ function LettersLeft({ text }: { text: string }) {
   );
 }
 
-export function WriteNoteScreen({ renderBelowNote }: WriteNoteScreenProps) {
+export function WriteNoteScreen({ renderBelowNote }: WriteNotePageProps) {
   const screen = useWriteNoteScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader title="Write a note" back={{ label: 'Cancel', onPress: screen.cancel }} />
       }
@@ -39,6 +39,6 @@ export function WriteNoteScreen({ renderBelowNote }: WriteNoteScreenProps) {
         <LettersLeft text={screen.lettersLeft} />
       </Stack>
       {renderBelowNote?.(screen.draft)}
-    </Screen>
+    </Page>
   );
 }

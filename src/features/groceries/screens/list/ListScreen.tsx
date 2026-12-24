@@ -2,7 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { HeaderPill } from '@/library/design/components/navigation/HeaderPill';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { layout } from '@/library/design/theme/constants';
@@ -26,14 +26,14 @@ export function ListScreen() {
 
   if (list.isLoading) {
     return (
-      <Screen hasTabBarBelow header={<ScreenHeader screenName="List" />}>
+      <Page hasTabBarBelow header={<ScreenHeader screenName="List" />}>
         <ChromeSkeletonList shapes={LOADING_SHAPES} accessibilityLabel="Loading the list" />
-      </Screen>
+      </Page>
     );
   }
 
   return (
-    <Screen
+    <Page
       hasTabBarBelow
       header={
         <ScreenHeader
@@ -63,6 +63,6 @@ export function ListScreen() {
           onTypingChange={list.setIsTyping}
         />
       </ListBody>
-    </Screen>
+    </Page>
   );
 }

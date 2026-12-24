@@ -3,7 +3,7 @@ import React from 'react';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import type { FaceTone } from '@/library/design/components/foundation/Face';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
@@ -40,7 +40,7 @@ export function SettleAgree({
   onBack,
 }: SettleAgreeProps) {
   return (
-    <Screen
+    <Page
       header={<ScreenHeader title="Settle up" back={{ label: 'Not yet', onPress: onBack }} />}
       mainButton={<NestledButton label={buttonLabel} onPress={onAgree} />}
     >
@@ -54,6 +54,6 @@ export function SettleAgree({
         </Stack>
         <Paragraph text="Tap a line if a number looks wrong." />
       </Stack>
-    </Screen>
+    </Page>
   );
 }

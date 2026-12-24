@@ -20,7 +20,7 @@ const CONTENT_TOP: Record<ContentStart, number> = {
   note: layout.headerToContent,
 };
 
-export interface ScreenProps {
+export interface PageProps {
   children: React.ReactNode;
   surface?: SurfaceName;
   header?: React.ReactNode;
@@ -32,7 +32,7 @@ export interface ScreenProps {
   contentStartsWith?: ContentStart;
 }
 
-export function Screen({
+export function Page({
   children,
   surface = 'paper',
   header,
@@ -42,7 +42,7 @@ export function Screen({
   scrolls = true,
   hasTabBarBelow = false,
   contentStartsWith = 'part',
-}: ScreenProps) {
+}: PageProps) {
   const insets = useSafeAreaInsets();
   const surfaceColor = surfaceColors[surface];
   const buttons = mainButton ?? footer;

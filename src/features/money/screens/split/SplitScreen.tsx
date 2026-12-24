@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { ChipPicker } from '@/library/design/components/inputs/ChipPicker';
 import { ChoiceList } from '@/library/design/components/inputs/ChoiceList';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
@@ -13,7 +13,7 @@ export function SplitScreen() {
   const split = useSplitScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title="How is this split?"
@@ -41,6 +41,6 @@ export function SplitScreen() {
       {split.partGroups.length > 0 ? (
         <ChipPicker groups={split.partGroups} onToggle={split.choosePart} />
       ) : null}
-    </Screen>
+    </Page>
   );
 }

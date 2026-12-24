@@ -17,7 +17,7 @@ import { paiseFromRupeeTyping, rupeeTypingOf } from '../../domain/rupeeTyping';
 import { useMoneyQueries } from '../../query/useMoneyQueries';
 import { useMonthPlanMutations } from '../../query/useMonthPlanMutations';
 
-const MONTH_ROUTE = '/month' as Href;
+const MONTH_ROUTE = '/(tabs)/money/month' as Href;
 
 export function useMonthPartScreen() {
   const router = useRouter();

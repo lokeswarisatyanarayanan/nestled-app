@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 
@@ -10,7 +10,7 @@ export function DevelopmentPanelScreen() {
   const panel = useDevelopmentPanelScreen();
 
   return (
-    <Screen
+    <Page
       header={<ScreenHeader title="Development" back={{ label: 'Back', onPress: panel.goBack }} />}
     >
       {panel.rows.map(row => (
@@ -23,6 +23,6 @@ export function DevelopmentPanelScreen() {
           onPress={row.onPress}
         />
       ))}
-    </Screen>
+    </Page>
   );
 }

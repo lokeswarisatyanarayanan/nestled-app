@@ -3,7 +3,7 @@ import React from 'react';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
@@ -54,7 +54,7 @@ export function MoneyScreen() {
   const { owesBox } = money;
 
   return (
-    <Screen
+    <Page
       hasTabBarBelow
       header={
         <ScreenHeader
@@ -113,6 +113,6 @@ export function MoneyScreen() {
           </Stack>
         </>
       ) : null}
-    </Screen>
+    </Page>
   );
 }

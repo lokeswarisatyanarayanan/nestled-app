@@ -3,7 +3,7 @@ import React from 'react';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { HeaderButton } from '@/library/design/components/navigation/HeaderButton';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
@@ -57,7 +57,7 @@ export function BoardScreen() {
   const board = useBoardScreen();
 
   return (
-    <Screen
+    <Page
       hasTabBarBelow
       header={
         <ScreenHeader
@@ -75,6 +75,6 @@ export function BoardScreen() {
       }
     >
       <BoardContent board={board} />
-    </Screen>
+    </Page>
   );
 }

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
 import { SettleAgree } from './components/SettleAgree';
@@ -23,7 +23,7 @@ export function SettleScreen() {
   }
 
   return (
-    <Screen
+    <Page
       header={<ScreenHeader title="Settle up" back={{ label: 'Back', onPress: settle.goBack }} />}
     >
       {settle.isLoading ? (
@@ -31,6 +31,6 @@ export function SettleScreen() {
       ) : (
         <Paragraph text="There is nothing to settle right now." />
       )}
-    </Screen>
+    </Page>
   );
 }

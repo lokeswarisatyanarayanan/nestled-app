@@ -5,7 +5,7 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Screen } from '@/library/design/components/foundation/Screen';
+import { Page } from '@/library/design/components/foundation/Page';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { layout } from '@/library/design/theme/constants';
@@ -21,7 +21,7 @@ export function KitchenScreen() {
   const kitchen = useKitchenScreen();
 
   return (
-    <Screen
+    <Page
       header={
         <ScreenHeader
           title="Running out?"
@@ -64,6 +64,6 @@ export function KitchenScreen() {
           ))}
         </View>
       ) : null}
-    </Screen>
+    </Page>
   );
 }
