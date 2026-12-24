@@ -4,6 +4,7 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
 import { Page } from '@/library/design/components/foundation/Page';
+import { Section } from '@/library/design/components/foundation/Section';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
@@ -55,7 +56,6 @@ export function MoneyScreen() {
 
   return (
     <Page
-      hasTabBarBelow
       header={
         <ScreenHeader
           title={money.monthName}
@@ -98,11 +98,11 @@ export function MoneyScreen() {
               />
             ) : null}
             {money.rows.length > 0 ? (
-              <Stack gap="none">
+              <Section>
                 {money.rows.map(({ key, ...row }) => (
                   <ListRow key={key} {...row} showsMore={money.isCurrentMonth} />
                 ))}
-              </Stack>
+              </Section>
             ) : null}
             {money.isCurrentMonth && money.rows.length === 0 ? (
               <Paragraph text="Nothing logged yet. Finish a shop or log a bill." />

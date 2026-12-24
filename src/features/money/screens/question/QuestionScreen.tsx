@@ -2,10 +2,9 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
-import { Page } from '@/library/design/components/foundation/Page';
+import { Sheet } from '@/library/design/components/foundation/Sheet';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
-import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
 import { useQuestionScreen } from './useQuestionScreen';
 import { Paragraph } from '../../components/Paragraph';
@@ -15,28 +14,18 @@ export function QuestionScreen() {
 
   if (question.isMissing) {
     return (
-      <Page
-        header={
-          <ScreenHeader
-            title="That line is gone"
-            back={{ label: 'Back', onPress: question.goBack }}
-          />
-        }
-      >
+      <Sheet title="That line is gone" leaveWord="Back" onLeave={question.goBack}>
         <Paragraph text="It may have been taken back by one of you." />
-      </Page>
+      </Sheet>
     );
   }
 
   return (
-    <Page
-      header={
-        <ScreenHeader
-          title={question.title}
-          subtitle={question.subtitle}
-          back={{ label: 'Back', onPress: question.goBack }}
-        />
-      }
+    <Sheet
+      title={question.title}
+      subtitle={question.subtitle}
+      onLeave={question.goBack}
+      hasTyped={question.comment.trim() !== ''}
       mainButton={<NestledButton label={question.sendLabel} onPress={question.send} />}
     >
       {question.questionBefore ? (
@@ -53,6 +42,6 @@ export function QuestionScreen() {
         />
         <Paragraph text={question.paragraph} />
       </Stack>
-    </Page>
+    </Sheet>
   );
 }

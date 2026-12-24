@@ -3,10 +3,9 @@ import React from 'react';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import type { FaceTone } from '@/library/design/components/foundation/Face';
-import { Page } from '@/library/design/components/foundation/Page';
-import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
+import { Section } from '@/library/design/components/foundation/Section';
+import { Sheet } from '@/library/design/components/foundation/Sheet';
 import { Stack } from '@/library/design/components/foundation/Stack';
-import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 
 import { Paragraph } from '../../../components/Paragraph';
@@ -40,20 +39,22 @@ export function SettleAgree({
   onBack,
 }: SettleAgreeProps) {
   return (
-    <Page
-      header={<ScreenHeader title="Settle up" back={{ label: 'Not yet', onPress: onBack }} />}
+    <Sheet
+      title="Settle up"
+      leaveWord="Not yet"
+      onLeave={onBack}
+      fillsThePage
       mainButton={<NestledButton label={buttonLabel} onPress={onAgree} />}
     >
       <MessageBox title={boxTitle} number={amount} text={boxText} tone="soft" />
       <Stack gap="nextToEachOther">
-        <Stack gap="none">
-          <SectionHeading text="What is in it" />
+        <Section title="What is in it">
           {rows.map(({ key, ...row }) => (
             <ListRow key={key} {...row} showsMore />
           ))}
-        </Stack>
+        </Section>
         <Paragraph text="Tap a line if a number looks wrong." />
       </Stack>
-    </Page>
+    </Sheet>
   );
 }

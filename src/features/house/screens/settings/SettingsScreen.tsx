@@ -2,8 +2,7 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { Page } from '@/library/design/components/foundation/Page';
-import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
-import { Stack } from '@/library/design/components/foundation/Stack';
+import { Section } from '@/library/design/components/foundation/Section';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
@@ -45,17 +44,16 @@ export function SettingsScreen() {
         returnKeyType="done"
         maxLength={24}
       />
-      <Stack gap="none">
-        {settings.switches.map(({ key, ...row }) => (
-          <ListRow key={key} {...row} />
-        ))}
-      </Stack>
-      <Stack gap="none">
-        <SectionHeading text="Who lives here" />
+      <Section title="Who lives here">
         {settings.people.map(({ key, ...person }) => (
           <ListRow key={key} {...person} />
         ))}
-      </Stack>
+      </Section>
+      <Section title="This phone">
+        {settings.switches.map(({ key, ...row }) => (
+          <ListRow key={key} {...row} />
+        ))}
+      </Section>
     </Page>
   );
 }

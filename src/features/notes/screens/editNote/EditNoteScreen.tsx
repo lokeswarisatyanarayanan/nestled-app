@@ -2,9 +2,8 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Page } from '@/library/design/components/foundation/Page';
+import { Sheet } from '@/library/design/components/foundation/Sheet';
 import { Stack } from '@/library/design/components/foundation/Stack';
-import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { surfaceColors } from '@/library/design/theme/colors';
 
 import { useEditNoteScreen } from './useEditNoteScreen';
@@ -14,10 +13,11 @@ export function EditNoteScreen() {
   const screen = useEditNoteScreen();
 
   return (
-    <Page
-      header={
-        <ScreenHeader title="Edit your note" back={{ label: 'Cancel', onPress: screen.cancel }} />
-      }
+    <Sheet
+      title="Edit your note"
+      onLeave={screen.cancel}
+      hasTyped={screen.hasTyped}
+      fillsThePage
       mainButton={
         <>
           <NestledButton label="Save changes" disabled={!screen.canChange} onPress={screen.save} />
@@ -36,6 +36,6 @@ export function EditNoteScreen() {
           {screen.lettersLeft}
         </NestledText>
       </Stack>
-    </Page>
+    </Sheet>
   );
 }

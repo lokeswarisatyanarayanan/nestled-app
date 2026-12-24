@@ -149,6 +149,7 @@ export const colors = {
   },
   disabledText: palette.disabledInk,
   behindSheet: palette.behindSheet,
+  sheetDim: palette.inkOverlay,
   grabber: palette.grabber,
   segment: { track: palette.card, chosen: palette.label },
   deckLip: palette.deckLip,

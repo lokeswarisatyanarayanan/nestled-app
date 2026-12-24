@@ -1,9 +1,8 @@
 import React from 'react';
-import { View } from 'react-native';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { Page } from '@/library/design/components/foundation/Page';
-import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
+import { Section } from '@/library/design/components/foundation/Section';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
 import { ShopRow } from './components/ShopRow';
@@ -16,7 +15,7 @@ export function ShopScreen() {
   return (
     <Page
       surface="ink"
-      contentStartsWith={shop.startsWithRows ? 'rows' : 'part'}
+      contentStartsWith="part"
       header={
         <ScreenHeader
           title={shop.title}
@@ -29,7 +28,7 @@ export function ShopScreen() {
       mainButton={<NestledButton label={shop.finishLabel} variant="light" onPress={shop.finish} />}
     >
       {shop.startsWithRows ? (
-        <View>
+        <Section>
           {shop.leftRows.map(row => (
             <ShopRow
               key={row.id}
@@ -40,12 +39,11 @@ export function ShopScreen() {
               onToggle={row.toggle}
             />
           ))}
-        </View>
+        </Section>
       ) : null}
       <AddToListField startsPicked toastAboveButtons={1} onTypingChange={shop.setIsTyping} />
       {!shop.isTyping && shop.hasBought ? (
-        <View>
-          <SectionHeading text={shop.trolleyHeading} />
+        <Section title={shop.trolleyHeading}>
           {shop.trolleyRows.map(row => (
             <ShopRow
               key={row.id}
@@ -56,7 +54,7 @@ export function ShopScreen() {
               onToggle={row.toggle}
             />
           ))}
-        </View>
+        </Section>
       ) : null}
     </Page>
   );

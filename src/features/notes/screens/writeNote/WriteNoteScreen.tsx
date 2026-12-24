@@ -2,9 +2,8 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
-import { Page } from '@/library/design/components/foundation/Page';
+import { Sheet } from '@/library/design/components/foundation/Sheet';
 import { Stack } from '@/library/design/components/foundation/Stack';
-import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { useSurface } from '@/library/design/surface/useSurface';
 
 import { useWriteNoteScreen } from './useWriteNoteScreen';
@@ -28,10 +27,11 @@ export function WriteNoteScreen({ renderBelowNote }: WriteNotePageProps) {
   const screen = useWriteNoteScreen();
 
   return (
-    <Page
-      header={
-        <ScreenHeader title="Write a note" back={{ label: 'Cancel', onPress: screen.cancel }} />
-      }
+    <Sheet
+      title="Write a note"
+      onLeave={screen.cancel}
+      hasTyped={screen.draft.trim() !== ''}
+      fillsThePage
       mainButton={<NestledButton label="Post it" onPress={screen.post} />}
     >
       <Stack gap="nextToEachOther">
@@ -39,6 +39,6 @@ export function WriteNoteScreen({ renderBelowNote }: WriteNotePageProps) {
         <LettersLeft text={screen.lettersLeft} />
       </Stack>
       {renderBelowNote?.(screen.draft)}
-    </Page>
+    </Sheet>
   );
 }

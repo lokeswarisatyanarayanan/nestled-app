@@ -1,7 +1,6 @@
 import React from 'react';
 
-import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
-import { Stack } from '@/library/design/components/foundation/Stack';
+import { Section } from '@/library/design/components/foundation/Section';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 
 import type { EarlierNoteRow } from '../notesView';
@@ -15,8 +14,7 @@ export function EarlierNotes({ rows, onOpen }: EarlierNotesProps) {
   if (rows.length === 0) return null;
 
   return (
-    <Stack gap="none">
-      <SectionHeading text="Earlier" />
+    <Section title="Earlier">
       {rows.map(row => (
         <ListRow
           key={row.key}
@@ -28,6 +26,6 @@ export function EarlierNotes({ rows, onOpen }: EarlierNotesProps) {
           onPress={row.canChange ? () => onOpen(row.key) : undefined}
         />
       ))}
-    </Stack>
+    </Section>
   );
 }

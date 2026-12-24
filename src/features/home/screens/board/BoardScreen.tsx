@@ -58,7 +58,6 @@ export function BoardScreen() {
 
   return (
     <Page
-      hasTabBarBelow
       header={
         <ScreenHeader
           screenName="Home"

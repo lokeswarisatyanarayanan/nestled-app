@@ -17,7 +17,7 @@ export function CostField({ value, onChangeText, line }: CostFieldProps) {
   return (
     <Stack gap="together">
       <NestledTextInput
-        label="What did it cost? (optional)"
+        label="What did it cost? Optional"
         value={value === '' ? '' : `₹${value}`}
         onChangeText={onChangeText}
         placeholder="₹ from the bill"

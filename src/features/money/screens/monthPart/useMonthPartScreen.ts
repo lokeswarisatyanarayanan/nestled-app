@@ -81,14 +81,11 @@ export function useMonthPartScreen() {
         showToast.success({
           title: `${saved.name} removed`,
           onUndo: () => setParts(parts),
-          footerButtons: 1,
         });
       }
       leave();
     },
-    goBack: () => {
-      save();
-      leave();
-    },
+    hasTyped: hasChanges,
+    cancel: leave,
   };
 }

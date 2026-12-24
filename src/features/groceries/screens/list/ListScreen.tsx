@@ -26,7 +26,7 @@ export function ListScreen() {
 
   if (list.isLoading) {
     return (
-      <Page hasTabBarBelow header={<ScreenHeader screenName="List" />}>
+      <Page header={<ScreenHeader screenName="List" />}>
         <ChromeSkeletonList shapes={LOADING_SHAPES} accessibilityLabel="Loading the list" />
       </Page>
     );
@@ -34,7 +34,6 @@ export function ListScreen() {
 
   return (
     <Page
-      hasTabBarBelow
       header={
         <ScreenHeader
           title={list.title}

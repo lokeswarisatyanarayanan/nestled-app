@@ -7,17 +7,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FooterButtons } from './FooterButtons';
 import { PaperBackground } from './PaperBackground';
+import { useHasTabsBelow } from './TabsBelow';
 import { SurfaceProvider } from '../../surface/SurfaceProvider';
 import { surfaceColors, type SurfaceName } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { ScreenMessage } from '../feedback/ScreenMessage';
 
-export type ContentStart = 'part' | 'rows' | 'note';
+export type ContentStart = 'part' | 'rows' | 'section';
 
 const CONTENT_TOP: Record<ContentStart, number> = {
   part: layout.headerToContent,
   rows: layout.headerToContentWhenRows,
-  note: layout.headerToContent,
+  section: layout.headerToFirstSection,
 };
 
 export interface PageProps {
@@ -28,7 +29,6 @@ export interface PageProps {
   footer?: React.ReactNode;
   tabs?: React.ReactNode;
   scrolls?: boolean;
-  hasTabBarBelow?: boolean;
   contentStartsWith?: ContentStart;
 }
 
@@ -40,13 +40,13 @@ export function Page({
   footer,
   tabs,
   scrolls = true,
-  hasTabBarBelow = false,
   contentStartsWith = 'part',
 }: PageProps) {
   const insets = useSafeAreaInsets();
   const surfaceColor = surfaceColors[surface];
   const buttons = mainButton ?? footer;
-  const tabsAreBelow = hasTabBarBelow || Boolean(tabs);
+  const tabsAreInTheLayout = useHasTabsBelow();
+  const tabsAreBelow = tabsAreInTheLayout || Boolean(tabs);
   const bottomInset = tabsAreBelow ? 0 : insets.bottom;
   const buttonsBottom = tabsAreBelow
     ? layout.screen.footerBottomWithTabs
@@ -87,7 +87,7 @@ export function Page({
           </View>
           <ScreenMessage hasMainButtonBelow={Boolean(buttons)} />
           {buttons ? (
-            <View style={[styles.buttons, { paddingBottom: buttonsBottom }]}>
+            <View testID="page-buttons" style={[styles.buttons, { paddingBottom: buttonsBottom }]}>
               <FooterButtons>{buttons}</FooterButtons>
             </View>
           ) : (

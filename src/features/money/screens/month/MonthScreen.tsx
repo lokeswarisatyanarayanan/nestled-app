@@ -3,8 +3,7 @@ import React from 'react';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { ErrorNote } from '@/library/design/components/feedback/ErrorNote';
 import { Page } from '@/library/design/components/foundation/Page';
-import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
-import { Stack } from '@/library/design/components/foundation/Stack';
+import { Section } from '@/library/design/components/foundation/Section';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
@@ -46,13 +45,12 @@ export function MonthScreen() {
         keyboardType="number-pad"
         returnKeyType="done"
       />
-      <Stack gap="none">
-        <SectionHeading text="Where it goes" />
+      <Section title="Where it goes">
         {month.rows.map(({ key, ...row }) => (
           <ListRow key={key} {...row} showsMore />
         ))}
         <ListRow title="Add a part" showsPlus onPress={month.addPart} />
-      </Stack>
+      </Section>
       {month.note?.isError ? <ErrorNote text={month.note.text} /> : null}
       {month.note && !month.note.isError ? <Paragraph text={month.note.text} /> : null}
     </Page>

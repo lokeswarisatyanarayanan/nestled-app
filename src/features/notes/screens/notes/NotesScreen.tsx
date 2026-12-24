@@ -85,8 +85,7 @@ export function NotesScreen({ offer = null }: NotesPageProps) {
 
   return (
     <Page
-      hasTabBarBelow
-      contentStartsWith="note"
+      contentStartsWith="section"
       header={<ScreenHeader screenName="Notes" />}
       mainButton={<NestledButton label="Write a note" onPress={notes.writeNote} />}
     >

@@ -23,13 +23,7 @@ export function ShopRow({ name, quantity, memo, isInTrolley, onToggle }: ShopRow
 
   return (
     <Pressable
-      style={[
-        styles.row,
-        {
-          minHeight: isInTrolley ? layout.row.done : layout.row.large,
-          borderBottomColor: surface.line,
-        },
-      ]}
+      style={[styles.row, { minHeight: isInTrolley ? layout.row.done : layout.row.large }]}
       onPress={() => {
         haptics.medium();
         sounds.tick();
@@ -67,7 +61,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.medium,
     paddingVertical: spacing.small,
-    borderBottomWidth: layout.border.thin,
+    marginHorizontal: -layout.section.cardSides,
+    paddingHorizontal: layout.section.cardSides,
   },
   text: {
     flex: 1,

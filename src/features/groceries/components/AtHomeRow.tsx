@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { LevelButtons, type PressedLevel } from '@/library/design/components/inputs/LevelButtons';
-import { useSurface } from '@/library/design/surface/useSurface';
 import { layout } from '@/library/design/theme/constants';
 import { spacing } from '@/library/design/theme/spacing';
 
@@ -15,10 +14,8 @@ interface AtHomeRowProps {
 }
 
 export function AtHomeRow({ label, itemName, level, onChange }: AtHomeRowProps) {
-  const surface = useSurface();
-
   return (
-    <View style={[styles.row, { borderBottomColor: surface.line }]}>
+    <View style={styles.row}>
       <NestledText variant="rowTitleRegular" style={styles.label}>
         {label}
       </NestledText>
@@ -35,7 +32,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.medium,
     paddingVertical: spacing.small,
-    borderBottomWidth: layout.border.thin,
   },
   label: {
     flex: 1,

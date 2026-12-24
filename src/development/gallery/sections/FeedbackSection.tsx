@@ -8,7 +8,7 @@ import { HouseLoader } from '@/library/design/components/feedback/HouseLoader';
 import { showMessage } from '@/library/design/components/feedback/messageStore';
 import { MessageStrip } from '@/library/design/components/feedback/MessageStrip';
 import { ReelLoader } from '@/library/design/components/feedback/ReelLoader';
-import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
+import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { spacing } from '@/library/design/theme/spacing';
 
 import type { GallerySectionProps } from '../galleryTypes';
@@ -32,7 +32,7 @@ export function FeedbackSection({ componentState }: GallerySectionProps) {
       <HouseLoader message="Opening the house" size={HOUSE_LOADER_SIZE} />
       <ChromeSkeletonList shapes={SKELETON_SHAPES} />
       {componentState === 'error' ? <ErrorNote text="We could not load your list" /> : null}
-      <SectionHeading text="Messages" />
+      <NestledText variant="heading">Messages</NestledText>
       <MessageStrip text="Curd is on the list" onUndo={doNothing} />
       <MessageStrip text="Milk is on the list" />
       <MessageStrip text="That did not save. Try again." tone="failed" />

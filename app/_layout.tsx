@@ -123,6 +123,11 @@ function SessionFromAccountAndHouse({ children }: { children: React.ReactNode })
   return <SessionProvider value={useSessionWithoutWaitingForEver()}>{children}</SessionProvider>;
 }
 
+const SHEET_GROUP_OPTIONS = {
+  presentation: 'transparentModal' as const,
+  animation: 'fade' as const,
+};
+
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const [fontsLoaded] = useFonts({
@@ -152,7 +157,9 @@ export default function RootLayout() {
         <KeyboardProvider>
           {ready ? (
             <SessionFromAccountAndHouse>
-              <Stack screenOptions={{ headerShown: false }} />
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(sheets)" options={SHEET_GROUP_OPTIONS} />
+              </Stack>
             </SessionFromAccountAndHouse>
           ) : (
             <HouseLoaderScreen message={OPENING_MESSAGE} />

@@ -37,6 +37,7 @@ export function useEditNoteScreen() {
     canChange: ownNote !== null,
     lettersLeft: lettersLeftLine(draft),
     cancel: goBack,
+    hasTyped: editedText !== null && editedText !== (ownNote?.text ?? ''),
     save: () => {
       if (!ownNote) return goBack();
       if (draft.trim() === '') {

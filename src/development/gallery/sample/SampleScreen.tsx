@@ -1,11 +1,11 @@
 import React from 'react';
-import { View } from 'react-native';
 
 import { useRouter } from 'expo-router';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import { Page } from '@/library/design/components/foundation/Page';
+import { Section } from '@/library/design/components/foundation/Section';
 import { TextScalePreview } from '@/library/design/components/foundation/TextScalePreview';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { TabBar } from '@/library/design/components/navigation/TabBar';
@@ -48,7 +48,7 @@ export function SampleScreen() {
           title="No signal"
           text="Keep going. It is saved on this phone."
         />
-        <View>
+        <Section>
           {itemNames.map((name, index) => (
             <ListRow
               key={name}
@@ -60,7 +60,7 @@ export function SampleScreen() {
               onPress={doNothing}
             />
           ))}
-        </View>
+        </Section>
       </Page>
     </TextScalePreview>
   );

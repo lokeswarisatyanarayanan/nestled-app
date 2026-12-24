@@ -2,9 +2,8 @@ import React from 'react';
 
 import { ChromeKeypad } from '@/library/design/components/actions/ChromeKeypad';
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
-import { Page } from '@/library/design/components/foundation/Page';
+import { Sheet } from '@/library/design/components/foundation/Sheet';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
-import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 
 import { useBillScreen } from './useBillScreen';
 
@@ -12,8 +11,11 @@ export function BillScreen() {
   const bill = useBillScreen();
 
   return (
-    <Page
-      header={<ScreenHeader title="Log a bill" back={{ label: 'Cancel', onPress: bill.cancel }} />}
+    <Sheet
+      title="Type a bill"
+      onLeave={bill.cancel}
+      hasTyped={bill.hasTyped}
+      fillsThePage
       mainButton={<NestledButton label="Next, split it" onPress={bill.goToSplit} />}
     >
       <NestledTextInput
@@ -32,6 +34,6 @@ export function BillScreen() {
         showsPointKey
         onKeyPress={bill.pressKey}
       />
-    </Page>
+    </Sheet>
   );
 }

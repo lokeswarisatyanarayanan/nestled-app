@@ -67,7 +67,7 @@ export function ListRow({
   const spokenLabel = [title, subtitle, value].filter(Boolean).join(', ');
 
   return (
-    <View style={[styles.row, { minHeight, borderBottomColor: surface.line }]}>
+    <View style={[styles.row, { minHeight }]}>
       <Pressable
         style={[styles.main, { minHeight }]}
         onPress={onPress}
@@ -115,7 +115,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderBottomWidth: layout.border.thin,
+    marginHorizontal: -layout.section.cardSides,
+    paddingHorizontal: layout.section.cardSides,
   },
   main: {
     flex: 1,

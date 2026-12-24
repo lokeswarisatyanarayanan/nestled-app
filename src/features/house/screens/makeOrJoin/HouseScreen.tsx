@@ -6,7 +6,6 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { HouseLoaderScreen } from '@/library/design/components/feedback/HouseLoaderScreen';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { Page } from '@/library/design/components/foundation/Page';
-import { SectionHeading } from '@/library/design/components/foundation/SectionHeading';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { CodeField } from '@/library/design/components/inputs/CodeField';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
@@ -47,7 +46,7 @@ export function HouseScreen() {
     >
       {house.canCreateHouse ? (
         <Stack gap="nextToEachOther">
-          <SectionHeading text="No, start one" />
+          <NestledText variant="heading">No, start one</NestledText>
           <NestledTextInput
             label="Name it"
             value={house.houseName}
@@ -65,7 +64,7 @@ export function HouseScreen() {
         </Stack>
       ) : null}
       <Stack gap="nextToEachOther">
-        <SectionHeading text="Yes, I have a code" />
+        <NestledText variant="heading">Yes, I have a code</NestledText>
         <Stack>
           <CodeField
             label="The code you were sent"

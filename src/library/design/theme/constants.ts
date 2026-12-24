@@ -69,6 +69,7 @@ export const layout = {
     headerHeight: 48,
     sideWord: 76,
     closeAfterDrag: 90,
+    grabberToHeader: 2,
   },
   welcome: {
     redStartsAt: 566,
@@ -202,6 +203,7 @@ export const animation = {
     page: 260,
     addFieldToTop: motion.addFieldToTop,
     sheetUp: motion.sheetUp,
+    sheetDown: 200,
     rowPress: motion.rowPress,
     buttonSink: motion.buttonSink,
     tickHold: motion.tickHold,

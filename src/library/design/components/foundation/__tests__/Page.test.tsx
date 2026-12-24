@@ -5,6 +5,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { hideMessage, showMessage } from '../../feedback/messageStore';
 import { Page } from '../Page';
+import { TabsBelow } from '../TabsBelow';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 47, bottom: 34, left: 0, right: 0 }),
@@ -73,5 +74,31 @@ describe('Page', () => {
 
     expect(screen.getByText('That did not save. Try again.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('keeps its button above the tabs on any page inside the tab layout', async () => {
+    await render(
+      <TabsBelow>
+        <Page mainButton={<Text>Main button</Text>}>
+          <Text>Content</Text>
+        </Page>
+      </TabsBelow>,
+    );
+
+    expect(screen.getByTestId('page-buttons').props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ paddingBottom: 16 })]),
+    );
+  });
+
+  it('keeps clear of the bottom of the phone on a page with no tabs', async () => {
+    await render(
+      <Page mainButton={<Text>Main button</Text>}>
+        <Text>Content</Text>
+      </Page>,
+    );
+
+    expect(screen.getByTestId('page-buttons').props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ paddingBottom: 34 })]),
+    );
   });
 });

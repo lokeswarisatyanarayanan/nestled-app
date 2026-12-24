@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { AddToListField } from '@/features/groceries';
+import { Section } from '@/library/design/components/foundation/Section';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 
@@ -15,18 +16,17 @@ export function BoardList({ addLabel, rows }: BoardListProps) {
   return (
     <Stack gap="together">
       <AddToListField label={addLabel} aboveTabBar />
-      <Stack gap="none">
+      <Section>
         {rows.map(row => (
           <ListRow
             key={row.title}
             title={row.title}
             value={row.value}
-            size="compact"
             showsMore
             onPress={row.onPress}
           />
         ))}
-      </Stack>
+      </Section>
     </Stack>
   );
 }

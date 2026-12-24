@@ -52,6 +52,7 @@ export function useBillScreen() {
       if (mistake === 'amount') setMistake(null);
     },
     goToSplit,
+    hasTyped: title.trim() !== '' || typed !== '',
     cancel: () => router.back(),
   };
 }

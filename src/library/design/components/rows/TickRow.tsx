@@ -56,7 +56,7 @@ export function TickRow({
     <Pressable
       onPress={handlePress}
       disabled={!onToggle}
-      style={[styles.row, { minHeight: layout.row[size], borderBottomColor: surface.line }]}
+      style={[styles.row, { minHeight: layout.row[size] }]}
       accessibilityRole="checkbox"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
       accessibilityHint={accessibilityHint}
@@ -88,7 +88,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.medium,
     paddingVertical: spacing.small,
-    borderBottomWidth: layout.border.thin,
+    marginHorizontal: -layout.section.cardSides,
+    paddingHorizontal: layout.section.cardSides,
   },
   text: {
     flex: 1,
