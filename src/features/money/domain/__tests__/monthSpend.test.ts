@@ -10,6 +10,8 @@ function spent(day: number, amountPaise: number, isUndone = false): MoneyEntry {
     paidById: 'mara',
     owedPaise: amountPaise / 2,
     part: null,
+    boughtAt: null,
+    deliveryFeePaise: 0,
     spentAt: new Date(2026, 5, day, 18, 0, 0),
     question: null,
     isUndone,

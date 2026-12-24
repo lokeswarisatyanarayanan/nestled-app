@@ -20,6 +20,8 @@ function entry(title: string, amountPaise: number, spentAt: Date, isUndone = fal
     paidById: 'mara',
     owedPaise: 0,
     part: null,
+    boughtAt: null,
+    deliveryFeePaise: 0,
     spentAt,
     question: null,
     isUndone,

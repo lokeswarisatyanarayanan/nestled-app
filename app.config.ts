@@ -40,6 +40,14 @@ export default {
       'expo-router',
       'expo-secure-store',
       'expo-font',
+      [
+        'expo-image-picker',
+        {
+          photosPermission: 'Nestled reads the bill you choose, then forgets the picture.',
+          cameraPermission: 'Nestled reads the bill you photograph, then forgets the picture.',
+          microphonePermission: false,
+        },
+      ],
       '@react-native-firebase/app',
       '@react-native-firebase/auth',
       [

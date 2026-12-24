@@ -287,6 +287,8 @@ describe('two people, from signing up to deleting an account', () => {
         paidById: mara.userId,
         owedPaise: 5000,
         part: null,
+        boughtAt: null,
+        deliveryFeePaise: 0,
         spentAt: lastMonth,
         question: null,
         isUndone: false,

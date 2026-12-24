@@ -9,6 +9,7 @@ const SOURCES = {
   tick: require('@assets/sounds/tick.wav'),
   coin: require('@assets/sounds/coin.wav'),
   tape: require('@assets/sounds/tape.wav'),
+  print: require('@assets/sounds/print.wav'),
 };
 
 export type SoundName = keyof typeof SOURCES;
@@ -52,4 +53,5 @@ export const sounds = {
   tick: () => play('tick'),
   coin: () => play('coin'),
   tape: () => play('tape'),
+  print: () => play('print'),
 };

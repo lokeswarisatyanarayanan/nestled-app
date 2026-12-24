@@ -29,6 +29,8 @@ function bill(partName: string | null, amountPaise: number): MoneyEntry {
     paidById: 'mara',
     owedPaise: 0,
     part: partName,
+    boughtAt: null,
+    deliveryFeePaise: 0,
     spentAt: new Date(2026, 7, 4),
     question: null,
     isUndone: false,

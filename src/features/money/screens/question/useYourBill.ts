@@ -61,6 +61,8 @@ export function useYourBill(entry: MoneyEntry) {
         paidById: entry.paidById,
         owedPaise,
         part: entry.part,
+        boughtAt: entry.boughtAt,
+        deliveryFeePaise: entry.deliveryFeePaise,
         activityText: `changed ${after.title.toLocaleLowerCase()}`,
         activityDetail: activityDetailFor(amountPaise, owedPaise),
       },

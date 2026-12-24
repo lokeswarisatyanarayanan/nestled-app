@@ -39,7 +39,7 @@ Nestled is `nestled-d3ed5`. Spark plan only.
 | `inventoryItems` | the kitchen, with plenty (shown as Fine), low or out |
 | `shoppingTrips` | familyId, shopperId, startedAt, finishedAt |
 | `notes` | familyId, authorId, text, createdAt. Many per house, newest first, 40 letters |
-| `moneyEntries` | familyId, title, amountPaise, paidById, owedPaise, spentAt, question, part, isUndone |
+| `moneyEntries` | familyId, title, amountPaise, paidById, owedPaise, spentAt, question, part, isUndone, boughtAt (online, shop or none), deliveryFeePaise |
 | `settlements` | familyId, month, amountPaise, askedById, owesId, status. The id is `familyId_uniqueId`, many per month |
 | `activity` | familyId, kind, actorId, text, detail, createdAt |
 

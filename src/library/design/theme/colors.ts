@@ -173,6 +173,14 @@ export const colors = {
     fineSoft: palette.card,
     selectedFill: palette.blushFill,
   },
+  printer: {
+    gradient: ['#F7F6F1', '#B9B8B0', '#7F807B', '#DDDCD5'] as const,
+    locations: [0, 0.42, 0.58, 1] as const,
+    slot: palette.ink,
+    paper: tokens.color.message,
+    strongLine: palette.ink,
+    line: palette.grabber,
+  },
   chrome: {
     base: palette.chromeBase,
     gradient: [

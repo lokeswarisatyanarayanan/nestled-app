@@ -30,6 +30,12 @@ export interface FinishShopInput {
   tripId: string | null;
 }
 
+export interface RestockInput {
+  familyId: string;
+  userId: string;
+  items: { name: string; category: string | null }[];
+}
+
 export interface MarkOutInput {
   familyId: string;
   userId: string;
@@ -145,6 +151,29 @@ export function createGroceryWrites(database: Database) {
           );
         });
         endTripInBatch(batch, tripId);
+      });
+    },
+
+    restock({ familyId, userId, items }: RestockInput): Promise<void> {
+      return database.runBatch(batch => {
+        items.forEach(item => {
+          const itemId = houseItemId(familyId, item.name);
+          batch.delete(CART_ITEMS_COLLECTION, itemId);
+          batch.set(
+            INVENTORY_ITEMS_COLLECTION,
+            itemId,
+            {
+              familyId,
+              name: tidyItemName(item.name),
+              category: item.category,
+              state: 'plenty',
+              lastBoughtAt: database.serverTime,
+              updatedById: userId,
+              updatedAt: database.serverTime,
+            },
+            { merge: true },
+          );
+        });
       });
     },
 

@@ -115,6 +115,8 @@ describe('changing a bill', () => {
       paidById: 'mara',
       owedPaise: 42000,
       part: 'Bills',
+      boughtAt: null,
+      deliveryFeePaise: 0,
       spentAt,
       question: 'Is this right?',
       isUndone: false,

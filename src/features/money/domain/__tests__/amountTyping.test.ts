@@ -1,4 +1,4 @@
-import { displayTypedAmount, paiseFromTyped, typeAmountKey } from '../amountTyping';
+import { displayTypedAmount, paiseFromTyped, typeAmountKey, typedFromText } from '../amountTyping';
 
 describe('typing an amount on the keypad', () => {
   it('adds digits and deletes the last one', () => {
@@ -26,5 +26,14 @@ describe('typing an amount on the keypad', () => {
     expect(displayTypedAmount('')).toBe('');
     expect(displayTypedAmount('123456')).toBe('₹1,23,456');
     expect(displayTypedAmount('1240.5')).toBe('₹1,240.5');
+  });
+});
+
+describe('typing an amount into a field', () => {
+  it('keeps only digits, one point and two decimals', () => {
+    expect(typedFromText('₹1,240')).toBe('1240');
+    expect(typedFromText('₹486.505')).toBe('486.50');
+    expect(typedFromText('4.8.6')).toBe('4.86');
+    expect(typedFromText('abc')).toBe('');
   });
 });

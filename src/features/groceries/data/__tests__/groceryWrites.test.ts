@@ -389,3 +389,25 @@ describe('marking something out', () => {
     expect((await kitchenOf(database)).find(item => item.id === 'ours_rice')?.level).toBe('out');
   });
 });
+
+describe('restocking from a receipt', () => {
+  it('sets what was bought to plenty, takes it off the list and keeps new things', async () => {
+    const database = seededDatabase();
+    const writes = createGroceryWrites(database);
+
+    await writes.restock({
+      familyId: FAMILY_ID,
+      userId: MARA,
+      items: [
+        { name: 'Milk', category: 'Dairy' },
+        { name: 'Paper Napkins', category: null },
+      ],
+    });
+
+    const kitchen = await kitchenOf(database);
+    expect(kitchen.find(item => item.name === 'Milk')?.level).toBe('plenty');
+    expect(kitchen.find(item => item.name === 'Milk')?.lastBoughtAt).toBeInstanceOf(Date);
+    expect(kitchen.find(item => item.name === 'Paper Napkins')?.level).toBe('plenty');
+    expect((await listOf(database)).map(item => item.name)).not.toContain('Milk');
+  });
+});

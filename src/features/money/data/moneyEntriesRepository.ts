@@ -3,7 +3,7 @@ import { database } from '@/library/database/database';
 import type { StopListening, StoredDocument } from '@/library/database/databaseTypes';
 
 import { MONEY_ENTRIES_COLLECTION } from './moneyCollections';
-import type { MoneyEntry, NewMoneyEntry } from '../domain/moneyEntry';
+import type { BoughtAt, MoneyEntry, NewMoneyEntry } from '../domain/moneyEntry';
 
 interface StoredMoneyEntry {
   familyId: string;
@@ -12,6 +12,8 @@ interface StoredMoneyEntry {
   paidById: string;
   owedPaise: number;
   part?: string | null;
+  boughtAt?: BoughtAt | null;
+  deliveryFeePaise?: number;
   spentAt: Date;
   question?: string | null;
   isUndone?: boolean;
@@ -26,6 +28,8 @@ function toMoneyEntry(document: StoredDocument<StoredMoneyEntry>): MoneyEntry {
     paidById: document.paidById,
     owedPaise: document.owedPaise,
     part: document.part ?? null,
+    boughtAt: document.boughtAt ?? null,
+    deliveryFeePaise: document.deliveryFeePaise ?? 0,
     spentAt: document.spentAt instanceof Date ? document.spentAt : new Date(),
     question: document.question ?? null,
     isUndone: document.isUndone ?? false,
@@ -59,6 +63,8 @@ export const moneyEntriesRepository = {
         paidById: entry.paidById,
         owedPaise: entry.owedPaise,
         part: entry.part,
+        boughtAt: entry.boughtAt ?? null,
+        deliveryFeePaise: entry.deliveryFeePaise ?? 0,
         spentAt: database.serverTime,
         question: null,
         isUndone: false,
@@ -84,6 +90,8 @@ export const moneyEntriesRepository = {
         paidById: entry.paidById,
         owedPaise: entry.owedPaise,
         part: entry.part,
+        boughtAt: entry.boughtAt ?? null,
+        deliveryFeePaise: entry.deliveryFeePaise ?? 0,
         spentAt,
         question: null,
         isUndone: false,

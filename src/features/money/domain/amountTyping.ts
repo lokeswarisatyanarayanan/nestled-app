@@ -25,3 +25,10 @@ export function displayTypedAmount(typed: string): string {
   const groupedWhole = formatRupeeDigits(Number(whole || 0));
   return `₹${groupedWhole}${decimals === undefined ? '' : `.${decimals}`}`;
 }
+
+export function typedFromText(text: string): string {
+  const [whole, ...rest] = text.replace(/[^\d.]/g, '').split('.');
+  const decimals = rest.join('').slice(0, 2);
+  const typed = rest.length > 0 ? `${whole}.${decimals}` : whole;
+  return typed.slice(0, MAXIMUM_CHARACTERS + 1);
+}

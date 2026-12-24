@@ -15,6 +15,7 @@ export { useClaimItemMutation, useMarkOutMutation } from './query/markOutMutatio
 export { clearJustAdded, useJustAddedStore } from './state/justAddedStore';
 export { masterItemNamesQueryOptions } from './query/masterListQueryOptions';
 export { useShopFinish } from './query/useShopFinish';
+export { useRestock } from './query/useRestock';
 export { AddScreen } from './screens/add/AddScreen';
 export { ItemScreen } from './screens/item/ItemScreen';
 export { EditKitchenScreen } from './screens/editKitchen/EditKitchenScreen';

@@ -26,7 +26,7 @@ on Firebase. Jest runs on the memory database and the sample data.
 - `app/` holds routes only. Each file re-exports a screen.
 - `src/features/<name>` is one product area: onboarding, account, house, groceries, notes, money, home.
 - `src/library/<name>` is shared: design, database, auth, query, session, haptics, storage, error,
-  money, time, text, activity, navigation.
+  money, time, text, activity, navigation, picture, textReading.
 - `src/mocks` holds sample data for tests only, never imported by the app. `src/development` holds
   the panel and gallery, never in a release.
 - app imports features. Features import library. Library imports neither. Features do not import
@@ -39,6 +39,9 @@ on Firebase. Jest runs on the memory database and the sample data.
 - `firestore.rules` is a copy of the published rules. Never change it here.
 - Repositories are written once on `database` and `authClient`. Only `firestoreDatabase.ts` and
   `firebaseAuthClient.ts` import `@react-native-firebase`.
+- A receipt picture is read on the phone and deleted at once. It is never uploaded or stored. Only
+  `pictureClient.ts` imports `expo-image-picker` and only `readTextInPicture.ts` imports
+  `expo-text-extractor`.
 - Anything from the database lives in TanStack Query through `liveQueryOptions`. Never copy it into
   Zustand or SecureStore.
 - List actions never wait for the server and never show a spinner. A server failure shows in the message strip.

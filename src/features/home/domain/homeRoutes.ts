@@ -11,5 +11,9 @@ export const HOME_ROUTES = {
   settings: '/(tabs)/home/settings' as Href,
   invite: '/invite' as Href,
   writeNote: '/write-note' as Href,
+  moneyTab: '/(tabs)/money' as Href,
+  typeBill: '/bill' as Href,
+  checkBill: '/check-bill' as Href,
+  receiptFail: '/receipt-fail' as Href,
   developmentPanel: '/development' as Href,
 };

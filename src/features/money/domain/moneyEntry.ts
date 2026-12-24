@@ -1,3 +1,5 @@
+export type BoughtAt = 'online' | 'shop';
+
 export interface MoneyEntry {
   id: string;
   familyId: string;
@@ -6,6 +8,8 @@ export interface MoneyEntry {
   paidById: string;
   owedPaise: number;
   part: string | null;
+  boughtAt: BoughtAt | null;
+  deliveryFeePaise: number;
   spentAt: Date;
   question: string | null;
   isUndone: boolean;
@@ -19,6 +23,8 @@ export interface NewMoneyEntry {
   paidById: string;
   owedPaise: number;
   part: string | null;
+  boughtAt?: BoughtAt | null;
+  deliveryFeePaise?: number;
   activityText: string;
   activityDetail: string;
 }

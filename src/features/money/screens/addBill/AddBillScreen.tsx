@@ -11,6 +11,14 @@ export function AddBillScreen() {
 
   return (
     <Sheet title="Add a bill" onLeave={addBill.cancel}>
+      <Section title="From a picture">
+        <ListRow
+          title="Choose a screenshot"
+          subtitle="From any grocery or food app"
+          onPress={addBill.chooseScreenshot}
+        />
+        <ListRow title="Take a photo" subtitle="Of a paper bill" onPress={addBill.takePhoto} />
+      </Section>
       <Section title="By hand">
         <ListRow title="Type it" onPress={addBill.typeIt} />
       </Section>
