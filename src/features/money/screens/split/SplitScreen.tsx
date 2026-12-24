@@ -15,7 +15,6 @@ export function SplitScreen() {
       title="Split"
       leaveWord="Back"
       onLeave={split.done}
-      fillsThePage
       mainButton={<NestledButton label="Done" onPress={split.done} />}
     >
       <ChoiceList

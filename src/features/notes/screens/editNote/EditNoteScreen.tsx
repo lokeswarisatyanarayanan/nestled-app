@@ -17,7 +17,6 @@ export function EditNoteScreen() {
       title="Edit your note"
       onLeave={screen.cancel}
       hasTyped={screen.hasTyped}
-      fillsThePage
       mainButton={
         <>
           <NestledButton label="Save changes" disabled={!screen.canChange} onPress={screen.save} />

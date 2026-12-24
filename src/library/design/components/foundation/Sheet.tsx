@@ -1,15 +1,8 @@
 import React from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { StatusBar } from 'expo-status-bar';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -34,7 +27,6 @@ export interface SheetProps {
   leaveWord?: SheetLeaveWord;
   onLeave: () => void;
   hasTyped?: boolean;
-  fillsThePage?: boolean;
   mainButton?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -45,7 +37,6 @@ export function Sheet({
   leaveWord = 'Cancel',
   onLeave,
   hasTyped = false,
-  fillsThePage = false,
   mainButton,
   children,
 }: SheetProps) {
@@ -67,16 +58,11 @@ export function Sheet({
             accessibilityRole="button"
             accessibilityLabel={`${leaveWord}, close ${title}`}
           />
-          <KeyboardAvoidingView
-            style={styles.holder}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            pointerEvents="box-none"
-          >
+          <KeyboardAvoidingView style={styles.holder} behavior="padding" pointerEvents="box-none">
             <Animated.View
               style={[
                 styles.sheet,
                 { backgroundColor: paper.background, maxHeight: tallest },
-                fillsThePage ? { height: tallest } : null,
                 slideStyle,
               ]}
               accessibilityViewIsModal
@@ -109,7 +95,7 @@ export function Sheet({
                 </View>
               </View>
               <ScrollView
-                style={fillsThePage ? styles.fill : styles.shrinks}
+                style={styles.shrinks}
                 contentContainerStyle={styles.content}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}

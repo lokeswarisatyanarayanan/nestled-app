@@ -16,7 +16,6 @@ export function MonthPartScreen() {
       title={part.title}
       onLeave={part.cancel}
       hasTyped={part.hasTyped}
-      fillsThePage
       mainButton={
         <>
           <NestledButton label="Done" onPress={part.done} />

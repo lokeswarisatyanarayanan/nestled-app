@@ -1,8 +1,9 @@
 import React from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FooterButtons } from './FooterButtons';
@@ -57,10 +58,7 @@ export function Page({
     <SurfaceProvider surface={surface}>
       <PaperBackground tone={surface}>
         <StatusBar style={surface === 'ink' ? 'light' : 'dark'} />
-        <KeyboardAvoidingView
-          style={styles.fill}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        >
+        <KeyboardAvoidingView style={styles.fill} behavior="padding">
           <View style={[styles.header, { paddingTop: insets.top + layout.screen.headerTop }]}>
             {header}
           </View>

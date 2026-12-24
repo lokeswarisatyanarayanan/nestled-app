@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { PanResponder, type PanResponderInstance } from 'react-native';
+import { PanResponder, useWindowDimensions, type PanResponderInstance } from 'react-native';
 
 import {
   Easing,
@@ -11,7 +11,6 @@ import {
 
 import { animation, layout } from '../theme/constants';
 
-const START_BELOW = 600;
 const DRAG_STARTS_AFTER = 6;
 
 interface SheetSlide {
@@ -22,7 +21,8 @@ interface SheetSlide {
 
 export function useSheetSlide(onSwipedDown: () => void): SheetSlide {
   const reducedMotion = useReducedMotion();
-  const offset = useSharedValue(reducedMotion ? 0 : START_BELOW);
+  const { height: startBelow } = useWindowDimensions();
+  const offset = useSharedValue(reducedMotion ? 0 : startBelow);
   const latestOnSwipedDown = useRef(onSwipedDown);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -68,10 +68,13 @@ export function useSheetSlide(onSwipedDown: () => void): SheetSlide {
         afterClosing();
         return;
       }
-      offset.value = withTiming(START_BELOW, { duration: animation.duration.sheetDown });
+      offset.value = withTiming(startBelow, {
+        duration: animation.duration.sheetDown,
+        easing: Easing.in(Easing.cubic),
+      });
       closeTimer.current = setTimeout(afterClosing, animation.duration.sheetDown);
     },
-    [offset, reducedMotion],
+    [offset, reducedMotion, startBelow],
   );
 
   const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));

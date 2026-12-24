@@ -43,7 +43,6 @@ export function SettleAgree({
       title="Settle up"
       leaveWord="Not yet"
       onLeave={onBack}
-      fillsThePage
       mainButton={<NestledButton label={buttonLabel} onPress={onAgree} />}
     >
       <MessageBox title={boxTitle} number={amount} text={boxText} tone="soft" />

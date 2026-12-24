@@ -31,7 +31,6 @@ export function WriteNoteScreen({ renderBelowNote }: WriteNotePageProps) {
       title="Write a note"
       onLeave={screen.cancel}
       hasTyped={screen.draft.trim() !== ''}
-      fillsThePage
       mainButton={<NestledButton label="Post it" onPress={screen.post} />}
     >
       <Stack gap="nextToEachOther">

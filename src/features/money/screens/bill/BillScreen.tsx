@@ -18,7 +18,6 @@ export function BillScreen() {
       leaveWord="Back"
       onLeave={bill.goBack}
       hasTyped={bill.hasTyped}
-      fillsThePage
       mainButton={<NestledButton label="Save the bill" onPress={bill.save} />}
     >
       <ChromeKeypad

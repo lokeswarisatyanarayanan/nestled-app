@@ -22,7 +22,7 @@ export function BillPartScreen() {
   ];
 
   return (
-    <Sheet title="Part of the month" leaveWord="Back" onLeave={() => router.back()} fillsThePage>
+    <Sheet title="Part of the month" leaveWord="Back" onLeave={() => router.back()}>
       <ChoiceList
         label="Part of the month"
         choices={choices}

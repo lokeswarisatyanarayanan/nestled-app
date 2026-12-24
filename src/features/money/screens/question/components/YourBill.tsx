@@ -19,7 +19,6 @@ export function YourBill({ entry }: { entry: MoneyEntry }) {
       subtitle={bill.subtitle}
       onLeave={bill.cancel}
       hasTyped={bill.hasTyped}
-      fillsThePage
       mainButton={
         <>
           <NestledButton label="Save changes" onPress={bill.saveChanges} />
