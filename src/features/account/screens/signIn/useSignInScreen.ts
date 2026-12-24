@@ -4,7 +4,7 @@ import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
 import { haptics } from '@/library/haptics/haptics';
-import { startOverAt } from '@/library/navigation/startOverAt';
+import { useGoesInOnceSignedIn } from '@/library/navigation/useGoesInOnceSignedIn';
 
 import {
   checkSignInForm,
@@ -19,7 +19,6 @@ import { useSendPasswordResetMutation } from '../../query/useSendPasswordResetMu
 import { useSignInMutation } from '../../query/useSignInMutation';
 import { useSignUpMutation } from '../../query/useSignUpMutation';
 
-const START_ROUTE = '/' as Href;
 const WELCOME_ROUTE = '/(getting-in)/welcome' as Href;
 
 const COPY = {
@@ -51,6 +50,7 @@ export function useSignInScreen() {
   const signInMutation = useSignInMutation();
   const signUpMutation = useSignUpMutation();
   const resetMutation = useSendPasswordResetMutation();
+  useGoesInOnceSignedIn();
 
   const fail = (error: SignInFieldError) => {
     haptics.error();
@@ -76,7 +76,6 @@ export function useSignInScreen() {
         await signInMutation.mutateAsync({ email, password });
       }
       haptics.success();
-      startOverAt(router, START_ROUTE);
     } catch (error) {
       const failure = fieldErrorFromFailure(error, mode);
       if (failure) return fail(failure);
