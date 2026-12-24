@@ -182,6 +182,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    minWidth: layout.touchTarget.minimum,
     borderWidth: layout.border.outlineButton,
     borderRadius: radius.button,
     paddingVertical: spacing.small,

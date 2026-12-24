@@ -61,6 +61,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     minHeight: layout.control.chip,
+    minWidth: layout.touchTarget.minimum,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.small,

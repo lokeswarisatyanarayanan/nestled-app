@@ -55,8 +55,9 @@ export const layout = {
   },
   header: {
     height: 48,
-    backWidth: 32,
-    backPull: 8,
+    backWidth: size.smallestTap,
+    backPull: 14,
+    backSpare: 6,
     backIcon: 24,
     backIconStroke: 2,
     titleTop: 8,

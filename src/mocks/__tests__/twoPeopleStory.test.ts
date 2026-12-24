@@ -23,6 +23,7 @@ import {
   isAllSquare,
   isMonthSettled,
 } from '@/features/money/domain/balance';
+import { owedAfterChange } from '@/features/money/domain/billChange';
 import type { MoneyEntry } from '@/features/money/domain/moneyEntry';
 import {
   spentOnPart,
@@ -116,7 +117,7 @@ function named(items: { name: string }[]): string[] {
 
 const NEW_THING = { category: null, reason: null, isPicked: false, gettingById: null };
 
-describe('two people, from signing up to leaving', () => {
+describe('two people, from signing up to deleting an account', () => {
   beforeAll(() => {
     memoryDatabase.clear();
     memoryAuthClient.signInAs(null);
@@ -248,8 +249,14 @@ describe('two people, from signing up to leaving', () => {
     expect(maraPhone.list.now().find(item => item.name === 'Coffee')?.gettingById).toBe(dev.userId);
     await notesRepository.editNote(note.id, 'Coffee is coming');
     expect(devPhone.notes.now()[0].text).toBe('Coffee is coming');
+    await notesRepository.postNote({
+      familyId: house.familyId,
+      authorId: dev.userId,
+      text: 'I will get coffee',
+    });
+    expect(maraPhone.notes.now().map(posted => posted.authorId)).toContain(dev.userId);
     await notesRepository.deleteNote(note.id);
-    expect(devPhone.notes.now()).toEqual([]);
+    expect(devPhone.notes.now().map(posted => posted.text)).toEqual(['I will get coffee']);
 
     await moneyEntriesRepository.saveEntry({
       entryId: 'internet',
@@ -372,19 +379,46 @@ describe('two people, from signing up to leaving', () => {
     expect(spentOnPart(maraPhone.entries.now(), 'Bills')).toBe(100000);
     expect(spentOnPart(maraPhone.entries.now(), 'Groceries')).toBeGreaterThan(0);
 
+    const internet = maraPhone.entries.now().find(entry => entry.id === 'internet') as MoneyEntry;
+    await moneyEntriesRepository.replaceEntry(
+      'internet',
+      {
+        entryId: 'internet-changed',
+        familyId: house.familyId,
+        title: 'Internet',
+        amountPaise: 120000,
+        paidById: mara.userId,
+        owedPaise: owedAfterChange(internet, 120000),
+        part: internet.part,
+        activityText: 'changed internet',
+        activityDetail: '',
+      },
+      internet.spentAt,
+    );
+    await settle();
+    expect(devPhone.entries.now().find(entry => entry.id === 'internet')?.isUndone).toBe(true);
+    expect(spentOnPart(devPhone.entries.now(), 'Bills')).toBe(120000);
+    expect(devPhone.balance().direction).toBe('even');
+
+    const milk = maraPhone.kitchen.now().find(item => item.name === 'Milk') as KitchenItem;
+    await inventoryItemsRepository.stopTracking([milk.id]);
+    expect(named(devPhone.kitchen.now())).not.toContain('Milk');
+
     const houseBeforeDevLeaves = devPhone.house.now() as House;
     await houseRepository.leaveHouse(houseBeforeDevLeaves, dev.userId);
     expect(maraPhone.house.now()?.memberIds).toEqual([mara.userId]);
     expect(named(maraPhone.members.now())).toEqual(['Mara']);
     expect(named(maraPhone.list.now())).toEqual(['Coffee', 'Salt/Pepper']);
-    expect(maraPhone.entries.now()).toHaveLength(4);
+    expect(maraPhone.entries.now()).toHaveLength(5);
 
     const newCode = await houseRepository.makeNewCode(maraPhone.house.now() as House);
     expect(
       reasonOf(await houseRepository.findInvitation(house.code, dev.userId).catch(e => e)),
     ).toBe('codeNotFound');
-    await houseRepository.leaveHouse(maraPhone.house.now() as House, mara.userId);
+    memoryAuthClient.signInAs({ id: mara.userId, email: 'mara@example.com', name: 'Mara' });
+    await houseRepository.deleteMyAccount(maraPhone.house.now() as House, mara.userId);
     expect(maraPhone.house.now()).toBeNull();
+    expect(memoryAuthClient.currentUser()).toBeNull();
     expect(await memoryDatabase.getDocument('familyCodes', newCode)).toBeNull();
     expect(await memoryDatabase.getDocument('familyMembers', mara.userId)).toBeNull();
   });

@@ -82,6 +82,7 @@ describe('the parts of a month', () => {
 
     expect(spentOnPart(entries, 'Groceries')).toBe(342000);
     expect(spentOnPart([bill(null, 5000)], 'Groceries')).toBe(0);
+    expect(spentOnPart([{ ...bill('Groceries', 5000), isUndone: true }], 'Groceries')).toBe(0);
     expect(partLineFor(342000, 'Both of you')).toBe('₹3,420 spent. Both of you');
     expect(partLineFor(0, 'You look after it')).toBe('You look after it');
   });

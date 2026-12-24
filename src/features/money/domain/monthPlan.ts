@@ -55,7 +55,7 @@ export function planNoteFor({ budgetPaise, parts }: MonthPlan): PlanNote | null 
 
 export function spentOnPart(entries: MoneyEntry[], partName: string): number {
   return entries
-    .filter(entry => entry.part === partName)
+    .filter(entry => entry.part === partName && !entry.isUndone)
     .reduce((total, entry) => total + entry.amountPaise, 0);
 }
 

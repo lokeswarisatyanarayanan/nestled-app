@@ -47,6 +47,7 @@ const styles = StyleSheet.create({
     width: layout.header.backWidth,
     height: layout.touchTarget.minimum,
     marginLeft: -layout.header.backPull,
+    marginRight: -layout.header.backSpare,
     alignItems: 'center',
     justifyContent: 'center',
   },
