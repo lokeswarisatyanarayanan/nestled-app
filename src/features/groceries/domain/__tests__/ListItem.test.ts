@@ -1,4 +1,3 @@
-import { countRunningOut, type KitchenItem } from '../KitchenItem';
 import { listChangeForLevel, pressedFromLevel } from '../kitchenLevelChange';
 import {
   countToGet,
@@ -23,16 +22,6 @@ const listItem = (overrides: Partial<ListItem>): ListItem => ({
   createdAt: null,
   updatedAt: null,
   ...overrides,
-});
-
-const kitchenItem = (level: KitchenItem['level']): KitchenItem => ({
-  id: level,
-  name: level,
-  category: null,
-  level,
-  lastBoughtAt: null,
-  updatedById: null,
-  updatedAt: null,
 });
 
 describe('quantity, unit and memo', () => {
@@ -70,12 +59,6 @@ describe('quantity, unit and memo', () => {
 describe('counts for Home', () => {
   it('counts what is not in the trolley yet', () => {
     expect(countToGet([listItem({}), listItem({ isPicked: true }), listItem({})])).toBe(2);
-  });
-
-  it('counts kitchen things that are low or out', () => {
-    expect(countRunningOut([kitchenItem('plenty'), kitchenItem('low'), kitchenItem('out')])).toBe(
-      2,
-    );
   });
 });
 

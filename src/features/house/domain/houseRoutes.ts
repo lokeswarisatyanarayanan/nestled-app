@@ -11,7 +11,7 @@ export const HOUSE_ROUTES = {
   planTheMonth: '/plan-month?setup=1' as Href,
   pickStaples: '/pick' as Href,
   yourMonth: '/(tabs)/money/month' as Href,
-  editStaples: '/(tabs)/list/kitchen' as Href,
+  editStaples: '/(tabs)/list?view=kitchen' as Href,
   confirm: (code: string) => `/(getting-in)/confirm?code=${code}` as Href,
 };
 

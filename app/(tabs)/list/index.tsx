@@ -1,1 +1,1 @@
-export { ListScreen as default } from '@/features/groceries';
+export { ShoppingScreen as default } from '@/features/groceries';

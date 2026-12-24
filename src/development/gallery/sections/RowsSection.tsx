@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { Section } from '@/library/design/components/foundation/Section';
-import { LevelButtons, type PressedLevel } from '@/library/design/components/inputs/LevelButtons';
+import { LevelPill } from '@/library/design/components/inputs/LevelPill';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 import { TickRow } from '@/library/design/components/rows/TickRow';
 import { formatMoney } from '@/library/money/formatMoney';
@@ -14,8 +14,6 @@ const doNothing = () => undefined;
 export function RowsSection({ componentState }: GallerySectionProps) {
   const [coffeeIsTicked, setCoffeeIsTicked] = useState(false);
   const [milkIsTicked, setMilkIsTicked] = useState(true);
-  const [riceLevel, setRiceLevel] = useState<PressedLevel | null>(null);
-  const [oilLevel, setOilLevel] = useState<PressedLevel | null>('low');
   const isDisabled = componentState === 'disabled';
 
   return (
@@ -57,8 +55,16 @@ export function RowsSection({ componentState }: GallerySectionProps) {
         <ListRow title="Birthday candles" struck size="compact" />
       </Section>
       <NestledText variant="heading">Levels</NestledText>
-      <LevelButtons itemName="Rice" value={riceLevel} onChange={setRiceLevel} />
-      <LevelButtons itemName="Olive oil" value={oilLevel} onChange={setOilLevel} />
+      <ListRow
+        title="Rice"
+        trailing={<LevelPill label="Fine" tone="fine" />}
+        onPress={() => undefined}
+      />
+      <ListRow
+        title="Olive oil"
+        trailing={<LevelPill label="Out" tone="out" />}
+        onPress={() => undefined}
+      />
     </>
   );
 }

@@ -10,6 +10,6 @@ describe('setting up a house', () => {
   });
 
   it('opens the kitchen to change the regulars later', () => {
-    expect(HOUSE_ROUTES.editStaples).toBe('/(tabs)/list/kitchen');
+    expect(HOUSE_ROUTES.editStaples).toBe('/(tabs)/list?view=kitchen');
   });
 });

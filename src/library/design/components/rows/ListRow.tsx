@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { haptics } from '@/library/haptics/haptics';
+import { sounds, type SoundName } from '@/library/sound/sounds';
 
 import { ChevronIcon } from '../../icons/ChevronIcon';
 import { PlusIcon } from '../../icons/PlusIcon';
@@ -36,13 +37,16 @@ export interface ListRowProps {
   valueVariant?: TextVariantName;
   face?: { initial: string; tone: FaceTone };
   leading?: React.ReactNode;
+  trailing?: React.ReactNode;
   below?: React.ReactNode;
   size?: ListRowSize;
   struck?: boolean;
   showsPlus?: boolean;
   onPress?: () => void;
   action?: ListRowAction;
+  accessibilityLabel?: string;
   accessibilityHint?: string;
+  sound?: SoundName;
   glowKey?: string | number | null;
 }
 
@@ -71,13 +75,16 @@ export function ListRow({
   valueVariant = 'rowValue',
   face,
   leading,
+  trailing,
   below,
   size = 'regular',
   struck = false,
   showsPlus = false,
   onPress,
   action,
+  accessibilityLabel,
   accessibilityHint,
+  sound,
   glowKey,
 }: ListRowProps) {
   const surface = useSurface();
@@ -88,7 +95,7 @@ export function ListRow({
   const stacksValue = fontScale * useTextScalePreview() >= STACKING_TEXT_SCALE;
   const minHeight = MINIMUM_HEIGHTS[size];
   const spokenLabel = [title, subtitle, value].filter(Boolean).join(', ');
-  const opensSomething = Boolean(onPress) && !showsPlus;
+  const opensSomething = Boolean(onPress) && !showsPlus && !trailing;
 
   return (
     <View style={[styles.row, { minHeight }]}>
@@ -106,6 +113,7 @@ export function ListRow({
         style={[styles.main, { minHeight }]}
         onPress={() => {
           haptics.light();
+          if (sound) sounds[sound]();
           onPress?.();
         }}
         onPressIn={() => {
@@ -119,7 +127,7 @@ export function ListRow({
         disabled={!onPress}
         accessible
         accessibilityRole={onPress ? 'button' : 'text'}
-        accessibilityLabel={spokenLabel}
+        accessibilityLabel={accessibilityLabel ?? spokenLabel}
         accessibilityHint={accessibilityHint}
       >
         <View style={styles.line}>
@@ -141,6 +149,7 @@ export function ListRow({
             ) : null}
           </View>
           {value && !stacksValue ? <NestledText variant={valueVariant}>{value}</NestledText> : null}
+          {trailing}
           {opensSomething ? (
             <Animated.View testID="row-arrow" style={arrow.moveStyle}>
               <ChevronIcon direction="more" color={surface.text} />
