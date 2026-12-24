@@ -88,11 +88,3 @@ export function oftenBoughtFor({
 
   return usual.filter(name => !hasItemName(alreadyThere, name)).slice(0, MOST_OFTEN_BOUGHT_ON_PAGE);
 }
-
-export function newestNamesLine(namesNewestFirst: string[]): string {
-  const [first, second, ...others] = namesNewestFirst;
-  if (!first) return '';
-  if (!second) return first;
-  if (others.length === 0) return `${first} and ${second}`;
-  return `${first}, ${second} and ${others.length} more`;
-}

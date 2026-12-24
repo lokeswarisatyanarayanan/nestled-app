@@ -1,16 +1,20 @@
 import React from 'react';
 
-import { TapeNote } from '@/features/notes';
+import { NoteCard } from '@/library/design/components/boxes/NoteCard';
 
 import type { Board } from '../useBoardScreen';
 
 export function BoardNote({ note }: { note: Board['note'] }) {
   return (
-    <TapeNote
+    <NoteCard
+      title={note.title}
       text={note.text}
-      speaking={note.speaking}
-      onPress={note.openTape}
-      pressLabel={note.tapeLabel}
+      by={note.by}
+      openLabel={note.openLabel}
+      onOpen={note.onOpen}
+      word={note.word}
+      wordLabel={note.wordLabel}
+      onWord={note.onWord}
     />
   );
 }

@@ -6,6 +6,7 @@ export const HOME_ROUTES = {
   notes: '/(tabs)/notes' as Href,
   money: '/(tabs)/money' as Href,
   kitchen: '/(tabs)/list/kitchen' as Href,
+  month: '/(tabs)/money/month' as Href,
   settle: '/settle' as Href,
   settings: '/(tabs)/home/settings' as Href,
   invite: '/invite' as Href,

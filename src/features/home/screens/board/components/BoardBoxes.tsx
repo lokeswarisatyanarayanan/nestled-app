@@ -15,7 +15,7 @@ export function SettleBox({ settle }: { settle: Board['settle'] }) {
 
 export function SoloBox({ solo }: { solo: Board['solo'] }) {
   return (
-    <MessageBox title="It is just you here" text={solo.text}>
+    <MessageBox title="Just you, for now" text={solo.text}>
       <NestledButton
         label="Send it again"
         variant="outlined"

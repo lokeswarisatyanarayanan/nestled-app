@@ -1,6 +1,7 @@
 export { askedBalanceFor, balanceFor, type Balance, type BalanceDirection } from './domain/balance';
 export type { MoneyEntry } from './domain/moneyEntry';
 export { userOwesIn, waitingSettlementOf, type Settlement } from './domain/settlement';
+export { monthSpendFor } from './domain/monthSpend';
 export { halfOwedPaise } from './domain/split';
 export { moneyEntriesQueryOptions } from './query/moneyEntriesQueryOptions';
 export { settlementsQueryOptions } from './query/settlementsQueryOptions';

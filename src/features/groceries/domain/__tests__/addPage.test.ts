@@ -3,7 +3,6 @@ import {
   addPageRows,
   addTargetFrom,
   leaveWordFor,
-  newestNamesLine,
   oftenBoughtFor,
   withNewestFirst,
   withoutName,
@@ -86,14 +85,5 @@ describe('the add page', () => {
     });
 
     expect(often.slice(0, 2)).toEqual(['Millet', 'Rice']);
-  });
-
-  it('names the newest two and counts the rest', () => {
-    expect(newestNamesLine([])).toBe('');
-    expect(newestNamesLine(['Bread'])).toBe('Bread');
-    expect(newestNamesLine(['Candles', 'Bread'])).toBe('Candles and Bread');
-    expect(newestNamesLine(['Candles', 'Bread', 'Milk', 'Tea', 'Rice'])).toBe(
-      'Candles, Bread and 3 more',
-    );
   });
 });

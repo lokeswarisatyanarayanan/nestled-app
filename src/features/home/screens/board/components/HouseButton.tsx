@@ -1,26 +1,45 @@
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import type { HouseFace } from '@/features/house';
+import { Touchable } from '@/library/design/components/actions/Touchable';
 import { Face } from '@/library/design/components/foundation/Face';
-import { HeaderPill } from '@/library/design/components/navigation/HeaderPill';
+import { layout } from '@/library/design/theme/constants';
 
 interface HouseButtonProps {
-  houseName: string;
   faces: HouseFace[];
   onOpenHouse: () => void;
   onLongPress?: () => void;
 }
 
-export function HouseButton({ houseName, faces, onOpenHouse, onLongPress }: HouseButtonProps) {
+export function HouseButton({ faces, onOpenHouse, onLongPress }: HouseButtonProps) {
   return (
-    <HeaderPill
-      label={houseName}
+    <Touchable
+      style={styles.button}
       onPress={onOpenHouse}
       onLongPress={onLongPress}
+      accessibilityRole="button"
       accessibilityLabel="Your house and settings"
-      leading={faces.map(face => (
-        <Face key={face.key} initial={face.initial} tone={face.tone} size="header" outlined />
+    >
+      {faces.map(face => (
+        <View key={face.key} style={styles.face}>
+          <Face initial={face.initial} tone={face.tone} size="header" outlined />
+        </View>
       ))}
-    />
+    </Touchable>
   );
 }
+
+const styles = StyleSheet.create({
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: layout.touchTarget.minimum,
+    minWidth: layout.touchTarget.minimum,
+    justifyContent: 'flex-end',
+    paddingLeft: layout.face.headerOverlap,
+  },
+  face: {
+    marginLeft: -layout.face.headerOverlap,
+  },
+});

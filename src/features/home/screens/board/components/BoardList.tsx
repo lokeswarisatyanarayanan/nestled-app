@@ -1,33 +1,41 @@
 import React from 'react';
 
-import { AddToListField } from '@/features/groceries';
+import { ThinBar } from '@/library/design/components/feedback/ThinBar';
 import { Section } from '@/library/design/components/foundation/Section';
-import { Stack } from '@/library/design/components/foundation/Stack';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 
 import type { Board } from '../useBoardScreen';
 
-interface BoardListProps {
-  addLabel: Board['addLabel'];
-  rows: Board['rows'];
+export function SetupSection({ rows }: { rows: Board['setupRows'] }) {
+  return (
+    <Section title="Finish setting up">
+      {rows.map(row => (
+        <ListRow key={row.title} title={row.title} value={row.value} onPress={row.onPress} />
+      ))}
+    </Section>
+  );
 }
 
-export function BoardList({ addLabel, rows }: BoardListProps) {
+export function ShoppingSection({ board }: { board: Board }) {
   return (
-    <Stack gap="together">
-      <AddToListField label={addLabel} />
-      <Section>
-        {rows.map(row => (
-          <ListRow
-            key={row.title}
-            title={row.title}
-            subtitle={row.subtitle}
-            value={row.value}
-            glowKey={row.glowKey}
-            onPress={row.onPress}
-          />
-        ))}
-      </Section>
-    </Stack>
+    <Section title="Shopping">
+      <ListRow size="home" {...board.toGet} />
+      <ListRow size="home" {...board.kitchen} />
+    </Section>
+  );
+}
+
+export function MoneySection({ board }: { board: Board }) {
+  const { fraction, isOver, ...spent } = board.spent;
+
+  return (
+    <Section title="Money">
+      <ListRow valueVariant="rowAmount" {...board.owes} />
+      <ListRow
+        size="home"
+        {...spent}
+        below={fraction === null ? undefined : <ThinBar fraction={fraction} isOver={isOver} />}
+      />
+    </Section>
   );
 }

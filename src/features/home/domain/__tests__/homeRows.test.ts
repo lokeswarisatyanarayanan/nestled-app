@@ -1,65 +1,153 @@
 import {
   addFieldLabel,
   boardSections,
-  kitchenValue,
-  moneyValue,
-  shoppingListValue,
-  greetingLineFor,
+  homeTitleFor,
+  kitchenLineFor,
+  lastNoteFor,
+  namesLine,
+  owesRowFor,
+  setupStepsLeft,
   settleToAnswerTitle,
+  shopperLineFor,
+  spentLineFor,
+  toGetRowFor,
 } from '../homeRows';
 
 describe('home rows', () => {
-  it('words the shopping list row', () => {
-    expect(shoppingListValue({ toGet: 5, shopperName: null })).toBe('5 to get');
-    expect(shoppingListValue({ toGet: 0, shopperName: null })).toBe('Empty');
-    expect(shoppingListValue({ toGet: 5, shopperName: 'Dev' })).toBe('Dev is there');
+  it('greets by name and says who is at the shop', () => {
+    expect(homeTitleFor('Evening', 'Mara')).toBe('Evening, Mara');
+    expect(shopperLineFor('Dev')).toBe('Dev is at the shop');
+    expect(shopperLineFor(null)).toBeUndefined();
+  });
+
+  it('names two and counts the rest', () => {
+    expect(namesLine(['Bread'])).toBe('Bread');
+    expect(namesLine(['Candles', 'Bread'])).toBe('Candles and Bread');
+    expect(namesLine(['Candles', 'Bread', 'Milk', 'Tea', 'Rice'])).toBe(
+      'Candles, Bread and 3 more',
+    );
+  });
+
+  it('words the to get row with the newest names and the count', () => {
+    expect(toGetRowFor(['Candles', 'Bread', 'Milk', 'Tea', 'Rice'])).toEqual({
+      title: 'To get',
+      subtitle: 'Candles, Bread and 3 more',
+      value: '5',
+    });
+    expect(toGetRowFor([])).toEqual({
+      title: 'To get',
+      subtitle: 'Nothing right now',
+      value: undefined,
+    });
   });
 
   it('words the kitchen row', () => {
-    expect(kitchenValue(4)).toBe('4 running out');
-    expect(kitchenValue(0)).toBe('All fine');
+    expect(kitchenLineFor({ outNames: ['Coffee'], lowCount: 3 })).toBe('Coffee is out, 3 low');
+    expect(kitchenLineFor({ outNames: ['Coffee', 'Rice'], lowCount: 0 })).toBe(
+      'Coffee and Rice are out',
+    );
+    expect(kitchenLineFor({ outNames: [], lowCount: 2 })).toBe('2 low');
+    expect(kitchenLineFor({ outNames: [], lowCount: 0 })).toBe('All fine');
   });
 
-  it('words the money row in rupees', () => {
-    expect(moneyValue('theyOwe', 128000, 'Dev')).toBe('Dev owes ₹1,280');
-    expect(moneyValue('youOwe', 128000, 'Dev')).toBe('You owe ₹1,280');
-    expect(moneyValue('even', 0, 'Dev')).toBe('Nobody owes');
+  it('words who owes, each side their own way', () => {
+    expect(owesRowFor('theyOwe', 128000, 'Dev')).toEqual({
+      title: 'Dev owes you',
+      value: '₹1,280',
+    });
+    expect(owesRowFor('youOwe', 128000, 'Mara')).toEqual({
+      title: 'You owe Mara',
+      value: '₹1,280',
+    });
+    expect(owesRowFor('even', 0, 'Dev')).toEqual({ title: 'Nobody owes' });
+  });
+
+  it('words what was spent against the month', () => {
+    expect(spentLineFor(428000, 4000000)).toBe('₹4,280 of ₹40,000');
+    expect(spentLineFor(428000, 0)).toBe('No plan yet');
   });
 
   it('labels the add field for whoever is at the shop', () => {
     expect(addFieldLabel(null)).toBe('Add to the list');
     expect(addFieldLabel('Dev')).toBe('Add before Dev pays');
   });
+
+  it('offers a reply to their note and a new one after yours', () => {
+    expect(
+      lastNoteFor({
+        note: { text: 'We need milk', isMine: false, authorName: 'Dev', ago: '24 min ago' },
+        otherName: 'Dev',
+      }),
+    ).toEqual({
+      title: 'Last note',
+      text: 'We need milk',
+      by: 'Dev, 24 min ago',
+      word: 'Reply',
+      opensNotes: true,
+    });
+    expect(
+      lastNoteFor({
+        note: { text: 'Bins', isMine: true, authorName: 'Mara', ago: 'now' },
+        otherName: 'Dev',
+      }),
+    ).toMatchObject({ by: 'You, now', word: 'Write' });
+  });
+
+  it('invites a first note when there is none', () => {
+    expect(lastNoteFor({ note: null, otherName: 'Dev' })).toEqual({
+      title: 'Notes',
+      text: 'Leave a note',
+      by: 'Dev will see it here',
+      word: 'Write',
+      opensNotes: false,
+    });
+    expect(lastNoteFor({ note: null, otherName: null }).by).toBe('They will see it here');
+  });
+});
+
+describe('finish setting up', () => {
+  it('shows until the month and the kitchen are done', () => {
+    expect(setupStepsLeft({ hasMonthPlan: false, kitchenHasItems: false })).toEqual([
+      'month',
+      'kitchen',
+    ]);
+    expect(setupStepsLeft({ hasMonthPlan: true, kitchenHasItems: false })).toEqual(['kitchen']);
+    expect(setupStepsLeft({ hasMonthPlan: true, kitchenHasItems: true })).toEqual([]);
+  });
 });
 
 describe('home layout', () => {
-  it('puts notes first when both people are in the house', () => {
-    expect(boardSections({ isAlone: false, settleIsWaiting: false })).toEqual(['note', 'list']);
-  });
-
-  it('puts notes below the rows while you are alone', () => {
-    expect(boardSections({ isAlone: true, settleIsWaiting: false })).toEqual([
-      'solo',
-      'list',
+  it('starts with the add field, the note, then shopping and money', () => {
+    expect(boardSections({ isAlone: false, settleIsWaiting: false, hasSetupLeft: false })).toEqual([
+      'add',
       'note',
+      'shopping',
+      'money',
     ]);
   });
 
-  it('shows the needs you box only while a settle request waits', () => {
-    expect(boardSections({ isAlone: false, settleIsWaiting: true })[0]).toBe('settle');
-    expect(boardSections({ isAlone: false, settleIsWaiting: false })).not.toContain('settle');
+  it('puts anything that needs an answer above all of that', () => {
+    expect(boardSections({ isAlone: true, settleIsWaiting: true, hasSetupLeft: false })).toEqual([
+      'settle',
+      'solo',
+      'add',
+      'note',
+      'shopping',
+      'money',
+    ]);
   });
 
-  it('greets you by name, or says who is at the shop', () => {
-    expect(greetingLineFor({ word: 'Evening', name: 'Mara', shopperName: null })).toBe(
-      'Evening, Mara.',
-    );
-    expect(greetingLineFor({ word: 'Morning', name: 'Mara', shopperName: 'Dev' })).toBe(
-      'Dev is at the shop',
-    );
+  it('puts finish setting up above shopping while something is left', () => {
+    expect(boardSections({ isAlone: false, settleIsWaiting: false, hasSetupLeft: true })).toEqual([
+      'add',
+      'note',
+      'setup',
+      'shopping',
+      'money',
+    ]);
   });
 
-  it('says who started settling, and which way', () => {
+  it('words a settle request by who owes', () => {
     expect(settleToAnswerTitle({ askerName: 'Mara', askerOwes: false, amount: '₹1,280' })).toBe(
       'Mara asked to settle ₹1,280',
     );

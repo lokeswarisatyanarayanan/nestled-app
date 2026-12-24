@@ -18,6 +18,12 @@ export function itemsToBuy(items: KitchenItem[]): KitchenItem[] {
   return items.filter(item => needsBuying(item.level));
 }
 
+export function namesAtLevel(items: KitchenItem[], level: Level): string[] {
+  return sortByName(items)
+    .filter(item => item.level === level)
+    .map(item => item.name);
+}
+
 export function countRunningOut(items: KitchenItem[]): number {
   return itemsToBuy(items).length;
 }

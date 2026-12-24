@@ -8,10 +8,6 @@ export function whoSaidIt(note: Note, people: People): string {
   return `${people.youOrNameOf(note.authorId)} said`;
 }
 
-export function whoSaidItWhen(note: Note, people: People, now?: Date): string {
-  return `${whoSaidIt(note, people)}, ${formatShortTimeAgo(note.createdAt, now)}`;
-}
-
 export function speakingOfNote(note: Note, people: People, under?: string): TapeNoteSpeaking {
   return {
     line: whoSaidIt(note, people),
