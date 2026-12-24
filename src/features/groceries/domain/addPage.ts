@@ -1,5 +1,5 @@
 import { buildAddSuggestions } from './addSuggestions';
-import { hasItemName, isSameItemName } from './itemNames';
+import { hasItemName, isSameItemName, withoutRepeatedNames } from './itemNames';
 
 export type AddTarget = 'list' | 'kitchen' | 'shop';
 
@@ -83,8 +83,10 @@ export function oftenBoughtFor({
   kitchenNames,
   listNames,
 }: OftenBoughtInput): string[] {
-  const usual = target === 'kitchen' ? masterNames : kitchenNames;
+  const usual = target === 'kitchen' ? masterNames : [...kitchenNames, ...masterNames];
   const alreadyThere = target === 'kitchen' ? kitchenNames : listNames;
 
-  return usual.filter(name => !hasItemName(alreadyThere, name)).slice(0, MOST_OFTEN_BOUGHT_ON_PAGE);
+  return withoutRepeatedNames(usual)
+    .filter(name => !hasItemName(alreadyThere, name))
+    .slice(0, MOST_OFTEN_BOUGHT_ON_PAGE);
 }

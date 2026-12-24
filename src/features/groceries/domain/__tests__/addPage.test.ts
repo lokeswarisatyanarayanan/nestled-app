@@ -76,6 +76,17 @@ describe('the add page', () => {
     expect(often).not.toContain('Milk');
   });
 
+  it('fills up from the master list when the kitchen has little to offer', () => {
+    const often = oftenBoughtFor({
+      target: 'list',
+      masterNames: MASTER_NAMES,
+      kitchenNames: ['Tea'],
+      listNames: ['Milk'],
+    });
+
+    expect(often).toEqual(['Tea', 'Millet', 'Bread', 'Rice', 'Eggs', 'Salt']);
+  });
+
   it('suggests from the master list for the kitchen, without what is kept', () => {
     const often = oftenBoughtFor({
       target: 'kitchen',
