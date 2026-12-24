@@ -62,12 +62,20 @@ const TONES: Record<MessageBoxTone, ToneColors> = {
 export interface MessageBoxProps {
   title: string;
   number?: string;
+  numberTone?: 'needsYou';
   text?: string;
   tone?: MessageBoxTone;
   children?: React.ReactNode;
 }
 
-export function MessageBox({ title, number, text, tone = 'outline', children }: MessageBoxProps) {
+export function MessageBox({
+  title,
+  number,
+  numberTone,
+  text,
+  tone = 'outline',
+  children,
+}: MessageBoxProps) {
   const surface = useSurface();
   const followsSurface = tone === 'outline' || (tone === 'ink' && surface.name === 'ink');
   const toneColors = followsSurface
@@ -87,7 +95,7 @@ export function MessageBox({ title, number, text, tone = 'outline', children }: 
       {number ? (
         <NestledText
           variant={amountVariantFor(number)}
-          color={toneColors.text}
+          color={numberTone === 'needsYou' ? colors.meaning.needsYou : toneColors.text}
           numberOfLines={1}
           adjustsFontSizeToFit
         >

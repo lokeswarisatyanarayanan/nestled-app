@@ -1,21 +1,22 @@
 import React from 'react';
+import { View } from 'react-native';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { MessageBox } from '@/library/design/components/boxes/MessageBox';
 import { ChromeSkeletonList } from '@/library/design/components/feedback/ChromeSkeleton';
+import { ThinBar } from '@/library/design/components/feedback/ThinBar';
 import { Page } from '@/library/design/components/foundation/Page';
 import { Section } from '@/library/design/components/foundation/Section';
-import { Stack } from '@/library/design/components/foundation/Stack';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { ListRow } from '@/library/design/components/rows/ListRow';
 
 import type { OwesBoxAction } from './owesBox';
 import { useMoneyScreen } from './useMoneyScreen';
+import { CoinDrop } from '../../components/CoinDrop';
 import { MoneyUnavailable } from '../../components/MoneyUnavailable';
 import { MonthButtons } from '../../components/MonthButtons';
 import { Paragraph } from '../../components/Paragraph';
 import { SettledBox } from '../../components/SettledBox';
-import { SpentBar } from '../../components/SpentBar';
 
 const LOADING_SHAPES = [
   { width: '100%' as const, height: 150, borderRadius: 8 },
@@ -53,6 +54,7 @@ function OwesBoxActionButton({ action, onOpenSettle, onTakeBack }: OwesBoxAction
 export function MoneyScreen() {
   const money = useMoneyScreen();
   const { owesBox } = money;
+  const { fraction, isOver, ...spent } = money.spent;
 
   return (
     <Page
@@ -65,7 +67,11 @@ export function MoneyScreen() {
           }
         />
       }
-      mainButton={<NestledButton label="Log a bill" onPress={money.logBill} />}
+      mainButton={
+        money.isCurrentMonth ? (
+          <NestledButton label="Add a bill" onPress={money.addBill} />
+        ) : undefined
+      }
     >
       {money.hasFailed ? <MoneyUnavailable onTryAgain={money.tryAgain} /> : null}
       {!money.hasFailed && money.isLoading ? <ChromeSkeletonList shapes={LOADING_SHAPES} /> : null}
@@ -75,42 +81,47 @@ export function MoneyScreen() {
             <SettledBox title={owesBox.title} text={owesBox.text} lands={money.coinsLand} />
           ) : null}
           {money.isCurrentMonth && !owesBox.isSettled ? (
-            <MessageBox
-              title={owesBox.title}
-              number={owesBox.number ?? undefined}
-              text={owesBox.text || undefined}
-              tone="soft"
-            >
-              {owesBox.action ? (
-                <OwesBoxActionButton
-                  action={owesBox.action}
-                  onOpenSettle={money.openSettle}
-                  onTakeBack={money.takeBackSettle}
-                />
-              ) : null}
-            </MessageBox>
+            <View>
+              <MessageBox
+                title={owesBox.title}
+                number={owesBox.number ?? undefined}
+                numberTone={owesBox.youOwe ? 'needsYou' : undefined}
+                text={owesBox.text || undefined}
+                tone="soft"
+              >
+                {owesBox.action ? (
+                  <OwesBoxActionButton
+                    action={owesBox.action}
+                    onOpenSettle={money.openSettle}
+                    onTakeBack={money.takeBackSettle}
+                  />
+                ) : null}
+              </MessageBox>
+              <CoinDrop dropKey={money.coinDropKey} />
+            </View>
           ) : null}
-          <Stack gap={money.rows.length > 0 ? 'together' : 'nextToEachOther'}>
-            {money.showsSpent ? (
-              <SpentBar
-                {...money.spent}
-                onPlan={money.isCurrentMonth ? money.planTheMonth : undefined}
+          {money.showsSpent ? (
+            <Section title={money.isCurrentMonth ? 'This month' : 'The month'}>
+              <ListRow
+                size="home"
+                {...spent}
+                below={
+                  fraction === null ? undefined : <ThinBar fraction={fraction} isOver={isOver} />
+                }
               />
-            ) : null}
-            {money.rows.length > 0 ? (
-              <Section>
-                {money.rows.map(({ key, ...row }) => (
-                  <ListRow key={key} {...row} />
-                ))}
-              </Section>
-            ) : null}
-            {money.isCurrentMonth && money.rows.length === 0 ? (
-              <Paragraph text="Nothing logged yet. Finish a shop or log a bill." />
-            ) : null}
-            {!money.isCurrentMonth && money.pastMonthText ? (
-              <Paragraph text={money.pastMonthText} />
-            ) : null}
-          </Stack>
+            </Section>
+          ) : null}
+          <Section title="Bills">
+            {money.rows.map(({ key, ...row }) => (
+              <ListRow key={key} size="tall" valueVariant="rowAmount" {...row} />
+            ))}
+          </Section>
+          {money.isCurrentMonth && money.rows.length === 0 ? (
+            <Paragraph text="Nothing logged yet. Finish a shop or add a bill." />
+          ) : null}
+          {!money.isCurrentMonth && money.pastMonthText ? (
+            <Paragraph text={money.pastMonthText} />
+          ) : null}
         </>
       ) : null}
     </Page>

@@ -7,10 +7,9 @@ import { haptics } from '@/library/haptics/haptics';
 import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
-import { capitaliseFirstLetter } from '@/library/text/countThings';
 import { formatDayAndMonth } from '@/library/time/formatTime';
 
-import { splitLabelFor } from '../../domain/split';
+import { splitSentenceFor } from '../../domain/billChange';
 import { useMoneyQueries } from '../../query/useMoneyQueries';
 import { useSetEntryQuestionMutation } from '../../query/useSetEntryQuestionMutation';
 
@@ -50,11 +49,13 @@ export function useQuestionScreen() {
     isLoading: money.isLoading,
     isMissing: !money.isLoading && !entry,
     title: entry?.title ?? '',
+    isMine: entry !== null && people.isMe(entry.paidById),
+    entry,
     subtitle: entry
-      ? `${people.youOrNameOf(entry.paidById)} paid ${formatMoney(entry.amountPaise)} on ${formatDayAndMonth(entry.spentAt)}. ${capitaliseFirstLetter(splitLabelFor(entry))}.`
+      ? `${people.nameOf(entry.paidById)} paid ${formatMoney(entry.amountPaise)} on ${formatDayAndMonth(entry.spentAt)}. ${splitSentenceFor(entry)}.`
       : '',
     questionBefore: entry?.question ?? null,
-    paragraph: `${people.otherName} sees this on the line. The amount still counts until one of you changes it.`,
+    paragraph: `${people.otherName} sees this on the bill and can fix it.`,
     sendLabel: `Send to ${people.otherName}`,
     comment,
     setComment: (text: string) => {

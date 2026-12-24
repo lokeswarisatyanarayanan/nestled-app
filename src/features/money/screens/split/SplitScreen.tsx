@@ -2,7 +2,6 @@ import React from 'react';
 
 import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { Sheet } from '@/library/design/components/foundation/Sheet';
-import { ChipPicker } from '@/library/design/components/inputs/ChipPicker';
 import { ChoiceList } from '@/library/design/components/inputs/ChoiceList';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 
@@ -13,12 +12,11 @@ export function SplitScreen() {
 
   return (
     <Sheet
-      title="How is this split?"
-      subtitle={split.subtitle}
+      title="Split"
       leaveWord="Back"
-      onLeave={split.goBack}
+      onLeave={split.done}
       fillsThePage
-      mainButton={<NestledButton label="Save the bill" onPress={split.saveBill} />}
+      mainButton={<NestledButton label="Done" onPress={split.done} />}
     >
       <ChoiceList
         label="How is this split"
@@ -34,9 +32,6 @@ export function SplitScreen() {
           placeholder="0"
           keyboardType="decimal-pad"
         />
-      ) : null}
-      {split.partGroups.length > 0 ? (
-        <ChipPicker groups={split.partGroups} onToggle={split.choosePart} />
       ) : null}
     </Sheet>
   );

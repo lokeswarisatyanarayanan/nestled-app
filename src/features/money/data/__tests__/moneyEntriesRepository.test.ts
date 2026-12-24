@@ -91,7 +91,7 @@ describe('saving a shop total', () => {
     });
   });
 
-  it('can be undone, asked about and taken back', async () => {
+  it('can be undone, asked about and put back', async () => {
     await moneyEntriesRepository.setEntryUndone('shop-total', true);
     await moneyEntriesRepository.setEntryQuestion('shop-total', 'This looks high.');
     expect((await readEntries())[0]).toMatchObject({
@@ -99,7 +99,64 @@ describe('saving a shop total', () => {
       question: 'This looks high.',
     });
 
-    await moneyEntriesRepository.deleteEntry('shop-total');
-    expect(await readEntries()).toEqual([]);
+    await moneyEntriesRepository.setEntryUndone('shop-total', false);
+    expect((await readEntries())[0]).toMatchObject({ isUndone: false });
+  });
+});
+
+describe('changing a bill', () => {
+  const spentAt = new Date(2026, 6, 4);
+
+  beforeAll(async () => {
+    await database.setDocument('moneyEntries', 'internet', {
+      familyId: 'ours',
+      title: 'Internet',
+      amountPaise: 84000,
+      paidById: 'mara',
+      owedPaise: 42000,
+      part: 'Bills',
+      spentAt,
+      question: 'Is this right?',
+      isUndone: false,
+    });
+    await moneyEntriesRepository.replaceEntry(
+      'internet',
+      {
+        entryId: 'internet-changed',
+        familyId: 'ours',
+        title: 'Internet',
+        amountPaise: 90000,
+        paidById: 'mara',
+        owedPaise: 45000,
+        part: 'Bills',
+        activityText: 'changed internet',
+        activityDetail: '₹900, split 50/50. Each half is ₹450.',
+      },
+      spentAt,
+    );
+  });
+
+  it('marks the old bill undone and makes the new one together, on the same day', async () => {
+    const entries = await readEntries();
+    const before = entries.find(entry => entry.id === 'internet');
+    const after = entries.find(entry => entry.id === 'internet-changed');
+
+    expect(before).toMatchObject({ isUndone: true, amountPaise: 84000 });
+    expect(after).toMatchObject({
+      isUndone: false,
+      amountPaise: 90000,
+      owedPaise: 45000,
+      question: null,
+      part: 'Bills',
+    });
+    expect(after?.spentAt.getTime()).toBe(spentAt.getTime());
+  });
+
+  it('puts the old bill back on undo', async () => {
+    await moneyEntriesRepository.putEntryBack('internet', 'internet-changed');
+    const entries = await readEntries();
+
+    expect(entries.find(entry => entry.id === 'internet')?.isUndone).toBe(false);
+    expect(entries.find(entry => entry.id === 'internet-changed')?.isUndone).toBe(true);
   });
 });

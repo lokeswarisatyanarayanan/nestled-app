@@ -74,8 +74,36 @@ export const moneyEntriesRepository = {
     });
   },
 
-  deleteEntry(entryId: string): Promise<void> {
-    return database.deleteDocument(MONEY_ENTRIES_COLLECTION, entryId);
+  replaceEntry(oldEntryId: string, entry: NewMoneyEntry, spentAt: Date): Promise<void> {
+    return database.runBatch(batch => {
+      batch.update(MONEY_ENTRIES_COLLECTION, oldEntryId, { isUndone: true });
+      batch.set(MONEY_ENTRIES_COLLECTION, entry.entryId, {
+        familyId: entry.familyId,
+        title: entry.title,
+        amountPaise: entry.amountPaise,
+        paidById: entry.paidById,
+        owedPaise: entry.owedPaise,
+        part: entry.part,
+        spentAt,
+        question: null,
+        isUndone: false,
+        createdAt: database.serverTime,
+      });
+      addActivityToBatch(batch, {
+        familyId: entry.familyId,
+        kind: 'money',
+        actorId: entry.paidById,
+        text: entry.activityText,
+        detail: entry.activityDetail,
+      });
+    });
+  },
+
+  putEntryBack(oldEntryId: string, newEntryId: string): Promise<void> {
+    return database.runBatch(batch => {
+      batch.update(MONEY_ENTRIES_COLLECTION, newEntryId, { isUndone: true });
+      batch.update(MONEY_ENTRIES_COLLECTION, oldEntryId, { isUndone: false });
+    });
   },
 
   setEntryUndone(entryId: string, isUndone: boolean): Promise<void> {

@@ -43,15 +43,17 @@ export function ChoiceList({ label, choices, selectedKey, onSelect }: ChoiceList
             ]}
             onPress={() => onSelect(choice.key)}
             accessibilityRole="radio"
-            accessibilityLabel={`${choice.title}, ${choice.subtitle}`}
+            accessibilityLabel={[choice.title, choice.subtitle].filter(Boolean).join(', ')}
             accessibilityState={{ selected: isSelected, checked: isSelected }}
           >
             <NestledText variant="choiceTitle" color={foreground}>
               {choice.title}
             </NestledText>
-            <NestledText variant="note" color={foreground} style={styles.subtitle}>
-              {choice.subtitle}
-            </NestledText>
+            {choice.subtitle ? (
+              <NestledText variant="note" color={foreground} style={styles.subtitle}>
+                {choice.subtitle}
+              </NestledText>
+            ) : null}
           </Touchable>
         );
       })}

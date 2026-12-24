@@ -6,6 +6,7 @@ import { Sheet } from '@/library/design/components/foundation/Sheet';
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
 
+import { YourBill } from './components/YourBill';
 import { useQuestionScreen } from './useQuestionScreen';
 import { Paragraph } from '../../components/Paragraph';
 
@@ -19,6 +20,8 @@ export function QuestionScreen() {
       </Sheet>
     );
   }
+
+  if (question.entry && question.isMine) return <YourBill entry={question.entry} />;
 
   return (
     <Sheet

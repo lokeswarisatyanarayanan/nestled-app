@@ -1,4 +1,4 @@
-import { moneyRowLineFor, pastMonthTextFor, spentTextFor } from '../moneyRows';
+import { moneyRowLineFor, pastMonthTextFor, spentLineFor } from '../moneyRows';
 
 const BILL = {
   amountPaise: 124000,
@@ -9,17 +9,21 @@ const BILL = {
 
 describe('the small line under a bill', () => {
   it('is only the day when it is split in half', () => {
-    expect(moneyRowLineFor(BILL)).toEqual({ subtitle: '31 August', subtitleTone: 'muted' });
+    expect(moneyRowLineFor(BILL, 'Dev')).toEqual({ subtitle: '31 August', subtitleTone: 'muted' });
   });
 
   it('says when it is not shared or split another way', () => {
-    expect(moneyRowLineFor({ ...BILL, owedPaise: 0 }).subtitle).toBe('31 August, not shared');
-    expect(moneyRowLineFor({ ...BILL, owedPaise: 40000 }).subtitle).toBe('31 August, custom split');
+    expect(moneyRowLineFor({ ...BILL, owedPaise: 0 }, 'Dev').subtitle).toBe(
+      '31 August, not shared',
+    );
+    expect(moneyRowLineFor({ ...BILL, owedPaise: 40000 }, 'Dev').subtitle).toBe(
+      '31 August, custom split',
+    );
   });
 
   it('shows a question in the needs you colour', () => {
-    expect(moneyRowLineFor({ ...BILL, question: 'This looks high.' })).toEqual({
-      subtitle: 'Asked: This looks high.',
+    expect(moneyRowLineFor({ ...BILL, question: 'This looks high.' }, 'Dev')).toEqual({
+      subtitle: 'Dev asked: This looks high.',
       subtitleTone: 'needsYou',
     });
   });
@@ -27,8 +31,8 @@ describe('the small line under a bill', () => {
 
 describe('the words around the spent bar', () => {
   it('says how much of the budget is spent', () => {
-    expect(spentTextFor('₹4,280', '₹8,000')).toBe('₹4,280 of ₹8,000 spent');
-    expect(spentTextFor('₹4,280', null)).toBe('₹4,280 spent');
+    expect(spentLineFor('₹4,280', '₹8,000')).toBe('₹4,280 of ₹8,000');
+    expect(spentLineFor('₹4,280', null)).toBe('₹4,280');
   });
 
   it('only says a past month is settled when it was', () => {

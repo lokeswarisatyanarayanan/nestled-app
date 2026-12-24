@@ -10,9 +10,10 @@ export interface MoneyRowLine {
 
 export function moneyRowLineFor(
   entry: Pick<MoneyEntry, 'amountPaise' | 'owedPaise' | 'spentAt' | 'question'>,
+  whoAsked: string,
 ): MoneyRowLine {
   if (entry.question) {
-    return { subtitle: `Asked: ${entry.question}`, subtitleTone: 'needsYou' };
+    return { subtitle: `${whoAsked} asked: ${entry.question}`, subtitleTone: 'needsYou' };
   }
   const day = formatDayAndMonth(entry.spentAt);
   if (entry.owedPaise === 0) return { subtitle: `${day}, not shared`, subtitleTone: 'muted' };
@@ -22,8 +23,8 @@ export function moneyRowLineFor(
   return { subtitle: `${day}, custom split`, subtitleTone: 'muted' };
 }
 
-export function spentTextFor(total: string, budget: string | null): string {
-  return budget ? `${total} of ${budget} spent` : `${total} spent`;
+export function spentLineFor(total: string, budget: string | null): string {
+  return budget ? `${total} of ${budget}` : total;
 }
 
 export function pastMonthTextFor(
