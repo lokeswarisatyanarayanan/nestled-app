@@ -10,6 +10,9 @@ const palette = {
   blush: tokens.color.low,
   quiet: tokens.color.quietText,
   line: tokens.color.line,
+  softLine: tokens.color.softLine,
+  behindSheet: tokens.color.behindSheet,
+  grabber: tokens.color.fieldBorder,
   bone: tokens.color.bone,
   outline: tokens.color.fieldBorder,
   maraFace: tokens.color.maraFace,
@@ -21,11 +24,12 @@ const palette = {
   inkMessage: tokens.color.dark.message,
   quietOnInk: tokens.color.dark.quietText,
   blushOnInk: tokens.color.dark.oxblood,
-  blushFill: '#DDB9AB',
-  lcdText: '#E8E3CF',
-  lcdEmpty: '#A9AB9D',
-  lcdRim: '#C9CAC4',
-  barEmpty: '#B9B49F',
+  blushFill: tokens.color.tabFill,
+  inkFieldBorder: tokens.color.dark.fieldBorder,
+  lcdText: tokens.color.bone,
+  lcdEmpty: tokens.color.dark.quietText,
+  keypadOutline: '#8E8D84',
+  barEmpty: tokens.color.softLine,
   disabledInk: '#A8A594',
 
   reelIdle: '#CBC5AE',
@@ -38,6 +42,10 @@ const palette = {
   chromeShade: '#C4C3BA',
 
   inkShadow: 'rgba(31, 43, 49, 0.32)',
+  inkPressed: 'rgba(31, 43, 49, 0.09)',
+  bonePressed: 'rgba(240, 235, 218, 0.09)',
+  deckLip: 'rgba(8, 14, 17, 0.55)',
+  glow: tokens.color.card,
   inkOverlay: 'rgba(31, 43, 49, 0.4)',
   inkPlaceholder: 'rgba(31, 43, 49, 0.68)',
   bonePlaceholder: 'rgba(240, 235, 218, 0.68)',
@@ -55,6 +63,10 @@ export interface SurfaceColors {
   field: string;
   message: string;
   messageLine: string;
+  softLine: string;
+  card: string;
+  pressed: string;
+  glow: string;
   fieldBorder: string;
   needsYou: string;
   placeholder: string;
@@ -71,7 +83,11 @@ export const surfaceColors: Record<SurfaceName, SurfaceColors> = {
     line: palette.line,
     field: palette.label,
     message: palette.message,
-    messageLine: palette.ink,
+    messageLine: palette.softLine,
+    softLine: palette.softLine,
+    card: palette.label,
+    pressed: palette.inkPressed,
+    glow: palette.glow,
     fieldBorder: palette.outline,
     needsYou: palette.oxblood,
     placeholder: palette.inkPlaceholder,
@@ -87,7 +103,11 @@ export const surfaceColors: Record<SurfaceName, SurfaceColors> = {
     field: palette.inkField,
     message: palette.inkMessage,
     messageLine: palette.bone,
-    fieldBorder: palette.bone,
+    softLine: palette.inkLine,
+    card: palette.inkField,
+    pressed: palette.bonePressed,
+    glow: palette.inkLine,
+    fieldBorder: palette.inkFieldBorder,
     needsYou: palette.blushOnInk,
     placeholder: palette.bonePlaceholder,
     onText: palette.ink,
@@ -113,9 +133,9 @@ export const colors = {
     wall: palette.oxblood,
     plate: palette.steelStops,
     plateLocations: [0, 0.34, 0.52, 0.78, 1] as const,
-    outline: palette.ink,
+    outline: palette.keypadOutline,
     display: palette.ink,
-    displayRim: palette.lcdRim,
+    displayWrong: palette.oxblood,
     displayText: palette.lcdText,
     displayEmpty: palette.lcdEmpty,
     keyText: palette.ink,
@@ -128,6 +148,11 @@ export const colors = {
     empty: palette.barEmpty,
   },
   disabledText: palette.disabledInk,
+  behindSheet: palette.behindSheet,
+  grabber: palette.grabber,
+  segment: { track: palette.card, chosen: palette.label },
+  deckLip: palette.deckLip,
+  switch: { on: palette.ink, off: palette.outline, knob: palette.label },
   message: {
     text: palette.ink,
     mark: palette.ink,

@@ -7,7 +7,6 @@ import { useShake } from '../../motion/useShake';
 import { colors, surfaceColors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
-import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 import { ErrorNote } from '../feedback/ErrorNote';
 import { NestledText } from '../foundation/NestledText';
@@ -112,20 +111,19 @@ const styles = StyleSheet.create({
   cell: {
     flex: 1,
     height: layout.control.codeCell,
-    borderWidth: layout.border.medium,
+    borderWidth: layout.border.thin,
     borderColor: surfaceColors.paper.fieldBorder,
-    borderRadius: radius.medium,
+    borderRadius: radius.field,
     backgroundColor: colors.label.background,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadows.fieldInset,
   },
   cellActive: {
-    borderWidth: layout.border.active,
+    borderWidth: layout.border.medium,
     borderColor: colors.meaning.fine,
   },
   cellError: {
-    borderWidth: layout.border.active,
+    borderWidth: layout.border.wrong,
     borderColor: colors.meaning.needsYou,
   },
   hiddenInput: {

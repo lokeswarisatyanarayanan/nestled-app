@@ -19,7 +19,7 @@ export function AtHomeRow({ label, itemName, level, onChange }: AtHomeRowProps) 
 
   return (
     <View style={[styles.row, { borderBottomColor: surface.line }]}>
-      <NestledText variant="rowTitleMedium" style={styles.label}>
+      <NestledText variant="rowTitleRegular" style={styles.label}>
         {label}
       </NestledText>
       <LevelButtons itemName={itemName} value={level} onChange={onChange} />

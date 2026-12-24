@@ -19,8 +19,7 @@ import { sounds } from '@/library/sound/sounds';
 
 const COIN_IMAGE = require('@assets/objects/coin.png');
 
-const BOX = layout.settledBox;
-const [PADDING_TOP, PADDING_RIGHT, PADDING_BOTTOM, PADDING_LEFT] = BOX.padding;
+const COIN = layout.settledCoin;
 
 interface SettledBoxProps {
   title: string;
@@ -83,16 +82,10 @@ export function SettledBox({ title, text, lands = false }: SettledBoxProps) {
 
 const styles = StyleSheet.create({
   box: {
-    backgroundColor: BOX.background,
-    borderWidth: BOX.border,
-    borderColor: colors.meaning.fine,
-    borderBottomWidth: BOX.borderBottom,
-    borderBottomColor: BOX.borderBottomColor,
-    borderRadius: radius.medium,
-    paddingTop: PADDING_TOP,
-    paddingRight: PADDING_RIGHT,
-    paddingBottom: PADDING_BOTTOM,
-    paddingLeft: PADDING_LEFT,
+    backgroundColor: colors.label.background,
+    borderRadius: radius.card,
+    padding: layout.boxPadding,
+    paddingRight: layout.boxPadding * 2 + COIN,
     overflow: 'hidden',
   },
   text: {
@@ -102,13 +95,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    right: BOX.coinRight,
-    width: BOX.coin,
+    right: layout.boxPadding,
+    width: COIN,
     justifyContent: 'center',
   },
   coin: {
     position: 'absolute',
-    width: BOX.coin,
-    height: BOX.coin,
+    width: COIN,
+    height: COIN,
   },
 });

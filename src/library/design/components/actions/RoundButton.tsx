@@ -6,7 +6,6 @@ import { haptics } from '@/library/haptics/haptics';
 import { RoundIcon, type RoundIconName } from '../../icons/RoundIcon';
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
-import { radius } from '../../theme/radius';
 
 export interface RoundButtonProps {
   icon: RoundIconName;
@@ -26,7 +25,7 @@ export function RoundButton({
 
   return (
     <Pressable
-      style={[styles.button, { borderColor: color }]}
+      style={styles.button}
       onPress={() => {
         haptics.light();
         onPress();
@@ -49,10 +48,9 @@ export function RoundButton({
 const styles = StyleSheet.create({
   button: {
     flexShrink: 0,
-    width: layout.header.back,
-    height: layout.header.back,
-    borderWidth: layout.header.backLine,
-    borderRadius: radius.back,
+    width: layout.header.backWidth,
+    height: layout.touchTarget.minimum,
+    marginLeft: -layout.header.backPull,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -62,7 +62,7 @@ export function ReelTrack({ level, onTurn, onChangeLevel }: ReelTrackProps) {
           </View>
         </Pressable>
       </Animated.View>
-      <LevelButtons itemName={TOUR_ITEM_NAME} value={level} onChange={onChangeLevel} size="large" />
+      <LevelButtons itemName={TOUR_ITEM_NAME} value={level} onChange={onChangeLevel} />
     </View>
   );
 }

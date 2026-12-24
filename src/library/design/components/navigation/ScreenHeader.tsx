@@ -31,10 +31,10 @@ const CANCEL_LABEL = 'Cancel';
 const BACK_LABEL = 'Back';
 const SMALLEST_TITLE_SCALE = 0.6;
 
-function titleVariantFor(titleSize: ScreenTitleSize, hasCount: boolean): TextVariantName {
+function titleVariantFor(titleSize: ScreenTitleSize): TextVariantName {
   if (titleSize === 'tab') return 'titleTab';
-  if (titleSize === 'month') return 'titleMonth';
-  if (titleSize === 'shop') return hasCount ? 'titleShop' : 'titleShopDone';
+  if (titleSize === 'month') return 'titleTab';
+  if (titleSize === 'shop') return 'titleShop';
   return 'title';
 }
 
@@ -51,7 +51,7 @@ export function ScreenHeader({
   onTitleLongPress,
 }: ScreenHeaderProps) {
   const surface = useSurface();
-  const variant = titleVariantFor(titleSize, Boolean(count));
+  const variant = titleVariantFor(titleSize);
   const linesUpWithButton = titleSize === 'inner';
   const cancels = back?.label === CANCEL_LABEL;
   const underLine = step && subtitle ? `${step}. ${subtitle}` : (step ?? subtitle);

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { haptics } from '@/library/haptics/haptics';
 
 import { TabIcon, type TabIconName } from '../../icons/TabIcon';
-import { colors, surfaceColors } from '../../theme/colors';
+import { surfaceColors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { spacing } from '../../theme/spacing';
 import { NestledText } from '../foundation/NestledText';
@@ -23,15 +23,13 @@ interface TabBarProps {
   items: TabBarItem[];
 }
 
-const MINIMUM_BOTTOM_GAP = 18;
-
 export function TabBar({ items }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const paper = surfaceColors.paper;
 
   return (
     <View
-      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, MINIMUM_BOTTOM_GAP) }]}
+      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, layout.tabBar.bottomGap) }]}
       accessibilityRole="tablist"
     >
       {items.map(item => {
@@ -40,7 +38,7 @@ export function TabBar({ items }: TabBarProps) {
         return (
           <Pressable
             key={item.key}
-            style={[styles.tab, item.selected && styles.selectedTab]}
+            style={styles.tab}
             onPress={() => {
               haptics.select();
               item.onPress();
@@ -63,20 +61,15 @@ export function TabBar({ items }: TabBarProps) {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
-    borderTopWidth: layout.border.medium,
-    borderTopColor: surfaceColors.paper.text,
+    borderTopWidth: layout.border.thin,
+    borderTopColor: surfaceColors.paper.softLine,
     backgroundColor: surfaceColors.paper.background,
   },
   tab: {
     flex: 1,
-    minHeight: layout.newTabBar.height,
+    minHeight: layout.tabBar.height - layout.tabBar.bottomGap,
     alignItems: 'center',
-    gap: 1,
-    paddingTop: spacing.xsmall - 1,
-    borderTopWidth: layout.border.tabLine,
-    borderTopColor: colors.transparent,
-  },
-  selectedTab: {
-    borderTopColor: colors.meaning.fine,
+    gap: spacing.xxsmall,
+    paddingTop: layout.tabBar.topPadding,
   },
 });

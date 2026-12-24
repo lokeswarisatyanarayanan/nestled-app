@@ -42,10 +42,6 @@ export function boardSections({ isAlone, settleIsWaiting }: BoardLayoutInput): B
   return settleIsWaiting ? ['settle', 'note', 'list'] : ['note', 'list'];
 }
 
-export function showsTapeBand(settleIsWaiting: boolean): boolean {
-  return !settleIsWaiting;
-}
-
 interface GreetingLineInput {
   word: string;
   name: string;

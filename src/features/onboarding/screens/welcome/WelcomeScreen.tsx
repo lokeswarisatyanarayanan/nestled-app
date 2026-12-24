@@ -18,7 +18,6 @@ import { useWelcomeScreen } from './useWelcomeScreen';
 
 const FRAME_IMAGE = require('@assets/objects/frame.png');
 
-const HOUSE_STANDS_INTO_BLOCK = 32;
 const NAME_AND_TAGLINE_HEIGHT = 190;
 const FRAME_SIZE = 320;
 const REEL_SIZE = 92;
@@ -32,14 +31,14 @@ const BOTTOM_GAP = 10;
 export function WelcomeScreen() {
   const welcome = useWelcomeScreen();
   const insets = useSafeAreaInsets();
-  const blockTop = (layout.redBand.welcomeStartsAt / layout.redBand.designHeight) * welcome.height;
+  const blockTop = (layout.welcome.redStartsAt / layout.welcome.designHeight) * welcome.height;
   const roomForHouse = blockTop - insets.top - TOP_GAP - NAME_AND_TAGLINE_HEIGHT;
   const frameScale = Math.max(
     0.5,
     Math.min(1, (welcome.width - SIDE_PADDING * 2) / FRAME_SIZE, roomForHouse / FRAME_SIZE),
   );
   const frameSize = FRAME_SIZE * frameScale;
-  const frameTop = blockTop + HOUSE_STANDS_INTO_BLOCK * frameScale - frameSize;
+  const frameTop = blockTop + layout.welcome.houseOnRed * frameScale - frameSize;
 
   return (
     <PaperBackground>

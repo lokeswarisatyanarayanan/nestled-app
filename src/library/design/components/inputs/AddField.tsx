@@ -12,7 +12,6 @@ import { useSurface } from '../../surface/useSurface';
 import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
-import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 import { textVariants, typography } from '../../theme/typography';
 import { NestledText } from '../foundation/NestledText';
@@ -110,20 +109,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: layout.control.addField,
-    borderWidth: layout.border.medium,
-    borderRadius: radius.medium,
+    borderWidth: layout.border.thin,
+    borderRadius: radius.field,
     paddingLeft: spacing.large,
     paddingRight: spacing.xsmall + spacing.xxsmall,
-    ...shadows.fieldInset,
   },
   fieldFocused: {
-    borderWidth: layout.border.active,
+    borderWidth: layout.border.medium,
   },
   input: {
     flex: 1,
     paddingVertical: spacing.medium,
-    fontFamily: textVariants.fieldLarge.fontFamily,
-    fontSize: textVariants.fieldLarge.fontSize,
+    fontFamily: textVariants.field.fontFamily,
+    fontSize: textVariants.field.fontSize,
   },
   key: {
     width: layout.control.addKey,

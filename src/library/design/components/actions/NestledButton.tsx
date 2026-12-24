@@ -46,8 +46,8 @@ export interface NestledButtonProps {
 const LOADER_SIZE = 28;
 
 const LABEL_VARIANTS: Record<ButtonSize, TextVariantName> = {
-  small: 'buttonSmall',
-  medium: 'buttonMedium',
+  small: 'button',
+  medium: 'button',
   large: 'button',
 };
 
@@ -77,8 +77,8 @@ export function NestledButton({
   const { animatedStyle, onPressIn, onPressOut } = usePressScale();
   const isInFooter = useIsFooterButton();
   const isInactive = disabled || loading;
-  const speaksAsTheApp = (isInFooter || isMainButton) && variant !== 'link';
-  const sizeVariant = speaksAsTheApp ? 'buttonMain' : LABEL_VARIANTS[size];
+  const isTheMainButton = (isInFooter || isMainButton) && variant !== 'link';
+  const sizeVariant = isTheMainButton ? 'buttonMain' : LABEL_VARIANTS[size];
 
   const variantColors: Record<ButtonVariant, ButtonColors> = {
     solid: { background: surface.text, border: surface.text, text: surface.onText },
@@ -140,7 +140,7 @@ export function NestledButton({
         <View style={styles.content}>
           {loading ? <ReelLoader size={LOADER_SIZE} /> : leftIcon}
           <NestledText
-            variant={variant === 'link' ? 'link' : sizeVariant}
+            variant={variant === 'link' ? 'button' : sizeVariant}
             color={buttonColors.text}
             align="center"
             style={[styles.label, variant === 'link' && styles.underlined]}
@@ -162,14 +162,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: layout.border.thick,
-    borderRadius: radius.medium,
+    borderWidth: layout.border.outlineButton,
+    borderRadius: radius.button,
     paddingVertical: spacing.small,
     paddingHorizontal: spacing.large,
   },
   small: {
     minHeight: layout.control.small,
-    borderRadius: radius.control,
     paddingHorizontal: spacing.large - 1,
   },
   medium: {
@@ -177,7 +176,6 @@ const styles = StyleSheet.create({
   },
   large: {
     minHeight: layout.control.large,
-    borderRadius: radius.medium + 2,
   },
   link: {
     paddingHorizontal: 0,

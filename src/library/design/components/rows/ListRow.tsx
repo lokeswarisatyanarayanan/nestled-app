@@ -34,13 +34,13 @@ export interface ListRowProps {
 }
 
 const MINIMUM_HEIGHTS: Record<ListRowSize, number> = {
-  compact: layout.row.compact,
+  compact: layout.row.done,
   regular: layout.row.regular,
   tall: layout.row.kitchen,
 };
 
 const TITLE_VARIANTS: Record<ListRowSize, TextVariantName> = {
-  compact: 'rowTitleCompact',
+  compact: 'rowTitleDone',
   regular: 'rowTitleRegular',
   tall: 'rowTitleRegular',
 };
@@ -102,7 +102,7 @@ export function ListRow({
           accessibilityRole="button"
           accessibilityLabel={action.accessibilityLabel}
         >
-          <NestledText variant="buttonSmall" color={surface.needsYou}>
+          <NestledText variant="sectionWord" color={surface.needsYou}>
             {action.label}
           </NestledText>
         </Pressable>

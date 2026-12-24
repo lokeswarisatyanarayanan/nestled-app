@@ -24,7 +24,7 @@ export function ListItemRows({ groups, trolleyRows }: ListItemRowsProps) {
           {groups.map(group => (
             <View key={group.heading ?? 'everything'}>
               {group.heading ? (
-                <NestledText variant="subheading" color={surface.muted}>
+                <NestledText variant="category" color={surface.muted}>
                   {group.heading}
                 </NestledText>
               ) : null}

@@ -5,7 +5,6 @@ import { haptics } from '@/library/haptics/haptics';
 
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
-import { radius } from '../../theme/radius';
 import { NestledText } from '../foundation/NestledText';
 
 export interface HeaderButtonProps {
@@ -18,7 +17,7 @@ export function HeaderButton({ label, onPress }: HeaderButtonProps) {
 
   return (
     <Pressable
-      style={[styles.button, { backgroundColor: surface.text }]}
+      style={styles.button}
       onPress={() => {
         haptics.light();
         onPress();
@@ -26,7 +25,7 @@ export function HeaderButton({ label, onPress }: HeaderButtonProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
     >
-      <NestledText variant="buttonMedium" color={surface.onText} numberOfLines={1}>
+      <NestledText variant="headerWord" color={surface.text} numberOfLines={1}>
         {label}
       </NestledText>
     </Pressable>
@@ -36,10 +35,9 @@ export function HeaderButton({ label, onPress }: HeaderButtonProps) {
 const styles = StyleSheet.create({
   button: {
     flexShrink: 0,
-    minHeight: layout.header.homeButton,
-    paddingHorizontal: layout.screenPadding,
-    borderRadius: radius.messageUndo,
-    alignItems: 'center',
+    minHeight: layout.touchTarget.minimum,
+    minWidth: layout.touchTarget.minimum,
+    alignItems: 'flex-end',
     justifyContent: 'center',
   },
 });

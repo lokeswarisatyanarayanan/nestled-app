@@ -19,7 +19,6 @@ import {
   shoppingListValue,
   greetingLineFor,
   settleToAnswerTitle,
-  showsTapeBand,
 } from '../../domain/homeRows';
 
 export function useBoardScreen() {
@@ -68,7 +67,6 @@ export function useBoardScreen() {
         }),
         under: note.whoSaidIt,
       },
-      showsBand: showsTapeBand(settleIsWaiting),
     },
     addLabel: addFieldLabel(glance.shopperName),
     rows: [

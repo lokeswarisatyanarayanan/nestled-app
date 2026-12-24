@@ -21,10 +21,9 @@ export interface LevelButtonsProps {
   itemName: string;
   value: PressedLevel | null;
   onChange: (level: PressedLevel | null) => void;
-  size?: keyof typeof layout.levelButton;
 }
 
-export function LevelButtons({ itemName, value, onChange, size = 'regular' }: LevelButtonsProps) {
+export function LevelButtons({ itemName, value, onChange }: LevelButtonsProps) {
   const surface = useSurface();
   const pressedColors: Record<PressedLevel, { background: string; border: string; text: string }> =
     {
@@ -53,7 +52,6 @@ export function LevelButtons({ itemName, value, onChange, size = 'regular' }: Le
             key={level}
             style={[
               styles.button,
-              layout.levelButton[size],
               { backgroundColor: buttonColors.background, borderColor: buttonColors.border },
             ]}
             onPress={() => {
@@ -64,10 +62,7 @@ export function LevelButtons({ itemName, value, onChange, size = 'regular' }: Le
             accessibilityLabel={`${itemName}: ${label}`}
             accessibilityState={{ selected: isPressed }}
           >
-            <NestledText
-              variant={size === 'large' ? 'levelButtonLarge' : 'levelButton'}
-              color={buttonColors.text}
-            >
+            <NestledText variant="levelButton" color={buttonColors.text}>
               {label}
             </NestledText>
           </Pressable>
@@ -85,7 +80,9 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: layout.border.thick,
-    borderRadius: radius.medium + 1,
+    width: layout.levelButton.width,
+    height: layout.touchTarget.minimum,
+    borderWidth: layout.border.thin,
+    borderRadius: radius.pill,
   },
 });

@@ -9,7 +9,6 @@ export function BoardNote({ note }: { note: Board['note'] }) {
     <TapeNote
       text={note.text}
       speaking={note.speaking}
-      showsBand={note.showsBand}
       onPress={note.openTape}
       pressLabel={note.tapeLabel}
     />

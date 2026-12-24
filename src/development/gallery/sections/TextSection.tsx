@@ -12,7 +12,7 @@ const SAMPLES: { variant: TextVariant; text: string }[] = [
   { variant: 'bodyStrong', text: 'Coffee beans' },
   { variant: 'body', text: 'Dev added this an hour ago.' },
   { variant: 'label', text: 'House code' },
-  { variant: 'statNumber', text: formatMoney(12345600) },
+  { variant: 'amount', text: formatMoney(12345600) },
   { variant: 'rowValue', text: formatMoney(184050) },
   { variant: 'note', text: 'Do not forget the rice.' },
   { variant: 'noteStrong', text: 'Dev' },

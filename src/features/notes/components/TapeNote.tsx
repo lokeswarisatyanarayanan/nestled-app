@@ -7,8 +7,6 @@ import { NestledText } from '@/library/design/components/foundation/NestledText'
 import { Stack } from '@/library/design/components/foundation/Stack';
 import { useSurface } from '@/library/design/surface/useSurface';
 import { layout } from '@/library/design/theme/constants';
-import { spacing } from '@/library/design/theme/spacing';
-import { greetingVariantFor } from '@/library/design/theme/typography';
 
 import { NOTE_MAXIMUM_LENGTH } from '../domain/note';
 
@@ -39,7 +37,6 @@ interface TapeNoteProps {
   onChangeText?: (text: string) => void;
   autoFocus?: boolean;
   emptyText?: string;
-  showsBand?: boolean;
   onPress?: () => void;
   pressLabel?: string;
 }
@@ -53,7 +50,6 @@ export function TapeNote({
   onChangeText,
   autoFocus = false,
   emptyText = 'Say something?',
-  showsBand = true,
   onPress,
   pressLabel,
 }: TapeNoteProps) {
@@ -64,16 +60,12 @@ export function TapeNote({
       {speaking ? (
         <View style={styles.speaking}>
           {speaking.line ? (
-            <NestledText
-              variant={greetingVariantFor(speaking.line)}
-              numberOfLines={2}
-              adjustsFontSizeToFit
-            >
+            <NestledText variant="title" numberOfLines={2} adjustsFontSizeToFit>
               {speaking.line}
             </NestledText>
           ) : null}
           {speaking.under ? (
-            <NestledText variant="underGreeting" style={styles.underSpeaking}>
+            <NestledText variant="body" color={surface.muted}>
               {speaking.under}
             </NestledText>
           ) : null}
@@ -90,12 +82,12 @@ export function TapeNote({
           </NestledText>
           {authorAction ? (
             <Pressable
-              style={[styles.authorAction, { borderColor: surface.text }]}
+              style={styles.authorAction}
               onPress={authorAction.onPress}
               accessibilityRole="button"
               accessibilityLabel={authorAction.accessibilityLabel}
             >
-              <NestledText variant="buttonSmall">{authorAction.label}</NestledText>
+              <NestledText variant="sectionWord">{authorAction.label}</NestledText>
             </Pressable>
           ) : null}
         </View>
@@ -107,7 +99,6 @@ export function TapeNote({
         maximumLength={NOTE_MAXIMUM_LENGTH}
         autoFocus={autoFocus}
         spinning={Boolean(onChangeText)}
-        showsBand={showsBand}
         onPress={onPress}
         accessibilityLabel={onChangeText ? 'Your note' : pressLabel}
       />
@@ -120,13 +111,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: layout.gap.together,
-    paddingBottom: layout.authorRowToTape,
+    paddingBottom: layout.gap.together,
   },
   speaking: {
-    paddingBottom: layout.speakingToTape,
-  },
-  underSpeaking: {
-    marginTop: layout.underGreetingTop,
+    paddingBottom: layout.gap.nextToEachOther,
   },
   authorName: {
     flex: 1,
@@ -134,8 +122,7 @@ const styles = StyleSheet.create({
   authorAction: {
     minHeight: layout.control.small,
     justifyContent: 'center',
-    paddingHorizontal: spacing.large - 1,
-    borderWidth: layout.border.medium,
-    borderRadius: layout.control.small / 2,
+    minWidth: layout.touchTarget.minimum,
+    alignItems: 'flex-end',
   },
 });

@@ -25,11 +25,7 @@ export interface ChromeSkeletonShape {
   borderRadius?: number;
 }
 
-export function ChromeSkeleton({
-  width,
-  height,
-  borderRadius = radius.medium,
-}: ChromeSkeletonShape) {
+export function ChromeSkeleton({ width, height, borderRadius = radius.box }: ChromeSkeletonShape) {
   const reducedMotion = useReducedMotion();
   const [measuredWidth, setMeasuredWidth] = useState(0);
   const progress = useSharedValue(0);

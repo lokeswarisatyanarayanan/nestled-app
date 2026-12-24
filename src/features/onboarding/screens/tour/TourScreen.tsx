@@ -40,9 +40,7 @@ export function TourScreen() {
             accessibilityRole="button"
             accessibilityLabel="Skip the tour"
           >
-            <NestledText variant="link" style={styles.underlined}>
-              Skip
-            </NestledText>
+            <NestledText variant="sectionWord">Skip</NestledText>
           </Pressable>
         </View>
         <View style={styles.heading}>
@@ -84,9 +82,6 @@ const styles = StyleSheet.create({
     minHeight: layout.touchTarget.minimum,
     alignItems: 'flex-end',
     justifyContent: 'center',
-  },
-  underlined: {
-    textDecorationLine: 'underline',
   },
   heading: {
     gap: layout.titleToSubtitle,

@@ -14,7 +14,7 @@ import { AddToListField } from '../../components/addToList/AddToListField';
 
 const ROW_SHAPE = { width: '100%' as const, height: layout.row.regular, borderRadius: radius.box };
 const LOADING_SHAPES = [
-  { width: '60%' as const, height: layout.header.back, borderRadius: radius.box },
+  { width: '60%' as const, height: layout.header.height, borderRadius: radius.box },
   { width: '100%' as const, height: layout.control.addField, borderRadius: radius.field },
   ROW_SHAPE,
   ROW_SHAPE,

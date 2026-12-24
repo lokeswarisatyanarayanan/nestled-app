@@ -17,7 +17,7 @@ export type ContentStart = 'part' | 'rows' | 'note';
 const CONTENT_TOP: Record<ContentStart, number> = {
   part: layout.headerToContent,
   rows: layout.headerToContentWhenRows,
-  note: layout.notesTabTop,
+  note: layout.headerToContent,
 };
 
 export interface ScreenProps {

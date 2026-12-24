@@ -110,15 +110,15 @@ export function MessageBox({ title, number, text, tone = 'outline', children }: 
 
 const styles = StyleSheet.create({
   box: {
-    borderWidth: layout.border.medium,
-    borderRadius: radius.medium,
+    borderWidth: layout.border.thin,
+    borderRadius: radius.box,
     padding: layout.boxPadding,
   },
   text: {
     marginTop: spacing.xsmall + 1,
   },
   actions: {
-    marginTop: layout.gap.nextToEachOther,
+    marginTop: layout.boxTextToButton,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: layout.betweenButtons,

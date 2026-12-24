@@ -6,7 +6,6 @@ import {
   shoppingListValue,
   greetingLineFor,
   settleToAnswerTitle,
-  showsTapeBand,
 } from '../homeRows';
 
 describe('home rows', () => {
@@ -49,11 +48,6 @@ describe('home layout', () => {
   it('shows the needs you box only while a settle request waits', () => {
     expect(boardSections({ isAlone: false, settleIsWaiting: true })[0]).toBe('settle');
     expect(boardSections({ isAlone: false, settleIsWaiting: false })).not.toContain('settle');
-  });
-
-  it('hides the red band while a settle request waits', () => {
-    expect(showsTapeBand(true)).toBe(false);
-    expect(showsTapeBand(false)).toBe(true);
   });
 
   it('greets you by name, or says who is at the shop', () => {

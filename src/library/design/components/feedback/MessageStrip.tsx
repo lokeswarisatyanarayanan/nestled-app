@@ -6,7 +6,6 @@ import { MessageMarkIcon } from '../../icons/MessageMarkIcon';
 import { useSurface } from '../../surface/useSurface';
 import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
-import { radius } from '../../theme/radius';
 import { NestledText } from '../foundation/NestledText';
 
 export interface MessageStripProps {
@@ -40,7 +39,7 @@ export function MessageStrip({ text, tone = 'worked', onUndo }: MessageStripProp
           accessibilityRole="button"
           accessibilityLabel="Undo"
         >
-          <NestledText variant="messageAction" color={colors.message.undoText}>
+          <NestledText variant="messageAction" color={colors.message.text}>
             Undo
           </NestledText>
         </Pressable>
@@ -66,10 +65,8 @@ const styles = StyleSheet.create({
   undo: {
     flexShrink: 0,
     minHeight: layout.message.undoHeight,
-    paddingHorizontal: layout.message.undoSidePadding,
-    borderRadius: radius.messageUndo,
-    backgroundColor: colors.message.undoBackground,
-    alignItems: 'center',
+    minWidth: layout.message.undoHeight,
+    alignItems: 'flex-end',
     justifyContent: 'center',
   },
 });

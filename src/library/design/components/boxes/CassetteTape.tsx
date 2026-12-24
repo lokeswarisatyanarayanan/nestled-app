@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, TextInput, useWindowDimensions, View } fr
 
 import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
-import { headroomFor, textVariants } from '../../theme/typography';
+import { headroomFor, tapeNoteVariantFor, textVariants } from '../../theme/typography';
 import { ReelLoader } from '../feedback/ReelLoader';
 import { NestledText } from '../foundation/NestledText';
 
@@ -18,7 +18,6 @@ export interface CassetteTapeProps {
   maximumLength?: number;
   autoFocus?: boolean;
   spinning?: boolean;
-  showsBand?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
 }
@@ -30,21 +29,17 @@ export function CassetteTape({
   maximumLength,
   autoFocus = false,
   spinning = false,
-  showsBand = true,
   onPress,
   accessibilityLabel,
 }: CassetteTapeProps) {
   const { width: windowWidth } = useWindowDimensions();
-  const width = Math.min(
-    windowWidth - layout.screenPadding * 2,
-    TAPE.width * layout.tapeLargestScale,
-  );
+  const width = Math.min(windowWidth - layout.screenPadding * 2, TAPE.width * TAPE.largestScale);
   const scale = width / TAPE.width;
   const height = TAPE.height * scale;
   const reelSize = TAPE.reelSize * scale;
   const hasText = text.length > 0;
   const shownText = hasText ? text : placeholder;
-  const noteVariant = shownText.length >= TAPE.longNoteFrom ? 'tapeNoteLong' : 'tapeNote';
+  const noteVariant = tapeNoteVariantFor(shownText);
   const labelStyle = {
     left: TAPE.label.left * scale,
     top: TAPE.label.top * scale,
@@ -62,20 +57,17 @@ export function CassetteTape({
     textVariants.tapeNoteWriting.lineHeight * scale,
   );
   const writingStyle = {
-    left: layout.tapeWriting.left * scale,
-    top: layout.tapeWriting.top * scale - writingHeadroom,
-    width: layout.tapeWriting.width * scale,
-    height: layout.tapeWriting.height * scale + writingHeadroom,
+    left: TAPE.writing.left * scale,
+    top: TAPE.writing.top * scale - writingHeadroom,
+    width: TAPE.writing.width * scale,
+    height: TAPE.writing.height * scale + writingHeadroom,
     paddingTop: writingHeadroom,
     fontSize: textVariants.tapeNoteWriting.fontSize * scale,
     lineHeight: textVariants.tapeNoteWriting.lineHeight * scale,
   };
 
   return (
-    <View style={[styles.bleed, showsBand && styles.bleedWithBand]}>
-      {showsBand ? (
-        <View style={[styles.band, { top: layout.redBand.startsFromTopOfTape * scale }]} />
-      ) : null}
+    <View>
       <Pressable
         style={{ width, height }}
         onPress={onPress}
@@ -123,20 +115,6 @@ export function CassetteTape({
 }
 
 const styles = StyleSheet.create({
-  bleed: {
-    marginHorizontal: -layout.screenPadding,
-    paddingHorizontal: layout.screenPadding,
-  },
-  bleedWithBand: {
-    paddingBottom: layout.redBand.endsBelowTape,
-  },
-  band: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.meaning.needsYou,
-  },
   part: {
     position: 'absolute',
   },

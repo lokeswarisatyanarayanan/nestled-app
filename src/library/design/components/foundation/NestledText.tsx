@@ -1,12 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
-import { withRupeeSign } from './rupeeSign';
 import { useTextScalePreview } from './TextScalePreview';
 import { useSurface } from '../../surface/useSurface';
 import {
   headroomFor,
-  speaksAsTheApp,
   textVariants,
   titleVariantNames,
   typography,
@@ -101,7 +99,7 @@ export function NestledText({
       ]}
       {...props}
     >
-      {speaksAsTheApp(variant) ? withRupeeSign(children, shownFontSize) : children}
+      {children}
     </Text>
   );
 }

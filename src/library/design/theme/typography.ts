@@ -1,15 +1,11 @@
-export function getLineHeight(fontSize: number, multiplier: number): number {
-  return Math.round(fontSize * multiplier);
-}
-
 import { tokens } from './tokens';
 
 const { type } = tokens;
 
 export const typography = {
   fonts: {
-    appSpeaking: 'Caprasimo_400Regular',
-    peopleSpeaking: 'Kalam_700Bold',
+    title: 'YoungSerif_400Regular',
+    note: 'Kalam_700Bold',
     primary: {
       regular: 'DMSans_400Regular',
       medium: 'DMSans_500Medium',
@@ -18,23 +14,15 @@ export const typography = {
     },
   },
   lineHeights: {
-    title: 1.08,
     tight: 1.2,
-    row: 1.22,
-    snug: 1.32,
+    row: 1.26,
+    snug: 1.3,
     normal: 1.38,
   },
-  letterSpacings: {
-    title: -0.7,
-    normal: 0,
-  },
   naturalLineHeights: {
-    Caprasimo_400Regular: 1.147,
+    YoungSerif_400Regular: 1.412,
     Kalam_700Bold: 1.594,
   } as Record<string, number>,
-  rupeeSign: '₹',
-  rupeeSignScale: 0.8,
-  smallestAppSpeaking: 24,
   maxFontSizeMultiplier: {
     text: 2,
     control: 1.5,
@@ -43,97 +31,110 @@ export const typography = {
   },
 };
 
-const { regular, medium, semiBold, bold } = typography.fonts.primary;
-const { tight, row, snug } = typography.lineHeights;
-const { caprasimo, kalam } = type;
+const WEIGHT_FONTS: Record<number, string> = {
+  400: typography.fonts.primary.regular,
+  500: typography.fonts.primary.medium,
+  600: typography.fonts.primary.semiBold,
+  700: typography.fonts.primary.bold,
+};
 
-const appSpeaking = (fontSize: number, lineHeight?: number) => ({
-  fontFamily: typography.fonts.appSpeaking,
-  fontSize,
-  lineHeight: lineHeight ?? getLineHeight(fontSize, typography.lineHeights.title),
-  letterSpacing: typography.letterSpacings.title,
-});
+interface TitleSpec {
+  size: number;
+  line?: number;
+  spacing?: number;
+}
 
-const peopleSpeaking = ([fontSize, lineHeight]: readonly [number, number]) => ({
-  fontFamily: typography.fonts.peopleSpeaking,
-  fontSize,
-  lineHeight,
-});
+interface SansSpec {
+  weight: number;
+  size: number;
+  line?: number;
+  spacing?: number;
+}
 
-const bodyVariant = (
-  fontFamily: string,
-  fontSize: number,
-  lineHeight = typography.lineHeights.normal,
-) => ({
-  fontFamily,
-  fontSize,
-  lineHeight: getLineHeight(fontSize, lineHeight),
-});
+function inTitleFont({ size, line, spacing }: TitleSpec) {
+  return {
+    fontFamily: typography.fonts.title,
+    fontSize: size,
+    lineHeight: line ?? Math.round(size * typography.lineHeights.tight),
+    letterSpacing: spacing ?? 0,
+  };
+}
+
+function inSans(
+  { weight, size, line, spacing }: SansSpec,
+  lineHeight = typography.lineHeights.snug,
+) {
+  return {
+    fontFamily: WEIGHT_FONTS[weight],
+    fontSize: size,
+    lineHeight: line ?? Math.round(size * lineHeight),
+    letterSpacing: spacing ?? 0,
+  };
+}
+
+function inNoteFont(size: number, line: number) {
+  return { fontFamily: typography.fonts.note, fontSize: size, lineHeight: line, letterSpacing: 0 };
+}
+
+const { tight, row, normal } = typography.lineHeights;
+const BASE_SIZE = type.rowValue.size;
 
 export const textVariants = {
-  wordmark: { ...appSpeaking(caprasimo.welcomeName, 88), letterSpacing: -3 },
-  titleTab: appSpeaking(caprasimo.tabTitle),
-  titleMonth: appSpeaking(caprasimo.monthName),
-  title: appSpeaking(caprasimo.innerTitle[0], caprasimo.innerTitle[1]),
-  titleShop: appSpeaking(caprasimo.shopCount[0], caprasimo.shopCount[1]),
-  titleShopDone: appSpeaking(caprasimo.shopDone[0], caprasimo.shopDone[1]),
-  titleTour: appSpeaking(caprasimo.tourTitle),
-  greeting: appSpeaking(caprasimo.greeting[0], caprasimo.greeting[1]),
-  greetingLong: appSpeaking(caprasimo.greetingLong[0], caprasimo.greetingLong[1]),
-  underGreeting: {
-    ...bodyVariant(semiBold, type.underGreeting[0]),
-    lineHeight: type.underGreeting[1],
-  },
-  amountLarge: appSpeaking(caprasimo.amount.upTo6Letters),
-  amountMedium: appSpeaking(caprasimo.amount.upTo8Letters),
-  amountSmall: appSpeaking(caprasimo.amount.longer),
-  heroLine: appSpeaking(caprasimo.heroLine),
-  loaderMessage: appSpeaking(caprasimo.finding),
-  heading: appSpeaking(caprasimo.section),
-  boxTitle: appSpeaking(caprasimo.boxTitle),
-  choiceTitle: appSpeaking(caprasimo.choiceTitle),
-  buttonMain: appSpeaking(caprasimo.mainButton),
-  codeStrip: { ...appSpeaking(caprasimo.houseCode), letterSpacing: 4 },
-  tagline: bodyVariant(semiBold, 24, 1.25),
-  subheading: bodyVariant(semiBold, 18, tight),
-  statNumber: { ...bodyVariant(bold, 46, 1.12), letterSpacing: -1.2 },
-  body: bodyVariant(regular, type.body, snug),
-  bodyStrong: bodyVariant(semiBold, type.body, snug),
-  note: bodyVariant(regular, type.small, 1.3),
-  noteStrong: bodyVariant(semiBold, type.small, 1.3),
-  caption: bodyVariant(regular, type.small, 1.3),
-  footnote: bodyVariant(regular, type.tab, 1.3),
-  label: bodyVariant(bold, type.label, 1.3),
-  rowTitleCompact: bodyVariant(semiBold, 21, row),
-  rowTitleRegular: bodyVariant(semiBold, type.row, row),
-  rowTitleMedium: bodyVariant(semiBold, 24, 1.15),
-  rowTitleLarge: bodyVariant(semiBold, type.shopRow, row),
-  rowValue: bodyVariant(semiBold, 22, row),
-  field: bodyVariant(medium, type.field, 1.3),
-  fieldLarge: bodyVariant(medium, type.field, 1.3),
-  button: bodyVariant(bold, type.secondButton, 1.25),
-  buttonMedium: bodyVariant(bold, type.secondButton, 1.25),
-  buttonSmall: bodyVariant(bold, 18, 1.25),
-  link: bodyVariant(semiBold, 19, 1.25),
-  pill: bodyVariant(bold, 19, 1.25),
-  chip: bodyVariant(semiBold, 20, 1.25),
-  levelButton: bodyVariant(bold, 21, tight),
-  levelButtonLarge: bodyVariant(bold, 23, tight),
-  stepperValue: bodyVariant(bold, 23, tight),
-  keypadDisplay: { ...bodyVariant(medium, 30, tight), letterSpacing: 1 },
-  keypadHint: { ...bodyVariant(medium, 19, tight), letterSpacing: 1 },
-  keypadKey: bodyVariant(semiBold, 24, tight),
-  tab: bodyVariant(medium, type.tab, tight),
-  tabSelected: bodyVariant(bold, type.tab, tight),
-  face: bodyVariant(semiBold, 14, tight),
-  faceSmall: bodyVariant(semiBold, 13, tight),
-  badge: bodyVariant(bold, 17, 1.3),
-  message: { ...bodyVariant(bold, type.message[0]), lineHeight: type.message[1] },
-  messageAction: bodyVariant(bold, type.messageUndo, 1.25),
-  tapeNote: peopleSpeaking(kalam.noteShort),
-  tapeNoteLong: peopleSpeaking(kalam.noteLong),
-  tapeNoteWriting: peopleSpeaking(kalam.noteWriting),
-  code: { ...bodyVariant(bold, type.codeBox), lineHeight: 44 },
+  wordmark: inTitleFont(type.welcomeName),
+  titleTab: inTitleFont(type.tabTitle),
+  title: inTitleFont(type.pageTitle),
+  titleTour: inTitleFont(type.tourTitle),
+  loaderMessage: inTitleFont(type.loaderMessage),
+  titleShop: inSans(type.shopTitle),
+  titleSheet: inSans(type.sheetTitle),
+  tagline: inSans(type.welcomeLine),
+  tourLine: inSans(type.tourLine, 1.35),
+  tourSaid: inSans({ ...type.tourLine, weight: 500 }, 1.35),
+  subtitle: inSans(type.subtitle),
+  amount: inSans({ ...type.amount, spacing: type.amount.spacing }, tight),
+  amountLong: inSans({ ...type.amount, size: type.amount.longer }, tight),
+  codeStrip: inSans(type.houseCode, tight),
+  code: inSans(type.codeBox),
+  heading: inSans(type.section),
+  category: inSans(type.category),
+  boxTitle: inSans(type.boxTitle),
+  choiceTitle: inSans(type.boxTitle, 1.25),
+  boxText: inSans(type.boxText, normal),
+  body: inSans({ weight: 400, size: BASE_SIZE }, normal),
+  bodyStrong: inSans({ weight: 600, size: BASE_SIZE }, normal),
+  note: inSans(type.help, 1.4),
+  noteStrong: inSans({ ...type.help, weight: 600 }, 1.4),
+  caption: inSans(type.rowSmall),
+  label: inSans(type.label),
+  error: inSans(type.error, 1.35),
+  rowTitleRegular: inSans(type.row, row),
+  rowTitleLarge: inSans(type.shopRow, row),
+  rowTitleDone: inSans(type.shopRowDone, row),
+  rowValue: inSans(type.rowValue),
+  rowAmount: inSans(type.rowAmount),
+  sectionWord: inSans(type.sectionWord),
+  field: inSans(type.field),
+  buttonMain: inSans(type.mainButton),
+  button: inSans(type.secondButton),
+  headerWord: inSans(type.headerWord),
+  cancel: inSans(type.cancel),
+  chip: inSans(type.chip),
+  levelButton: inSans(type.chip),
+  stepperValue: inSans(type.row),
+  keypadDisplay: { ...inSans(type.keypadDisplay, tight), letterSpacing: 1 },
+  keypadHint: { ...inSans({ weight: 500, size: type.field.size }, tight), letterSpacing: 1 },
+  keypadKey: inSans(type.keypadKey, tight),
+  tab: inSans({ weight: type.tab.weight, size: type.tab.size }, tight),
+  tabSelected: inSans({ weight: type.tab.on, size: type.tab.size }, tight),
+  face: inSans({ weight: 600, size: 14 }, tight),
+  faceSmall: inSans({ weight: 600, size: 13 }, tight),
+  badge: inSans({ weight: 700, size: BASE_SIZE }),
+  message: inSans(type.message, 1.25),
+  messageAction: inSans(type.undo),
+  tapeNote: inNoteFont(type.noteOnTape.size, type.noteOnTape.line),
+  tapeNoteLong: inNoteFont(type.noteOnTape.after28Letters[0], type.noteOnTape.after28Letters[1]),
+  tapeNoteWriting: inNoteFont(type.noteOnTape.writing[0], type.noteOnTape.writing[1]),
+  noteOnHome: inNoteFont(type.noteOnHome.size, type.noteOnHome.line),
 };
 
 export type TextVariantName = keyof typeof textVariants;
@@ -141,18 +142,19 @@ export type TextVariantName = keyof typeof textVariants;
 export const titleVariantNames: TextVariantName[] = [
   'wordmark',
   'titleTab',
-  'titleMonth',
-  'titleShop',
-  'titleShopDone',
-  'titleTour',
   'title',
-  'greeting',
-  'greetingLong',
+  'titleTour',
+  'titleShop',
+  'titleSheet',
   'heading',
 ];
 
-export function speaksAsTheApp(variant: TextVariantName): boolean {
-  return textVariants[variant].fontFamily === typography.fonts.appSpeaking;
+export function isInTitleFont(variant: TextVariantName): boolean {
+  return textVariants[variant].fontFamily === typography.fonts.title;
+}
+
+export function isInNoteFont(variant: TextVariantName): boolean {
+  return textVariants[variant].fontFamily === typography.fonts.note;
 }
 
 export function headroomFor(fontFamily: string, fontSize: number, lineHeight: number): number {
@@ -162,14 +164,14 @@ export function headroomFor(fontFamily: string, fontSize: number, lineHeight: nu
 }
 
 export function amountVariantFor(amount: string): TextVariantName {
-  if (amount.length <= 6) return 'amountLarge';
-  if (amount.length <= 8) return 'amountMedium';
-  return 'amountSmall';
+  return amount.length <= type.amount.upToLetters ? 'amount' : 'amountLong';
 }
 
-export function greetingVariantFor(line: string): TextVariantName {
-  return line.length > 15 ? 'greetingLong' : 'greeting';
+export function tapeNoteVariantFor(text: string): TextVariantName {
+  return text.length > LONG_NOTE_FROM ? 'tapeNoteLong' : 'tapeNote';
 }
+
+export const LONG_NOTE_FROM = 28;
 
 const { fixed, control, title: titleScale } = typography.maxFontSizeMultiplier;
 
@@ -185,43 +187,28 @@ export const variantMaxFontSizeMultiplier: Partial<Record<TextVariantName, numbe
   tapeNote: fixed,
   tapeNoteLong: fixed,
   tapeNoteWriting: fixed,
+  noteOnHome: titleScale,
   titleTab: titleScale,
-  titleShop: titleScale,
-  titleShopDone: titleScale,
-  titleMonth: titleScale,
-  titleTour: titleScale,
-  greeting: titleScale,
-  greetingLong: titleScale,
-  underGreeting: control,
-  amountLarge: titleScale,
-  amountMedium: titleScale,
-  amountSmall: titleScale,
-  heroLine: titleScale,
-  heading: titleScale,
-  choiceTitle: titleScale,
-  buttonMain: titleScale,
   title: titleScale,
-  tagline: titleScale,
+  titleTour: titleScale,
+  titleShop: titleScale,
+  titleSheet: titleScale,
   loaderMessage: titleScale,
-  boxTitle: titleScale,
-  statNumber: titleScale,
+  amount: titleScale,
+  amountLong: titleScale,
+  tagline: titleScale,
   tab: titleScale,
   tabSelected: titleScale,
   badge: titleScale,
   rowTitleLarge: titleScale,
-  rowTitleMedium: control,
-  rowTitleRegular: control,
-  button: titleScale,
-  buttonMedium: titleScale,
-  buttonSmall: control,
-  link: control,
-  pill: titleScale,
+  buttonMain: titleScale,
+  button: control,
+  headerWord: titleScale,
+  cancel: titleScale,
   chip: control,
   levelButton: titleScale,
-  levelButtonLarge: titleScale,
   stepperValue: titleScale,
   field: control,
-  fieldLarge: titleScale,
   message: control,
   messageAction: control,
 };

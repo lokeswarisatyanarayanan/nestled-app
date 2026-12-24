@@ -36,8 +36,8 @@ export function ChoiceList({ label, choices, selectedKey, onSelect }: ChoiceList
             key={choice.key}
             style={[
               styles.choice,
-              { borderColor: surface.text },
-              isSelected && { backgroundColor: surface.text },
+              { borderColor: surface.fieldBorder },
+              isSelected && { backgroundColor: surface.text, borderColor: surface.text },
             ]}
             onPress={() => {
               haptics.select();
@@ -65,9 +65,9 @@ const styles = StyleSheet.create({
     gap: layout.gap.together,
   },
   choice: {
-    minHeight: layout.control.codeCell,
-    borderWidth: layout.border.medium,
-    borderRadius: radius.medium,
+    minHeight: layout.control.choice,
+    borderWidth: layout.border.thin,
+    borderRadius: radius.box,
     paddingVertical: spacing.medium,
     paddingHorizontal: spacing.large,
     justifyContent: 'center',

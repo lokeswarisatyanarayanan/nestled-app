@@ -9,7 +9,6 @@ import { useShake } from '../../motion/useShake';
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
-import { shadows } from '../../theme/shadows';
 import { spacing } from '../../theme/spacing';
 import { textVariants, typography } from '../../theme/typography';
 import { ErrorNote } from '../feedback/ErrorNote';
@@ -95,9 +94,7 @@ export function NestledTextInput({
             accessibilityRole="button"
             accessibilityLabel={sideAction.accessibilityLabel}
           >
-            <NestledText variant="link" style={styles.underlined}>
-              {sideAction.label}
-            </NestledText>
+            <NestledText variant="sectionWord">{sideAction.label}</NestledText>
           </Pressable>
         ) : null}
       </View>
@@ -114,23 +111,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: layout.control.field,
-    borderWidth: layout.border.medium,
-    borderRadius: radius.medium,
+    borderWidth: layout.border.thin,
+    borderRadius: radius.field,
     paddingLeft: spacing.medium + spacing.xxsmall,
     paddingRight: spacing.xsmall,
-    ...shadows.fieldInset,
   },
   fieldEmphasised: {
-    borderWidth: layout.border.active,
+    borderWidth: layout.border.medium,
   },
   input: {
     flex: 1,
     paddingVertical: spacing.medium,
     fontFamily: textVariants.field.fontFamily,
     fontSize: textVariants.field.fontSize,
-  },
-  underlined: {
-    textDecorationLine: 'underline',
   },
   sideAction: {
     minHeight: layout.control.small,

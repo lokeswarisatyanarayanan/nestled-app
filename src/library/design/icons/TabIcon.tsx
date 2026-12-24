@@ -30,7 +30,7 @@ interface TabIconProps {
 }
 
 export function TabIcon({ name, color, selected }: TabIconProps) {
-  const size = layout.newTabBar.iconSize;
+  const size = layout.tabBar.iconSize;
 
   return (
     <Svg width={size} height={size} viewBox="0 0 28 28">

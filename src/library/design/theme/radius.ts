@@ -1,21 +1,18 @@
 import { tokens } from './tokens';
 
+const { corner } = tokens;
+
 export const radius = {
-  field: tokens.radius.field,
-  box: tokens.radius.box,
-  back: tokens.radius.back,
-  homePill: tokens.radius.homePill,
-  messageUndo: tokens.message.undoRadius,
-  mainButton: tokens.radius.mainButton,
-  payphone: tokens.radius.payphone,
-  headerPill: tokens.radius.headerPill,
   none: 0,
-  small: 4,
-  control: 7,
-  medium: 8,
-  large: 12,
-  xlarge: 16,
-  xxlarge: 20,
-  xxxlarge: 36,
+  small: 5,
+  lcd: 8,
+  boxButton: 10,
+  field: corner.default,
+  box: corner.default,
+  button: corner.default,
+  card: corner.card,
+  sheet: corner.sheet,
+  keypad: corner.card,
+  chip: corner.chip,
   pill: 999,
 };

@@ -9,11 +9,17 @@ interface TickRingIconProps {
   checked: boolean;
   ringColor: string;
   tickColor: string;
+  size?: number;
 }
 
-export function TickRingIcon({ checked, ringColor, tickColor }: TickRingIconProps) {
+export function TickRingIcon({
+  checked,
+  ringColor,
+  tickColor,
+  size = layout.tick.list,
+}: TickRingIconProps) {
   return (
-    <Svg width={layout.tick.size} height={layout.tick.size} viewBox="0 0 36 36">
+    <Svg width={size} height={size} viewBox="0 0 36 36">
       <Circle
         cx={18}
         cy={18}

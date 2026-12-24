@@ -26,7 +26,7 @@ export function ShopRow({ name, quantity, memo, isInTrolley, onToggle }: ShopRow
       style={[
         styles.row,
         {
-          minHeight: isInTrolley ? layout.row.regular : layout.row.large,
+          minHeight: isInTrolley ? layout.row.done : layout.row.large,
           borderBottomColor: surface.line,
         },
       ]}
@@ -40,12 +40,14 @@ export function ShopRow({ name, quantity, memo, isInTrolley, onToggle }: ShopRow
       accessibilityHint={isInTrolley ? 'Takes it out of the trolley' : 'Puts it in the trolley'}
       accessibilityState={{ checked: isInTrolley }}
     >
-      <TickRingIcon checked={isInTrolley} ringColor={surface.text} tickColor={surface.onText} />
+      <TickRingIcon
+        checked={isInTrolley}
+        ringColor={surface.text}
+        tickColor={surface.onText}
+        size={isInTrolley ? layout.tick.shopDone : layout.tick.shop}
+      />
       <View style={styles.text}>
-        <NestledText
-          variant={isInTrolley ? 'rowTitleCompact' : 'rowTitleLarge'}
-          strike={isInTrolley}
-        >
+        <NestledText variant={isInTrolley ? 'rowTitleDone' : 'rowTitleLarge'} strike={isInTrolley}>
           {name}
         </NestledText>
         {memo && !isInTrolley ? (

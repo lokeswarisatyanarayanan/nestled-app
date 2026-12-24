@@ -22,23 +22,23 @@ components/
   actions/    NestledButton, ButtonRow, ChromeKeypad, DeckKeys
   inputs/     NestledTextInput, AddField, QuantityStepper, LevelButtons, CodeField, ChipPicker, ChoiceList
   rows/       TickRow, ListRow
-  boxes/      MessageBox, StatBox, CassetteTape
+  boxes/      MessageBox, CassetteTape
   feedback/   ReelLoader, HouseLoader, HouseLoaderScreen, ChromeSkeleton, ErrorNote, MessageStrip, ScreenMessage, messageStore
   navigation/ TabBar, ScreenHeader, HeaderPill
 ```
 
-`TapeNote` lives in `src/features/notes/components` and wraps `CassetteTape`. It takes `speaking`
-(a big Caprasimo line and a DM Sans line under it) for the greeting on Home and "Dev said" on
-Notes. `SpentBar` and `SettledBox` live in `src/features/money/components`.
+`TapeNote` lives in `src/features/notes/components` and wraps `CassetteTape`. `SpentBar` and
+`SettledBox` live in `src/features/money/components`.
 
 ## Colour and meaning
 
-- Page `#E9E4D1`, ink `#1F2B31`, oxblood `#7E1F24`, quiet text `#43473F`, field `#F6F2E4`,
-  card `#D3CDB7`, low `#E2BFB2`, line `#C9C3AC`, field border `#6F7267`.
-- There are no slanted lines anywhere. Oxblood is the straight band behind a tape, the wall behind
-  the payphone and the block the welcome house stands on. As a box or a word it only
-  means: needs you, out, error, delete. Ink means fine or done. Chrome means you can press it.
-- Links are ink and underlined, never oxblood.
+- Page `#E9E4D1`, ink `#1F2B31`, oxblood `#7E1F24`, quiet text `#43473F`, field and card
+  `#F6F2E4`, chosen `#D3CDB7`, low `#E2BFB2`, line `#D5CFBA`, soft line `#CFC8B2`, field border
+  `#85816D`, behind a sheet `#737568`.
+- There are no slanted lines anywhere. Oxblood is the wall behind the payphone and the block the
+  welcome house stands on. As a box or a word it only means: needs you, out, error, delete. Ink
+  means fine or done. Chrome means you can press it.
+- Word buttons are ink, never oxblood unless they delete.
 - Mara's face is blush, Dev's is ink: the person who made the house is `blush`, the other is `ink`.
 - Components use meaning colours (`colors.meaning`) and the surface. `palette` is not exported.
 - `Screen` sets the surface to `paper` or `ink`. `useSurface()` gives text, muted, line, field and
@@ -55,53 +55,46 @@ Notes. `SpentBar` and `SettledBox` live in `src/features/money/components`.
 
 ## Type
 
-Three voices, and legibility comes first.
+Three fonts, each with one job.
 
-- Caprasimo 400 is the app speaking: the Nestled name, page titles (with their count, "5 to get"),
-  the greeting, big amounts, section and chip group names, box and choice titles, the house code,
-  the finding line, and every button in the `Screen` footer. Never under 24.
-- Kalam 700 is people speaking: only the note on the tape, shown and while typing.
-- DM Sans is everything else: rows, labels, fields, tabs, messages, links and buttons inside the
-  content. Never under 17 except face initials.
-- Caprasimo has no rupee sign. `NestledText` draws any `₹` in a Caprasimo variant as DM Sans 700
-  at 0.8 of the size, so screens just pass `formatMoney`.
-- Buttons pick their own voice: `NestledButton` uses Caprasimo 24 inside the `Screen` footer (or
-  with `isMainButton`, as on the welcome screen) and DM Sans 20 anywhere else.
+- Young Serif 400 is for page titles only: the Nestled name, tab titles, page titles, the tour
+  title and the loader line. Never a number, never a button.
+- Kalam 700 is for notes only: the note on the tape, shown and while typing, and the last note on
+  Home.
+- DM Sans is everything else and every number, the rupee sign included: amounts, the shop count,
+  sheet titles, section names, rows, labels, fields, buttons, tabs and messages.
 
 Sizes at normal text size, all named variants in `theme/typography.ts`, all from `tokens.json`:
 
 | What | Variant | Size |
 | --- | --- | --- |
-| Nestled name | `wordmark` | 92 |
-| Tab title, month name, inner title | `titleTab`, `titleMonth`, `title` | 52, 44, 34 |
-| Shop count, shop done, tour title | `titleShop`, `titleShopDone`, `titleTour` | 72, 40, 50 |
-| Greeting, long greeting (over 15 letters) | `greeting`, `greetingLong` | 40, 32 |
-| Line under the greeting | `underGreeting` | DM Sans 600, 20 |
-| Big amount by length (6, 8, longer) | `amountVariantFor` | 72, 58, 46 |
-| Box title, choice title, section name | `boxTitle`, `choiceTitle`, `heading` | 26, 25, 25 |
-| Footer button | `buttonMain` | 24 |
-| House code, finding line | `codeStrip`, `loaderMessage` | 66, 34 |
-| Note on a tape, long, writing | `tapeNote`, `tapeNoteLong`, `tapeNoteWriting` | Kalam 31, 27, 27 |
-| Shop row, normal row | `rowTitleLarge`, `rowTitleRegular` | 30, 23 |
-| Button in the content, label, field, body, small, tab | | 20, 20, 22, 19, 18, 17 |
+| Nestled name | `wordmark` | Young Serif 62 |
+| Tab title, page title, tour title, loader line | `titleTab`, `title`, `titleTour`, `loaderMessage` | Young Serif 30, 25, 34, 24 |
+| Shop title, sheet title | `titleShop`, `titleSheet` | DM Sans 600, 30 and 18 |
+| Big amount, over 8 letters | `amountVariantFor` | DM Sans 600, 38 and 32 |
+| Section name, box title | `heading`, `boxTitle` | DM Sans 600, 17 and 18 |
+| Row, shop row, bought row | `rowTitleRegular`, `rowTitleLarge`, `rowTitleDone` | DM Sans 500, 19, 25, 18 |
+| Row value, row amount, small line | `rowValue`, `rowAmount`, `caption` | 17, 18, 15 |
+| Main button, other button, header word, Cancel | `buttonMain`, `button`, `headerWord`, `cancel` | 18, 17, 17, 17 |
+| Field, label, help, chip, message, tab | | 19, 16, 16, 17, 17, 13 |
+| Note on a tape, over 28 letters, writing, on Home | `tapeNote`, `tapeNoteLong`, `tapeNoteWriting`, `noteOnHome` | Kalam 27, 24, 25, 20 |
 
 No font names or sizes inside screens or features. All text goes through `NestledText` with a
-named variant and scales with the phone. Tab, month and shop titles stay on one line and shrink
-to fit. Amounts use `formatMoney`.
+named variant and scales with the phone. Tab and shop titles stay on one line and shrink to fit.
+Amounts use `formatMoney`.
 
 ## Components to reach for
 
 - `AddField`: label, field and the chrome plus key. On Home, the List and in the shop.
 - `QuantityStepper`: chrome minus and plus keys around a value.
 - `LevelButtons`: Low and Out. Nothing pressed means plenty; pressing the pressed one clears it.
-- `HeaderPill`: the outlined pill at the top right (House, Kitchen).
-- `CassetteTape`: the tape on the 350 by 222 design, reels at top 126, label at left 31, top 15,
-  width 290, height 94. Always straight. A straight oxblood band sits behind it, full width, from
-  111 down the tape (scaled with it) to 20 below. Pass `showsBand={false}` when a red box is
-  already on the page.
-- `ChromeKeypad`: brushed steel plate, 6 px ink frame, full width oxblood wall behind.
-- `NestledButton`: solid (main), outlined (second), attention (needs you), danger (delete, oxblood
-  words only), link (ink, underlined). Off is card colour with quiet words.
+- `HeaderButton` and `HeaderPill`: a word at the top right (Edit, Done), or the two faces on Home.
+- `CassetteTape`: the tape on the 350 by 222 design, reels at top 126. Always straight, nothing
+  behind it.
+- `ChromeKeypad`: brushed steel plate, full width oxblood wall behind.
+- `NestledButton`: solid (main, 54), outlined (second, 50, 1 px line), attention (needs you),
+  danger (delete, oxblood words only), link (ink word). Off is the chosen colour with quiet words.
+  Corners are 12.
 
 ## Behaviour
 
