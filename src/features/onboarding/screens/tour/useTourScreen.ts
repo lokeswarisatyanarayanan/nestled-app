@@ -50,7 +50,7 @@ export function useTourScreen() {
   }, [noteFinished]);
 
   const isLastTrack = track === TOUR_TRACK_COUNT - 1;
-  const finish = () => router.replace(ONBOARDING_ROUTES.signIn);
+  const finish = () => router.replace(ONBOARDING_ROUTES.makeAccount);
 
   return {
     track,

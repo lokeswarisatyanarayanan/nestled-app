@@ -94,6 +94,25 @@ export function createMemoryAuthClient(): MemoryAuthClient {
       setCurrentUser(null);
     },
 
+    currentUser() {
+      return currentUser ? { ...currentUser } : null;
+    },
+
+    async changeName(name: string) {
+      await respond();
+      if (!currentUser) return;
+      const renamed = { ...currentUser, name: name.trim() };
+      usersByEmail.set(renamed.email, renamed);
+      setCurrentUser(renamed);
+    },
+
+    async deleteAccount() {
+      await respond();
+      if (!currentUser) return;
+      usersByEmail.delete(currentUser.email);
+      setCurrentUser(null);
+    },
+
     subscribeToUser(onUser) {
       let isListening = true;
       const listener = (user: AuthUser | null) => {

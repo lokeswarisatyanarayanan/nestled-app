@@ -43,4 +43,8 @@ export interface HouseRepository {
   renameHouse(house: House, name: string): Promise<void>;
   leaveHouse(house: House, userId: string): Promise<void>;
   signOut(): Promise<void>;
+  signedInEmail(): string;
+  changeMyName(userId: string, name: string, isInAHouse: boolean): Promise<void>;
+  sendPasswordLink(): Promise<void>;
+  deleteMyAccount(house: House | null, userId: string): Promise<void>;
 }

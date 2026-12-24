@@ -1,6 +1,5 @@
 import React from 'react';
 
-import { NestledButton } from '@/library/design/components/actions/NestledButton';
 import { Page } from '@/library/design/components/foundation/Page';
 import { Section } from '@/library/design/components/foundation/Section';
 import { NestledTextInput } from '@/library/design/components/inputs/NestledTextInput';
@@ -16,21 +15,6 @@ export function SettingsScreen() {
     <Page
       header={
         <ScreenHeader title="Your house" back={{ label: 'Back', onPress: settings.goBack }} />
-      }
-      mainButton={
-        <>
-          <NestledButton
-            label="Sign out"
-            variant="outlined"
-            loading={settings.isSigningOut}
-            onPress={settings.signOut}
-          />
-          <NestledButton
-            label="Leave this house"
-            variant="danger"
-            onPress={settings.askToLeaveHouse}
-          />
-        </>
       }
     >
       <NestledTextInput
@@ -49,10 +33,17 @@ export function SettingsScreen() {
           <ListRow key={key} {...person} />
         ))}
       </Section>
+      <Section title="Money">
+        <ListRow {...settings.month} />
+      </Section>
       <Section title="This phone">
         {settings.switches.map(({ key, ...row }) => (
-          <ListRow key={key} {...row} />
+          <ListRow key={key} sound="key" {...row} />
         ))}
+      </Section>
+      <Section title="Leaving">
+        <ListRow title="Sign out" onPress={settings.signOut} />
+        <ListRow title="Leave this house" onPress={settings.askToLeaveHouse} />
       </Section>
     </Page>
   );

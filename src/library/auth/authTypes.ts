@@ -22,6 +22,9 @@ export interface AuthClient {
   signIn(input: SignInInput): Promise<AuthUser>;
   sendPasswordReset(email: string): Promise<void>;
   signOut(): Promise<void>;
+  currentUser(): AuthUser | null;
+  changeName(name: string): Promise<void>;
+  deleteAccount(): Promise<void>;
   subscribeToUser(
     onUser: (user: AuthUser | null) => void,
     onError: (error: Error) => void,

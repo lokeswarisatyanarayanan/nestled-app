@@ -20,8 +20,6 @@ import { useLeaveHouseMutation } from '../../query/useLeaveHouseMutation';
 import { useRenameHouseMutation } from '../../query/useRenameHouseMutation';
 import { useSignOutMutation } from '../../query/useSignOutMutation';
 
-const FOOTER_BUTTONS = 2;
-
 export function useSettingsScreen() {
   const router = useRouter();
   const { userId, familyId, houseName, me, other } = useCurrentSession();
@@ -43,8 +41,7 @@ export function useSettingsScreen() {
     renameHouseMutation.mutate(
       { house, name },
       {
-        onError: () =>
-          showToast.error({ title: 'Could not save the name', footerButtons: FOOTER_BUTTONS }),
+        onError: () => showToast.error({ title: 'Could not save the name', aboveTabBar: true }),
       },
     );
   };
@@ -54,7 +51,7 @@ export function useSettingsScreen() {
       await signOutMutation.mutateAsync();
       startOverAt(router, HOUSE_ROUTES.start);
     } catch {
-      showToast.error({ title: 'Could not sign out. Try again.', footerButtons: FOOTER_BUTTONS });
+      showToast.error({ title: 'Could not sign out. Try again.', aboveTabBar: true });
     }
   };
 
@@ -68,12 +65,13 @@ export function useSettingsScreen() {
         title: isNetworkError(error)
           ? 'No signal. You leave the house when it is back.'
           : 'Could not leave the house. Try again.',
-        footerButtons: FOOTER_BUTTONS,
+        aboveTabBar: true,
       });
     }
   };
 
   const askToLeaveHouse = () => {
+    haptics.warning();
     Alert.alert(
       `Leave ${savedName}?`,
       other
@@ -92,6 +90,7 @@ export function useSettingsScreen() {
       title: me.name,
       subtitle: 'You',
       face: { initial: me.initial, tone: me.faceTone },
+      onPress: () => router.push(HOUSE_ROUTES.you),
     },
     other
       ? {
@@ -112,17 +111,16 @@ export function useSettingsScreen() {
   return {
     houseName: draftName ?? savedName,
     nameIsSaved: draftName === null && !renameHouseMutation.isPending,
+    month: {
+      title: 'Your month',
+      value: savedBudgetPaise > 0 ? formatMoney(savedBudgetPaise) : 'Not set',
+      onPress: () => router.push(HOUSE_ROUTES.yourMonth),
+    },
     switches: [
-      {
-        key: 'month',
-        title: 'Your month',
-        value: savedBudgetPaise > 0 ? formatMoney(savedBudgetPaise) : 'Not set',
-        onPress: () => router.push(HOUSE_ROUTES.yourMonth),
-      },
       {
         key: 'sounds',
         title: 'Sounds',
-        value: soundsOn ? 'On' : 'Off',
+        switchedOn: soundsOn,
         onPress: () => {
           haptics.select();
           turnSounds(!soundsOn);
@@ -131,7 +129,7 @@ export function useSettingsScreen() {
       {
         key: 'buzz',
         title: 'Buzz when you tap',
-        value: buzzOn ? 'On' : 'Off',
+        switchedOn: buzzOn,
         onPress: () => {
           turnBuzz(!buzzOn);
           haptics.select();
@@ -139,7 +137,6 @@ export function useSettingsScreen() {
       },
     ],
     people,
-    isSigningOut: signOutMutation.isPending,
     changeHouseName: setDraftName,
     saveName,
     signOut,

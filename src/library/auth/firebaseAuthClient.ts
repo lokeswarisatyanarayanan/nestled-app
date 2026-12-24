@@ -1,5 +1,6 @@
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
   getAuth,
   onAuthStateChanged,
   sendPasswordResetEmail,
@@ -64,6 +65,32 @@ export const firebaseAuthClient: AuthClient = {
   async signOut() {
     try {
       await signOut(getAuth());
+    } catch (error) {
+      throw toAuthError(error);
+    }
+  },
+
+  currentUser() {
+    const user = getAuth().currentUser;
+    return user ? toAuthUser(user) : null;
+  },
+
+  async changeName(name) {
+    const user = getAuth().currentUser;
+    if (!user) return;
+    try {
+      await updateProfile(user, { displayName: name.trim() });
+      [...profileListeners].forEach(listener => listener());
+    } catch (error) {
+      throw toAuthError(error);
+    }
+  },
+
+  async deleteAccount() {
+    const user = getAuth().currentUser;
+    if (!user) return;
+    try {
+      await deleteUser(user);
     } catch (error) {
       throw toAuthError(error);
     }

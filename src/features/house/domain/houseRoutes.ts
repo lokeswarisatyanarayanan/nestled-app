@@ -8,6 +8,7 @@ export const HOUSE_ROUTES = {
   invite: '/invite' as Href,
   inviteFromSettings: '/invite?from=settings' as Href,
   firstTime: '/first-time' as Href,
+  you: '/you' as Href,
   planTheMonth: '/plan-month?setup=1' as Href,
   pickStaples: '/pick' as Href,
   yourMonth: '/(tabs)/money/month' as Href,

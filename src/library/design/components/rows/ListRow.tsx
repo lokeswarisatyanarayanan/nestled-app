@@ -19,6 +19,7 @@ import { Touchable } from '../actions/Touchable';
 import { Face, type FaceTone } from '../foundation/Face';
 import { NestledText } from '../foundation/NestledText';
 import { useTextScalePreview } from '../foundation/TextScalePreview';
+import { SwitchKnob } from '../inputs/SwitchKnob';
 
 export type ListRowSize = 'compact' | 'regular' | 'tall' | 'home';
 
@@ -38,6 +39,7 @@ export interface ListRowProps {
   face?: { initial: string; tone: FaceTone };
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
+  switchedOn?: boolean;
   below?: React.ReactNode;
   size?: ListRowSize;
   struck?: boolean;
@@ -76,6 +78,7 @@ export function ListRow({
   face,
   leading,
   trailing,
+  switchedOn,
   below,
   size = 'regular',
   struck = false,
@@ -95,7 +98,8 @@ export function ListRow({
   const stacksValue = fontScale * useTextScalePreview() >= STACKING_TEXT_SCALE;
   const minHeight = MINIMUM_HEIGHTS[size];
   const spokenLabel = [title, subtitle, value].filter(Boolean).join(', ');
-  const opensSomething = Boolean(onPress) && !showsPlus && !trailing;
+  const isSwitch = switchedOn !== undefined;
+  const opensSomething = Boolean(onPress) && !showsPlus && !trailing && !isSwitch;
 
   return (
     <View style={[styles.row, { minHeight }]}>
@@ -126,7 +130,8 @@ export function ListRow({
         }}
         disabled={!onPress}
         accessible
-        accessibilityRole={onPress ? 'button' : 'text'}
+        accessibilityRole={isSwitch ? 'switch' : onPress ? 'button' : 'text'}
+        accessibilityState={isSwitch ? { checked: switchedOn } : undefined}
         accessibilityLabel={accessibilityLabel ?? spokenLabel}
         accessibilityHint={accessibilityHint}
       >
@@ -150,6 +155,7 @@ export function ListRow({
           </View>
           {value && !stacksValue ? <NestledText variant={valueVariant}>{value}</NestledText> : null}
           {trailing}
+          {isSwitch ? <SwitchKnob on={switchedOn} /> : null}
           {opensSomething ? (
             <Animated.View testID="row-arrow" style={arrow.moveStyle}>
               <ChevronIcon direction="more" color={surface.text} />

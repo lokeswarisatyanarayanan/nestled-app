@@ -8,3 +8,4 @@ export { ConfirmHouseScreen } from './screens/confirm/ConfirmHouseScreen';
 export { InviteScreen } from './screens/invite/InviteScreen';
 export { HouseScreen } from './screens/makeOrJoin/HouseScreen';
 export { SettingsScreen } from './screens/settings/SettingsScreen';
+export { YouScreen } from './screens/you/YouScreen';

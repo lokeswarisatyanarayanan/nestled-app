@@ -267,3 +267,58 @@ describe('houseRepository', () => {
     expect(await store.getDocument('familyCodes', 'TAPE47')).toBeNull();
   });
 });
+
+describe('your account', () => {
+  async function signedUp(...codes: string[]) {
+    const store = createMemoryDatabase();
+    const auth = createMemoryAuthClient();
+    const repository = createHouseRepository(store, auth, codesInOrder(...codes));
+    const user = await auth.signUp({
+      name: 'Mara',
+      email: 'mara@example.com',
+      password: 'coffeebeans',
+    });
+    const me: HousePerson = { userId: user.id, name: user.name };
+    return { store, auth, repository, me };
+  }
+
+  it('changes your name on the account and on the house', async () => {
+    const { store, auth, repository, me } = await signedUp('TAPE47');
+    await repository.createHouse({ name: 'Ours', person: me });
+
+    await repository.changeMyName(me.userId, ' Devika ', true);
+
+    expect(auth.currentUser()?.name).toBe('Devika');
+    expect(await store.getDocument('familyMembers', me.userId)).toMatchObject({
+      name: 'Devika',
+      initials: 'D',
+    });
+    expect(repository.signedInEmail()).toBe('mara@example.com');
+  });
+
+  it('deletes the account of the last person, and the house and code go too', async () => {
+    const { store, auth, repository, me } = await signedUp('TAPE47');
+    const house = await repository.createHouse({ name: 'Ours', person: me });
+
+    await repository.deleteMyAccount(house, me.userId);
+
+    expect(auth.currentUser()).toBeNull();
+    expect(await store.getDocument('familyMembers', me.userId)).toBeNull();
+    expect(await store.getDocument('families', house.familyId)).toBeNull();
+    expect(await store.getDocument('familyCodes', 'TAPE47')).toBeNull();
+  });
+
+  it('deletes one account and leaves the house to the person who stays', async () => {
+    const { store, auth, repository, me } = await signedUp('TAPE47');
+    await repository.createHouse({ name: 'Ours', person: me });
+    const house = await repository.joinHouse({ code: 'TAPE47', person: DEV });
+
+    await repository.deleteMyAccount(house, me.userId);
+
+    expect(auth.currentUser()).toBeNull();
+    expect(await store.getDocument<StoredFamily>('families', house.familyId)).toMatchObject({
+      memberIds: ['dev'],
+      createdById: 'dev',
+    });
+  });
+});

@@ -13,7 +13,7 @@ import { createHouseCode } from '../domain/houseCode';
 import { HouseError } from '../domain/houseErrors';
 import type { HouseInvitation } from '../domain/HouseInvitation';
 import { houseMemberFor, type HouseMember } from '../domain/HouseMember';
-import { houseNameOrDefault, type HousePerson } from '../domain/housePerson';
+import { houseNameOrDefault, initialsOf, type HousePerson } from '../domain/housePerson';
 import type { HouseRepository } from '../domain/HouseRepository';
 
 interface StoredHouseMember {
@@ -278,6 +278,30 @@ export function createHouseRepository(
 
     signOut() {
       return auth.signOut();
+    },
+
+    signedInEmail() {
+      return auth.currentUser()?.email ?? '';
+    },
+
+    async changeMyName(userId, name, isInAHouse) {
+      const tidyName = name.trim();
+      await auth.changeName(tidyName);
+      if (!isInAHouse) return;
+      await store.updateDocument(FAMILY_MEMBERS_COLLECTION, userId, {
+        name: tidyName,
+        initials: initialsOf(tidyName),
+      });
+    },
+
+    async sendPasswordLink() {
+      const email = auth.currentUser()?.email;
+      if (email) await auth.sendPasswordReset(email);
+    },
+
+    async deleteMyAccount(house, userId) {
+      if (house) await this.leaveHouse(house, userId);
+      await auth.deleteAccount();
     },
   };
 }

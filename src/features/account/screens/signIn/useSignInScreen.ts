@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useRouter, type Href } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 
 import { showToast } from '@/library/design/components/feedback/showToast';
 import { haptics } from '@/library/haptics/haptics';
@@ -41,7 +41,8 @@ const COPY = {
 
 export function useSignInScreen() {
   const router = useRouter();
-  const [mode, setMode] = useState<SignInMode>('signIn');
+  const params = useLocalSearchParams<{ new?: string }>();
+  const [mode, setMode] = useState<SignInMode>(params.new ? 'signUp' : 'signIn');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

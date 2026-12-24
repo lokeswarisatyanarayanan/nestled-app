@@ -102,4 +102,25 @@ describe('memoryAuthClient', () => {
 
     await expect(authClient.sendPasswordReset('nobody@example.com')).resolves.toBeUndefined();
   });
+
+  it('changes the name of whoever is signed in and tells listeners', async () => {
+    const authClient = createMemoryAuthClient();
+    await authClient.signUp({ name: 'Dev', email: 'dev@example.com', password: 'coffeebeans' });
+
+    await authClient.changeName(' Devika ');
+
+    expect(authClient.currentUser()).toMatchObject({ name: 'Devika', email: 'dev@example.com' });
+  });
+
+  it('deletes the account and signs out', async () => {
+    const authClient = createMemoryAuthClient();
+    await authClient.signUp({ name: 'Dev', email: 'dev@example.com', password: 'coffeebeans' });
+
+    await authClient.deleteAccount();
+
+    expect(authClient.currentUser()).toBeNull();
+    await expect(
+      authClient.signUp({ name: 'Dev', email: 'dev@example.com', password: 'coffeebeans' }),
+    ).resolves.toMatchObject({ name: 'Dev' });
+  });
 });

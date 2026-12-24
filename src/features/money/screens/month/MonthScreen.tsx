@@ -30,9 +30,7 @@ export function MonthScreen() {
             <NestledButton label="Next, pick your regulars" onPress={month.pickRegulars} />
             <NestledButton label="Do this later" variant="outlined" onPress={month.pickRegulars} />
           </>
-        ) : (
-          <NestledButton label="Done" onPress={month.done} />
-        )
+        ) : undefined
       }
     >
       <NestledTextInput
