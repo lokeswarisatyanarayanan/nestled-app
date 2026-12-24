@@ -4,6 +4,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { haptics } from '@/library/haptics/haptics';
 import { sounds } from '@/library/sound/sounds';
 
+import { RollingText } from './RollingText';
 import { PlusIcon } from '../../icons/PlusIcon';
 import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
@@ -18,6 +19,7 @@ const ICON_SIZE = 22;
 export interface QuantityStepperProps {
   label: string;
   valueText: string;
+  value: number;
   canGoLower: boolean;
   onLess: () => void;
   onMore: () => void;
@@ -26,6 +28,7 @@ export interface QuantityStepperProps {
 export function QuantityStepper({
   label,
   valueText,
+  value,
   canGoLower,
   onLess,
   onMore,
@@ -38,7 +41,7 @@ export function QuantityStepper({
 
   return (
     <View style={styles.row} accessibilityRole="adjustable" accessibilityLabel={label}>
-      <NestledText variant="label" style={styles.label}>
+      <NestledText variant="rowTitleRegular" style={styles.label}>
         {label}
       </NestledText>
       <Pressable
@@ -52,14 +55,7 @@ export function QuantityStepper({
         <Image source={KEY_IMAGE} style={styles.keyImage} />
         <PlusIcon color={colors.keypad.keyText} size={ICON_SIZE} minus />
       </Pressable>
-      <NestledText
-        variant="stepperValue"
-        align="center"
-        style={styles.value}
-        accessibilityLiveRegion="polite"
-      >
-        {valueText}
-      </NestledText>
+      <RollingText text={valueText} order={value} variant="stepperValue" style={styles.value} />
       <Pressable
         style={styles.key}
         onPress={press(onMore)}
@@ -78,6 +74,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.medium,
+    paddingVertical: spacing.large,
   },
   label: {
     flex: 1,

@@ -1,13 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-
-import { haptics } from '@/library/haptics/haptics';
+import { StyleSheet, View } from 'react-native';
 
 import { useSurface } from '../../surface/useSurface';
 import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
+import { Touchable } from '../actions/Touchable';
 import { NestledText } from '../foundation/NestledText';
 
 export type PressedLevel = 'low' | 'out';
@@ -48,16 +47,16 @@ export function LevelButtons({ itemName, value, onChange }: LevelButtonsProps) {
           : { background: colors.transparent, border: surface.fieldBorder, text: surface.text };
 
         return (
-          <Pressable
+          <Touchable
             key={level}
+            feel="chip"
+            buzz="key"
+            sound="key"
             style={[
               styles.button,
               { backgroundColor: buttonColors.background, borderColor: buttonColors.border },
             ]}
-            onPress={() => {
-              haptics.select();
-              onChange(isPressed ? null : level);
-            }}
+            onPress={() => onChange(isPressed ? null : level)}
             accessibilityRole="button"
             accessibilityLabel={`${itemName}: ${label}`}
             accessibilityState={{ selected: isPressed }}
@@ -65,7 +64,7 @@ export function LevelButtons({ itemName, value, onChange }: LevelButtonsProps) {
             <NestledText variant="levelButton" color={buttonColors.text}>
               {label}
             </NestledText>
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>

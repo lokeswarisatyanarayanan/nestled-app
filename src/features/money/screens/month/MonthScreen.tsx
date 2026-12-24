@@ -47,7 +47,7 @@ export function MonthScreen() {
       />
       <Section title="Where it goes">
         {month.rows.map(({ key, ...row }) => (
-          <ListRow key={key} {...row} showsMore />
+          <ListRow key={key} {...row} />
         ))}
         <ListRow title="Add a part" showsPlus onPress={month.addPart} />
       </Section>

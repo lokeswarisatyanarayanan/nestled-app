@@ -4,8 +4,9 @@ import { NestledButton } from '@/library/design/components/actions/NestledButton
 import { Page } from '@/library/design/components/foundation/Page';
 import { Section } from '@/library/design/components/foundation/Section';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
+import { TickRow } from '@/library/design/components/rows/TickRow';
+import { layout } from '@/library/design/theme/constants';
 
-import { ShopRow } from './components/ShopRow';
 import { useShopScreen } from './useShopScreen';
 import { AddToListField } from '../../components/addToList/AddToListField';
 
@@ -30,13 +31,16 @@ export function ShopScreen() {
       {shop.startsWithRows ? (
         <Section>
           {shop.leftRows.map(row => (
-            <ShopRow
+            <TickRow
               key={row.id}
-              name={row.name}
-              quantity={row.quantity}
-              memo={row.memo}
-              isInTrolley={false}
+              title={row.name}
+              subtitle={row.memo || undefined}
+              value={row.quantity || undefined}
+              checked={false}
+              size="large"
+              tickSize={layout.tick.shop}
               onToggle={row.toggle}
+              accessibilityHint="Puts it in the trolley"
             />
           ))}
         </Section>
@@ -45,13 +49,16 @@ export function ShopScreen() {
       {!shop.isTyping && shop.hasBought ? (
         <Section title={shop.trolleyHeading}>
           {shop.trolleyRows.map(row => (
-            <ShopRow
+            <TickRow
               key={row.id}
-              name={row.name}
-              quantity={row.quantity}
-              memo={row.memo}
-              isInTrolley
+              title={row.name}
+              value={row.quantity || undefined}
+              checked
+              size="done"
+              tickSize={layout.tick.shopDone}
+              strikeWhenChecked
               onToggle={row.toggle}
+              accessibilityHint="Takes it out of the trolley"
             />
           ))}
         </Section>

@@ -44,6 +44,7 @@ export function InputsSection({ componentState }: GallerySectionProps) {
       <QuantityStepper
         label="Buy"
         valueText={`${quantity} packets`}
+        value={quantity}
         canGoLower={quantity > 1}
         onLess={() => setQuantity(current => current - 1)}
         onMore={() => setQuantity(current => current + 1)}

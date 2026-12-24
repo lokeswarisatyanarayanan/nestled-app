@@ -1,7 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-
-import { haptics } from '@/library/haptics/haptics';
+import { StyleSheet, View } from 'react-native';
 
 import { SmallTickIcon } from '../../icons/SmallTickIcon';
 import { useSurface } from '../../surface/useSurface';
@@ -9,6 +7,7 @@ import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
+import { Touchable } from '../actions/Touchable';
 import { NestledText } from '../foundation/NestledText';
 
 export interface ChipItem {
@@ -33,7 +32,9 @@ function Chip({ item, onToggle }: ChipProps) {
   const unselectedBorder = surface.name === 'ink' ? surface.text : surface.fieldBorder;
 
   return (
-    <Pressable
+    <Touchable
+      feel="chip"
+      buzz="select"
       style={[
         styles.chip,
         {
@@ -41,10 +42,7 @@ function Chip({ item, onToggle }: ChipProps) {
           borderColor: item.selected ? surface.text : unselectedBorder,
         },
       ]}
-      onPress={() => {
-        haptics.select();
-        onToggle(item.key);
-      }}
+      onPress={() => onToggle(item.key)}
       accessibilityRole="checkbox"
       accessibilityLabel={item.label}
       accessibilityState={{ checked: item.selected }}
@@ -53,7 +51,7 @@ function Chip({ item, onToggle }: ChipProps) {
       <NestledText variant="chip" color={foreground}>
         {item.label}
       </NestledText>
-    </Pressable>
+    </Touchable>
   );
 }
 

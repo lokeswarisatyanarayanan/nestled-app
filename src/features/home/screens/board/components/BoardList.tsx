@@ -18,13 +18,7 @@ export function BoardList({ addLabel, rows }: BoardListProps) {
       <AddToListField label={addLabel} aboveTabBar />
       <Section>
         {rows.map(row => (
-          <ListRow
-            key={row.title}
-            title={row.title}
-            value={row.value}
-            showsMore
-            onPress={row.onPress}
-          />
+          <ListRow key={row.title} title={row.title} value={row.value} onPress={row.onPress} />
         ))}
       </Section>
     </Stack>

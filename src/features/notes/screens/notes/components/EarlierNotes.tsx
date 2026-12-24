@@ -22,7 +22,6 @@ export function EarlierNotes({ rows, onOpen }: EarlierNotesProps) {
           subtitle={row.subtitle}
           face={row.face}
           size="tall"
-          showsMore={row.canChange}
           onPress={row.canChange ? () => onOpen(row.key) : undefined}
         />
       ))}

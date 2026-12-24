@@ -21,7 +21,6 @@ export function DevelopmentPanelScreen() {
             title={row.title}
             subtitle={row.subtitle}
             size="tall"
-            showsMore
             onPress={row.onPress}
           />
         ))}

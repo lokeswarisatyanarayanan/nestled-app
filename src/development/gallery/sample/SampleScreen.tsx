@@ -56,7 +56,6 @@ export function SampleScreen() {
               subtitle={index % 3 === 0 ? 'Out at home' : 'Dev added'}
               subtitleTone={index % 3 === 0 ? 'needsYou' : 'muted'}
               value={index % 4 === 0 ? '2' : undefined}
-              showsMore
               onPress={doNothing}
             />
           ))}

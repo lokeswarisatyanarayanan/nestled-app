@@ -1,11 +1,14 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
 import { TabIcon, type TabIconName } from '../../icons/TabIcon';
+import { usePressFeedback } from '../../motion/usePressFeedback';
 import { surfaceColors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { spacing } from '../../theme/spacing';
@@ -23,37 +26,46 @@ interface TabBarProps {
   items: TabBarItem[];
 }
 
+function Tab({ label, icon, selected, onPress }: TabBarItem) {
+  const feedback = usePressFeedback('tab');
+  const paper = surfaceColors.paper;
+  const color = selected ? paper.text : paper.muted;
+
+  return (
+    <Pressable
+      style={styles.tab}
+      onPress={() => {
+        haptics.select();
+        sounds.key();
+        onPress();
+      }}
+      onPressIn={feedback.onPressIn}
+      onPressOut={feedback.onPressOut}
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+    >
+      <Animated.View style={feedback.moveStyle}>
+        <TabIcon name={icon} color={color} selected={selected} />
+      </Animated.View>
+      <NestledText variant={selected ? 'tabSelected' : 'tab'} color={color}>
+        {label}
+      </NestledText>
+    </Pressable>
+  );
+}
+
 export function TabBar({ items }: TabBarProps) {
   const insets = useSafeAreaInsets();
-  const paper = surfaceColors.paper;
 
   return (
     <View
       style={[styles.bar, { paddingBottom: Math.max(insets.bottom, layout.tabBar.bottomGap) }]}
       accessibilityRole="tablist"
     >
-      {items.map(item => {
-        const color = item.selected ? paper.text : paper.muted;
-
-        return (
-          <Pressable
-            key={item.key}
-            style={styles.tab}
-            onPress={() => {
-              haptics.select();
-              item.onPress();
-            }}
-            accessibilityRole="tab"
-            accessibilityLabel={item.label}
-            accessibilityState={{ selected: item.selected }}
-          >
-            <TabIcon name={item.icon} color={color} selected={item.selected} />
-            <NestledText variant={item.selected ? 'tabSelected' : 'tab'} color={color}>
-              {item.label}
-            </NestledText>
-          </Pressable>
-        );
-      })}
+      {items.map(({ key, ...item }) => (
+        <Tab key={key} {...item} />
+      ))}
     </View>
   );
 }

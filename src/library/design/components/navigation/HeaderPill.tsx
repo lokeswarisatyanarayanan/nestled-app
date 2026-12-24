@@ -1,11 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
-
-import { haptics } from '@/library/haptics/haptics';
+import { StyleSheet } from 'react-native';
 
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
 import { spacing } from '../../theme/spacing';
+import { Touchable } from '../actions/Touchable';
 import { NestledText } from '../foundation/NestledText';
 
 export interface HeaderPillProps {
@@ -26,12 +25,9 @@ export function HeaderPill({
   const surface = useSurface();
 
   return (
-    <Pressable
+    <Touchable
       style={[styles.pill, leading ? styles.withLeading : null]}
-      onPress={() => {
-        haptics.light();
-        onPress();
-      }}
+      onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
@@ -40,7 +36,7 @@ export function HeaderPill({
       <NestledText variant="headerWord" color={surface.text} numberOfLines={1} style={styles.label}>
         {label}
       </NestledText>
-    </Pressable>
+    </Touchable>
   );
 }
 

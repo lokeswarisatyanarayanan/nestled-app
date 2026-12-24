@@ -33,6 +33,7 @@ describe('QuantityStepper', () => {
       <QuantityStepper
         label="Buy"
         valueText="1"
+        value={1}
         canGoLower={false}
         onLess={onLess}
         onMore={onMore}

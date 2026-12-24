@@ -45,6 +45,7 @@ export function useItemScreen() {
     title: item?.name ?? name,
     isLoading: listQuery.isPending,
     isOnList: Boolean(item),
+    quantity,
     quantityText: item ? quantityText({ ...item, quantity }) || `${quantity}` : `${quantity}`,
     canBuyFewer: quantity > DEFAULT_QUANTITY,
     buyFewer: () => setQuantityDraft(Math.max(DEFAULT_QUANTITY, quantity - 1)),

@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -11,14 +11,14 @@ import {
 import Animated from 'react-native-reanimated';
 
 import { haptics } from '@/library/haptics/haptics';
+import { sounds } from '@/library/sound/sounds';
 
-import { usePressScale } from '../../motion/usePressScale';
+import { usePressFeedback } from '../../motion/usePressFeedback';
 import { useSurface } from '../../surface/useSurface';
 import { colors, surfaceColors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
-import type { TextVariantName } from '../../theme/typography';
 import { ReelLoader } from '../feedback/ReelLoader';
 import { useIsFooterButton } from '../foundation/FooterButtons';
 import { NestledText } from '../foundation/NestledText';
@@ -44,12 +44,7 @@ export interface NestledButtonProps {
 }
 
 const LOADER_SIZE = 28;
-
-const LABEL_VARIANTS: Record<ButtonSize, TextVariantName> = {
-  small: 'button',
-  medium: 'button',
-  large: 'button',
-};
+const FILLED_VARIANTS: ButtonVariant[] = ['solid', 'attention', 'light'];
 
 interface ButtonColors {
   background: string;
@@ -74,11 +69,13 @@ export function NestledButton({
   style,
 }: NestledButtonProps) {
   const surface = useSurface();
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale();
   const isInFooter = useIsFooterButton();
   const isInactive = disabled || loading;
-  const isTheMainButton = (isInFooter || isMainButton) && variant !== 'link';
-  const sizeVariant = isTheMainButton ? 'buttonMain' : LABEL_VARIANTS[size];
+  const isPlain = variant === 'link' || variant === 'danger';
+  const isDeckKey =
+    (isInFooter || isMainButton) && size === 'large' && FILLED_VARIANTS.includes(variant);
+  const standsProud = isDeckKey && !disabled;
+  const feedback = usePressFeedback(standsProud ? 'deckKey' : isPlain ? 'none' : 'sink');
 
   const variantColors: Record<ButtonVariant, ButtonColors> = {
     solid: { background: surface.text, border: surface.text, text: surface.onText },
@@ -96,7 +93,6 @@ export function NestledButton({
     },
     link: { background: colors.transparent, border: colors.transparent, text: surface.text },
   };
-  const isPlain = variant === 'link' || variant === 'danger';
   const buttonColors =
     disabled && !isPlain
       ? {
@@ -106,51 +102,64 @@ export function NestledButton({
         }
       : variantColors[variant];
 
-  const handlePress = useCallback(
-    (event: GestureResponderEvent) => {
-      if (variant === 'danger') {
-        haptics.warning();
-      } else {
-        haptics.light();
-      }
-      onPress(event);
-    },
-    [onPress, variant],
-  );
+  const handlePressIn = () => {
+    feedback.onPressIn();
+    if (!standsProud) return;
+    haptics.medium();
+    sounds.deck();
+  };
+
+  const handlePress = (event: GestureResponderEvent) => {
+    if (variant === 'danger') haptics.warning();
+    else if (!standsProud) haptics.light();
+    onPress(event);
+  };
 
   return (
-    <Animated.View style={[fullWidth && styles.fullWidth, animatedStyle, style]}>
+    <View style={[fullWidth && styles.fullWidth, style]}>
       <Pressable
-        style={[
-          styles.base,
-          styles[size],
-          variant === 'link' && styles.link,
-          { backgroundColor: buttonColors.background, borderColor: buttonColors.border },
-          disabled && isPlain && styles.disabled,
-        ]}
+        style={standsProud ? styles.proud : null}
         onPress={handlePress}
-        onPressIn={onPressIn}
-        onPressOut={onPressOut}
+        onPressIn={handlePressIn}
+        onPressOut={feedback.onPressOut}
         disabled={isInactive}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
         accessibilityHint={accessibilityHint}
         accessibilityState={{ disabled: isInactive, busy: loading }}
       >
-        <View style={styles.content}>
-          {loading ? <ReelLoader size={LOADER_SIZE} /> : leftIcon}
-          <NestledText
-            variant={variant === 'link' ? 'button' : sizeVariant}
-            color={buttonColors.text}
-            align="center"
-            style={[styles.label, variant === 'link' && styles.underlined]}
-          >
-            {loading ? loadingLabel : label}
-          </NestledText>
-          {loading ? null : rightIcon}
-        </View>
+        {standsProud ? <View style={[styles.lip, styles[size]]} /> : null}
+        <Animated.View
+          style={[
+            styles.face,
+            styles[size],
+            variant === 'link' && styles.link,
+            { backgroundColor: buttonColors.background, borderColor: buttonColors.border },
+            disabled && isPlain && styles.disabled,
+            isPlain ? feedback.dimStyle : feedback.moveStyle,
+          ]}
+        >
+          <View style={styles.content}>
+            {loading ? <ReelLoader size={LOADER_SIZE} /> : leftIcon}
+            <NestledText
+              variant={isDeckKey ? 'buttonMain' : 'button'}
+              color={buttonColors.text}
+              align="center"
+              style={styles.label}
+            >
+              {loading ? loadingLabel : label}
+            </NestledText>
+            {loading ? null : rightIcon}
+          </View>
+          {isPlain ? null : (
+            <Animated.View
+              pointerEvents="none"
+              style={[StyleSheet.absoluteFill, styles.shade, feedback.shadeStyle]}
+            />
+          )}
+        </Animated.View>
       </Pressable>
-    </Animated.View>
+    </View>
   );
 }
 
@@ -158,7 +167,18 @@ const styles = StyleSheet.create({
   fullWidth: {
     alignSelf: 'stretch',
   },
-  base: {
+  proud: {
+    paddingBottom: layout.mainButtonLip,
+  },
+  lip: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: radius.button,
+    backgroundColor: colors.deckLip,
+  },
+  face: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -166,10 +186,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.button,
     paddingVertical: spacing.small,
     paddingHorizontal: spacing.large,
+    overflow: 'hidden',
   },
   small: {
     minHeight: layout.control.small,
-    paddingHorizontal: spacing.large - 1,
   },
   medium: {
     minHeight: layout.control.medium,
@@ -190,8 +210,8 @@ const styles = StyleSheet.create({
   label: {
     flexShrink: 1,
   },
-  underlined: {
-    textDecorationLine: 'underline',
+  shade: {
+    backgroundColor: colors.pressShade,
   },
   disabled: {
     opacity: 0.5,

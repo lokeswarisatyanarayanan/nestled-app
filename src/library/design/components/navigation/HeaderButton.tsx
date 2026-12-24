@@ -1,10 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
-
-import { haptics } from '@/library/haptics/haptics';
+import { StyleSheet } from 'react-native';
 
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
+import { Touchable } from '../actions/Touchable';
 import { NestledText } from '../foundation/NestledText';
 
 export interface HeaderButtonProps {
@@ -16,19 +15,16 @@ export function HeaderButton({ label, onPress }: HeaderButtonProps) {
   const surface = useSurface();
 
   return (
-    <Pressable
+    <Touchable
       style={styles.button}
-      onPress={() => {
-        haptics.light();
-        onPress();
-      }}
+      onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
       <NestledText variant="headerWord" color={surface.text} numberOfLines={1}>
         {label}
       </NestledText>
-    </Pressable>
+    </Touchable>
   );
 }
 

@@ -105,7 +105,6 @@ export function useSettingsScreen() {
           title: 'Nobody else yet',
           subtitle: house ? `Code ${house.code}` : '',
           face: { initial: '', tone: 'empty' as const },
-          showsMore: true,
           onPress: () => router.push(HOUSE_ROUTES.inviteFromSettings),
         },
   ];
@@ -118,7 +117,6 @@ export function useSettingsScreen() {
         key: 'month',
         title: 'Your month',
         value: savedBudgetPaise > 0 ? formatMoney(savedBudgetPaise) : 'Not set',
-        showsMore: true,
         onPress: () => router.push(HOUSE_ROUTES.yourMonth),
       },
       {

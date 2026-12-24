@@ -1,8 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { haptics } from '@/library/haptics/haptics';
-
+import { Touchable } from './Touchable';
 import { RoundIcon, type RoundIconName } from '../../icons/RoundIcon';
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
@@ -24,12 +23,9 @@ export function RoundButton({
   const color = disabled ? surface.line : surface.text;
 
   return (
-    <Pressable
+    <Touchable
       style={styles.button}
-      onPress={() => {
-        haptics.light();
-        onPress();
-      }}
+      onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -41,7 +37,7 @@ export function RoundButton({
         size={layout.header.backIcon}
         strokeWidth={layout.header.backIconStroke}
       />
-    </Pressable>
+    </Touchable>
   );
 }
 

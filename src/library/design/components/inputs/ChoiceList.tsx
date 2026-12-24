@@ -1,12 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-
-import { haptics } from '@/library/haptics/haptics';
+import { StyleSheet, View } from 'react-native';
 
 import { useSurface } from '../../surface/useSurface';
 import { layout } from '../../theme/constants';
 import { radius } from '../../theme/radius';
 import { spacing } from '../../theme/spacing';
+import { Touchable } from '../actions/Touchable';
 import { NestledText } from '../foundation/NestledText';
 
 export interface Choice {
@@ -29,20 +28,20 @@ export function ChoiceList({ label, choices, selectedKey, onSelect }: ChoiceList
     <View style={styles.list} accessibilityRole="radiogroup" accessibilityLabel={label}>
       {choices.map(choice => {
         const isSelected = choice.key === selectedKey;
-        const foreground = isSelected ? surface.onText : surface.text;
+        const foreground = surface.text;
 
         return (
-          <Pressable
+          <Touchable
             key={choice.key}
+            feel="button"
+            buzz="select"
             style={[
               styles.choice,
               { borderColor: surface.fieldBorder },
-              isSelected && { backgroundColor: surface.text, borderColor: surface.text },
+              isSelected && styles.chosen,
+              isSelected && { backgroundColor: surface.card, borderColor: surface.text },
             ]}
-            onPress={() => {
-              haptics.select();
-              onSelect(choice.key);
-            }}
+            onPress={() => onSelect(choice.key)}
             accessibilityRole="radio"
             accessibilityLabel={`${choice.title}, ${choice.subtitle}`}
             accessibilityState={{ selected: isSelected, checked: isSelected }}
@@ -53,7 +52,7 @@ export function ChoiceList({ label, choices, selectedKey, onSelect }: ChoiceList
             <NestledText variant="note" color={foreground} style={styles.subtitle}>
               {choice.subtitle}
             </NestledText>
-          </Pressable>
+          </Touchable>
         );
       })}
     </View>
@@ -71,6 +70,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.medium,
     paddingHorizontal: spacing.large,
     justifyContent: 'center',
+  },
+  chosen: {
+    borderWidth: layout.border.thick,
   },
   subtitle: {
     marginTop: spacing.xsmall - 1,

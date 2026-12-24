@@ -15,11 +15,11 @@ If a kit page and a screen picture disagree, the screen picture wins.
 ```
 theme/        tokens only: colors.ts, typography.ts, spacing.ts, radius.ts, shadows.ts, constants.ts
 surface/      SurfaceProvider and useSurface
-motion/       usePressScale, usePop, useShake, useTurn, useChangeAfterMount
+motion/       usePressFeedback, usePressScale, usePop, useShake, useGlow, useCountTo, useTickHold, useSheetSlide
 icons/        drawn from the design with react-native-svg, on a 28 grid with a 1.9 line
 components/
-  foundation/ NestledText, Screen, PaperBackground, Face, SectionHeading
-  actions/    NestledButton, ButtonRow, ChromeKeypad, DeckKeys
+  foundation/ NestledText, Page, Sheet, Section, TabsBelow, PaperBackground, Face
+  actions/    NestledButton, Touchable, ButtonRow, ChromeKeypad, DeckKeys
   inputs/     NestledTextInput, AddField, QuantityStepper, LevelButtons, CodeField, ChipPicker, ChoiceList
   rows/       TickRow, ListRow
   boxes/      MessageBox, CassetteTape
@@ -41,12 +41,19 @@ components/
 - Word buttons are ink, never oxblood unless they delete.
 - Mara's face is blush, Dev's is ink: the person who made the house is `blush`, the other is `ink`.
 - Components use meaning colours (`colors.meaning`) and the surface. `palette` is not exported.
-- `Screen` sets the surface to `paper` or `ink`. `useSurface()` gives text, muted, line, field and
+- `Page` sets the surface to `paper` or `ink`. `useSurface()` gives text, muted, line, field and
   needsYou for it. There are no `onDark` props. The shop page is ink.
 - `theme/tokens.ts` mirrors `design/system/tokens.json`, and a test compares them. Sizes and colours
   come from the theme, never typed in a screen or feature.
-- `Screen` has five parts in order: header, content, message, main button, tabs. Only the content
-  scrolls, and it fades over the last 20. Nothing floats.
+- `Page` has five parts in order: header, content, message, main button, tabs. Only the content
+  scrolls, and it fades over the last 20. Nothing floats. Every page inside `app/(tabs)` keeps the
+  tab bar; kitchen, month and settings live in the stack of the tab they belong to.
+- `Section` is a title and one card holding its rows: 24 between sections, 8 from title to card,
+  thin lines between rows and none after the last. Never a card inside a card.
+- `Sheet` is for a short job: only as tall as its content, grabber, swipe down, Cancel at the top
+  left, the page behind dimmed. Cancel puts every change back, and asks first when something was
+  typed (`hasTyped`). Back only inside a job with steps. Never a sheet on a sheet. Sheet routes
+  live in `app/(sheets)`.
 - Messages go through `showMessage` in `messageStore.ts`: one at a time, 6 seconds, Undo on the
   right. A server failure uses `tone: 'failed'` and shows in oxblood words. Mistakes are never a
   message: red border and words under the field, or on the payphone display.
@@ -101,8 +108,16 @@ Amounts use `formatMoney`.
 - Touch targets are at least 44. Every control has a role, a label and a state.
 - Content scrolls and footer buttons stay reachable on small phones and at large text.
 - One main button per screen, at the bottom.
-- Motion is under 400 ms and respects reduced motion: press 100, tick 220, reel 360, page 260,
-  new note 380, settled coins 380, shake 300. `TickRow` animates only when the value changes.
+- Every touch answers, and the answer lives in the shared component, never in a screen:
+  `NestledButton` in a page or sheet footer is a deck key that stands 3 proud and sinks flat with
+  the deck sound; any other button sinks 2 and darkens; `ListRow` and `TickRow` darken across the
+  whole card and the arrow moves 5; chips and tab icons shrink then pop; `TickRow` draws its tick,
+  strikes the name, waits 620 ms and only then moves, and a second tap in that time undoes it;
+  `QuantityStepper` rolls its number; `ListRow glowKey` lights a new line and lets it fade.
+  `Touchable` gives the same answer to header words, Undo, choices and level pills.
+- A row that opens something gets its arrow from `ListRow` because it has `onPress`. A row with
+  no `onPress` has none.
+- Reduced motion keeps the darkening, the buzz and the glow and drops every movement.
 - Haptics go through `src/library/haptics/haptics.ts` and sounds through
   `src/library/sound/sounds.ts`. Nothing else imports `expo-haptics` or `expo-audio`, so the
   Sounds and Buzz switches in Your house turn them off everywhere. The table is

@@ -44,7 +44,8 @@ const palette = {
   inkShadow: 'rgba(31, 43, 49, 0.32)',
   inkPressed: 'rgba(31, 43, 49, 0.09)',
   bonePressed: 'rgba(240, 235, 218, 0.09)',
-  deckLip: 'rgba(8, 14, 17, 0.55)',
+  deckLip: tokens.color.behindSheet,
+  pressShade: 'rgba(8, 14, 17, 0.16)',
   glow: tokens.color.card,
   inkOverlay: 'rgba(31, 43, 49, 0.4)',
   inkPlaceholder: 'rgba(31, 43, 49, 0.68)',
@@ -153,6 +154,7 @@ export const colors = {
   grabber: palette.grabber,
   segment: { track: palette.card, chosen: palette.label },
   deckLip: palette.deckLip,
+  pressShade: palette.pressShade,
   switch: { on: palette.ink, off: palette.outline, knob: palette.label },
   message: {
     text: palette.ink,

@@ -50,7 +50,7 @@ export function SettleAgree({
       <Stack gap="nextToEachOther">
         <Section title="What is in it">
           {rows.map(({ key, ...row }) => (
-            <ListRow key={key} {...row} showsMore />
+            <ListRow key={key} {...row} />
           ))}
         </Section>
         <Paragraph text="Tap a line if a number looks wrong." />

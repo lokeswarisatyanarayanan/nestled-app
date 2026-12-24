@@ -25,7 +25,6 @@ export function ListItemRows({ groups, trolleyRows }: ListItemRowsProps) {
                   value={row.value || undefined}
                   subtitle={row.subtitle || undefined}
                   subtitleTone={row.needsYou ? 'needsYou' : 'muted'}
-                  showsMore
                   onPress={row.onPress}
                 />
               ))}

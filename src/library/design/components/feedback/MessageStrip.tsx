@@ -1,11 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { MessageTone } from './messageStore';
 import { MessageMarkIcon } from '../../icons/MessageMarkIcon';
 import { useSurface } from '../../surface/useSurface';
 import { colors } from '../../theme/colors';
 import { layout } from '../../theme/constants';
+import { Touchable } from '../actions/Touchable';
 import { NestledText } from '../foundation/NestledText';
 
 export interface MessageStripProps {
@@ -33,7 +34,7 @@ export function MessageStrip({ text, tone = 'worked', onUndo }: MessageStripProp
         {text}
       </NestledText>
       {onUndo ? (
-        <Pressable
+        <Touchable
           onPress={onUndo}
           style={styles.undo}
           accessibilityRole="button"
@@ -42,7 +43,7 @@ export function MessageStrip({ text, tone = 'worked', onUndo }: MessageStripProp
           <NestledText variant="messageAction" color={colors.message.text}>
             Undo
           </NestledText>
-        </Pressable>
+        </Touchable>
       ) : null}
     </View>
   );

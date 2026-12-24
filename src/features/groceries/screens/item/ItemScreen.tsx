@@ -49,6 +49,7 @@ export function ItemScreen() {
         <QuantityStepper
           label="Buy"
           valueText={item.quantityText}
+          value={item.quantity}
           canGoLower={item.canBuyFewer}
           onLess={item.buyFewer}
           onMore={item.buyMore}

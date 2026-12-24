@@ -42,7 +42,6 @@ export function RowsSection({ componentState }: GallerySectionProps) {
           subtitle="Dev paid"
           value={formatMoney(184050)}
           face={{ initial: 'D', tone: 'ink' }}
-          showsMore
           onPress={doNothing}
         />
         <ListRow

@@ -100,7 +100,7 @@ export function MoneyScreen() {
             {money.rows.length > 0 ? (
               <Section>
                 {money.rows.map(({ key, ...row }) => (
-                  <ListRow key={key} {...row} showsMore={money.isCurrentMonth} />
+                  <ListRow key={key} {...row} />
                 ))}
               </Section>
             ) : null}
