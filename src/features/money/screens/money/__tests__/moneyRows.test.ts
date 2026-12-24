@@ -31,8 +31,9 @@ describe('the words around the spent bar', () => {
     expect(spentTextFor('₹4,280', null)).toBe('₹4,280 spent');
   });
 
-  it('says a past month is settled, or that nothing was logged', () => {
-    expect(pastMonthTextFor('July', 50000)).toBe('July is settled.');
-    expect(pastMonthTextFor('July', 0)).toBe('Nothing was logged in July.');
+  it('only says a past month is settled when it was', () => {
+    expect(pastMonthTextFor('July', true, true)).toBe('July is settled.');
+    expect(pastMonthTextFor('July', true, false)).toBeNull();
+    expect(pastMonthTextFor('July', false, false)).toBe('Nothing was logged in July.');
   });
 });

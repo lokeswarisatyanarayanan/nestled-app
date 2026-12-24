@@ -9,8 +9,9 @@ import {
 } from '@/features/groceries';
 import {
   balanceFor,
-  currentSettlementQueryOptions,
   moneyEntriesQueryOptions,
+  settlementsQueryOptions,
+  waitingSettlementOf,
 } from '@/features/money';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
@@ -22,10 +23,11 @@ export function useBoardGlance() {
   const kitchenQuery = useQuery(kitchenItemsQueryOptions(familyId));
   const tripQuery = useQuery(activeTripQueryOptions(familyId));
   const entriesQuery = useQuery(moneyEntriesQueryOptions(familyId));
-  const settlementQuery = useQuery(currentSettlementQueryOptions(familyId));
-  const queries = [listQuery, kitchenQuery, entriesQuery, settlementQuery];
+  const settlementsQuery = useQuery(settlementsQueryOptions(familyId));
+  const queries = [listQuery, kitchenQuery, entriesQuery, settlementsQuery];
   const trip = tripQuery.data ?? null;
-  const settlement = settlementQuery.data ?? null;
+  const settlements = settlementsQuery.data ?? [];
+  const waiting = waitingSettlementOf(settlements);
   const otherIsShopping = trip !== null && !people.isMe(trip.shopperId);
 
   return {
@@ -35,10 +37,7 @@ export function useBoardGlance() {
     toGet: countToGet(listQuery.data ?? []),
     runningOut: countRunningOut(kitchenQuery.data ?? []),
     shopperName: otherIsShopping ? people.nameOf(trip.shopperId) : null,
-    balance: balanceFor(entriesQuery.data ?? [], settlement, userId),
-    settlementToAnswer:
-      settlement && settlement.status === 'asked' && !people.isMe(settlement.askedById)
-        ? settlement
-        : null,
+    balance: balanceFor(entriesQuery.data ?? [], settlements, userId),
+    settlementToAnswer: waiting && !people.isMe(waiting.askedById) ? waiting : null,
   };
 }

@@ -9,30 +9,28 @@ import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeade
 import { Paragraph } from '../../../components/Paragraph';
 
 interface SettleAskProps {
-  title: string;
   boxTitle: string;
   amount: string;
   boxText: string;
   paragraph: string;
   buttonLabel: string;
-  onAsk: () => void;
+  onStart: () => void;
   onCancel: () => void;
 }
 
 export function SettleAsk({
-  title,
   boxTitle,
   amount,
   boxText,
   paragraph,
   buttonLabel,
-  onAsk,
+  onStart,
   onCancel,
 }: SettleAskProps) {
   return (
     <Screen
-      header={<ScreenHeader title={title} back={{ label: 'Cancel', onPress: onCancel }} />}
-      mainButton={<NestledButton label={buttonLabel} onPress={onAsk} />}
+      header={<ScreenHeader title="Settle up" back={{ label: 'Cancel', onPress: onCancel }} />}
+      mainButton={<NestledButton label={buttonLabel} onPress={onStart} />}
     >
       <Stack gap="nextToEachOther">
         <MessageBox title={boxTitle} number={amount} text={boxText} tone="soft" />

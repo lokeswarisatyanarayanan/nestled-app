@@ -1,27 +1,27 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { currentSettlementQueryOptions } from './currentSettlementQueryOptions';
 import { moneyEntriesQueryOptions } from './moneyEntriesQueryOptions';
 import { monthPlanQueryOptions } from './monthPlanQueryOptions';
+import { settlementsQueryOptions } from './settlementsQueryOptions';
 import { EMPTY_MONTH_PLAN } from '../domain/monthPlan';
 
 export function useMoneyQueries(familyId: string) {
   const entriesQuery = useQuery(moneyEntriesQueryOptions(familyId));
-  const settlementQuery = useQuery(currentSettlementQueryOptions(familyId));
+  const settlementsQuery = useQuery(settlementsQueryOptions(familyId));
   const planQuery = useQuery(monthPlanQueryOptions(familyId));
 
   return {
     entries: entriesQuery.data ?? [],
-    settlement: settlementQuery.data ?? null,
+    settlements: settlementsQuery.data ?? [],
     budgetPaise: (planQuery.data ?? EMPTY_MONTH_PLAN).budgetPaise,
     parts: (planQuery.data ?? EMPTY_MONTH_PLAN).parts,
-    isLoading: entriesQuery.isPending || settlementQuery.isPending || planQuery.isPending,
+    isLoading: entriesQuery.isPending || settlementsQuery.isPending || planQuery.isPending,
     hasFailed:
       (entriesQuery.isError && !entriesQuery.data) ||
-      (settlementQuery.isError && settlementQuery.data === undefined),
+      (settlementsQuery.isError && !settlementsQuery.data),
     tryAgain: () => {
       entriesQuery.refetch();
-      settlementQuery.refetch();
+      settlementsQuery.refetch();
       planQuery.refetch();
     },
   };

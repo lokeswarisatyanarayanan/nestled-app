@@ -5,6 +5,7 @@ import {
   moneyValue,
   shoppingListValue,
   greetingLineFor,
+  settleToAnswerTitle,
   showsTapeBand,
 } from '../homeRows';
 
@@ -61,6 +62,15 @@ describe('home layout', () => {
     );
     expect(greetingLineFor({ word: 'Morning', name: 'Mara', shopperName: 'Dev' })).toBe(
       'Dev is at the shop',
+    );
+  });
+
+  it('says who started settling, and which way', () => {
+    expect(settleToAnswerTitle({ askerName: 'Mara', askerOwes: false, amount: '₹1,280' })).toBe(
+      'Mara asked to settle ₹1,280',
+    );
+    expect(settleToAnswerTitle({ askerName: 'Dev', askerOwes: true, amount: '₹1,280' })).toBe(
+      'Dev says ₹1,280 is paid',
     );
   });
 });

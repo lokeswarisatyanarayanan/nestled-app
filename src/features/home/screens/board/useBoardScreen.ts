@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
 import { facesForHouse, houseMembersQueryOptions, houseQueryOptions } from '@/features/house';
+import { userOwesIn } from '@/features/money';
 import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
@@ -17,6 +18,7 @@ import {
   moneyValue,
   shoppingListValue,
   greetingLineFor,
+  settleToAnswerTitle,
   showsTapeBand,
 } from '../../domain/homeRows';
 
@@ -48,7 +50,11 @@ export function useBoardScreen() {
     },
     settle: {
       title: settlement
-        ? `Settle ${formatMoney(settlement.amountPaise)} with ${people.otherName}?`
+        ? settleToAnswerTitle({
+            askerName: people.nameOf(settlement.askedById),
+            askerOwes: userOwesIn(settlement, settlement.askedById),
+            amount: formatMoney(settlement.amountPaise),
+          })
         : '',
       open: () => router.push(HOME_ROUTES.settle),
     },

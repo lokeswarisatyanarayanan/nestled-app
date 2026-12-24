@@ -7,7 +7,7 @@ import type { NewSettlement } from '../domain/settlement';
 
 export function useAskToSettleMutation() {
   return useMutation({
-    mutationFn: (settlement: NewSettlement) => settlementsRepository.askToSettle(settlement),
-    onError: () => showToast.error({ title: 'Could not ask. Try again.' }),
+    mutationFn: (settlement: NewSettlement) => settlementsRepository.start(settlement),
+    onError: () => showToast.error({ title: 'Could not send that. Try again.' }),
   });
 }

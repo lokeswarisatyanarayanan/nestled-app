@@ -1,9 +1,9 @@
-export { balanceFor, type Balance, type BalanceDirection } from './domain/balance';
+export { askedBalanceFor, balanceFor, type Balance, type BalanceDirection } from './domain/balance';
 export type { MoneyEntry } from './domain/moneyEntry';
-export type { Settlement } from './domain/settlement';
+export { userOwesIn, waitingSettlementOf, type Settlement } from './domain/settlement';
 export { halfOwedPaise } from './domain/split';
-export { currentSettlementQueryOptions } from './query/currentSettlementQueryOptions';
 export { moneyEntriesQueryOptions } from './query/moneyEntriesQueryOptions';
+export { settlementsQueryOptions } from './query/settlementsQueryOptions';
 export { useLogShopBillMutation } from './query/useLogShopBillMutation';
 export { BillScreen } from './screens/bill/BillScreen';
 export { MoneyScreen } from './screens/money/MoneyScreen';

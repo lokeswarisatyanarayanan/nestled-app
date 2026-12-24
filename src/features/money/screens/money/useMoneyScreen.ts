@@ -9,8 +9,14 @@ import { monthKeyOf, monthNameOf } from '@/library/time/formatTime';
 
 import { moneyRowLineFor, pastMonthTextFor, spentTextFor } from './moneyRows';
 import { owesBoxFor } from './owesBox';
-import { balanceFor, countedEntriesOfMonth } from '../../domain/balance';
+import {
+  balanceFor,
+  countedEntriesOfMonth,
+  isAllSquare,
+  isMonthSettled,
+} from '../../domain/balance';
 import { MONTHS_SHOWN, monthSpendFor, monthsShown } from '../../domain/monthSpend';
+import { waitingSettlementOf } from '../../domain/settlement';
 import { useTakeBackSettleMutation } from '../../query/useAgreeToSettleMutation';
 import { useMoneyQueries } from '../../query/useMoneyQueries';
 
@@ -33,9 +39,10 @@ export function useMoneyScreen() {
   const monthName = monthNameOf(monthDate);
   const isCurrentMonth = monthIndex === CURRENT_MONTH_INDEX;
   const spend = monthSpendFor(money.entries, monthDate, money.budgetPaise);
-  const balance = balanceFor(money.entries, money.settlement, userId, now);
-  const entries = isCurrentMonth ? countedEntriesOfMonth(money.entries, monthKeyOf(now)) : [];
-  const isSettled = money.settlement?.status === 'agreed';
+  const balance = balanceFor(money.entries, money.settlements, userId);
+  const waiting = waitingSettlementOf(money.settlements);
+  const entries = countedEntriesOfMonth(money.entries, monthKeyOf(monthDate));
+  const isSettled = waiting === null && isAllSquare(money.entries, money.settlements, userId);
 
   if (!money.isLoading && wasSettledWhenLoaded.current === null) {
     wasSettledWhenLoaded.current = isSettled;
@@ -58,14 +65,18 @@ export function useMoneyScreen() {
     },
     showsSpent: isCurrentMonth || spend.totalPaise > 0,
     isCurrentMonth,
-    pastMonthText: pastMonthTextFor(monthName, spend.totalPaise),
+    pastMonthText: pastMonthTextFor(
+      monthName,
+      entries.length > 0,
+      isMonthSettled(money.entries, money.settlements, monthKeyOf(monthDate)),
+    ),
     coinsLand: isSettled && wasSettledWhenLoaded.current === false,
     owesBox: owesBoxFor({
       balance,
-      settlement: money.settlement,
+      waiting,
+      isAllSquare: isSettled,
       userId,
       otherName: people.otherName,
-      askerName: people.nameOf(money.settlement?.askedById),
     }),
     rows: entries.map(entry => {
       const payer = people.personOf(entry.paidById);
@@ -75,12 +86,16 @@ export function useMoneyScreen() {
         ...moneyRowLineFor(entry),
         value: formatMoney(entry.amountPaise),
         face: payer ? { initial: payer.initial, tone: payer.faceTone } : undefined,
-        onPress: () => router.push(`/question?entryId=${entry.id}` as Href),
+        onPress: isCurrentMonth
+          ? () => router.push(`/question?entryId=${entry.id}` as Href)
+          : undefined,
       };
     }),
     planTheMonth: () => router.push(MONTH_ROUTE),
     openSettle: () => router.push(SETTLE_ROUTE),
-    takeBackSettle: () => takeBack.mutate({ familyId, month: monthKeyOf(now) }),
+    takeBackSettle: () => {
+      if (waiting) takeBack.mutate(waiting.id);
+    },
     logBill: () => router.push(BILL_ROUTE),
   };
 }

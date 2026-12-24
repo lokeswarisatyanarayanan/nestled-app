@@ -16,7 +16,13 @@ import type { HouseMember } from '@/features/house/domain/HouseMember';
 import { moneyEntriesRepository } from '@/features/money/data/moneyEntriesRepository';
 import { monthPlanRepository } from '@/features/money/data/monthPlanRepository';
 import { settlementsRepository } from '@/features/money/data/settlementsRepository';
-import { balanceFor } from '@/features/money/domain/balance';
+import {
+  balanceFor,
+  canStartSettling,
+  countedEntriesOfMonth,
+  isAllSquare,
+  isMonthSettled,
+} from '@/features/money/domain/balance';
 import type { MoneyEntry } from '@/features/money/domain/moneyEntry';
 import {
   spentOnPart,
@@ -24,7 +30,12 @@ import {
   withPart,
   type MonthPlan,
 } from '@/features/money/domain/monthPlan';
-import type { Settlement } from '@/features/money/domain/settlement';
+import {
+  settlementIdFor,
+  settlementToStart,
+  waitingSettlementOf,
+  type Settlement,
+} from '@/features/money/domain/settlement';
 import { shopBillFor } from '@/features/money/domain/shopBill';
 import { owedPaiseFor } from '@/features/money/domain/split';
 import { notesRepository } from '@/features/notes/data/notesRepository';
@@ -67,8 +78,8 @@ function phoneOf(userId: string, familyId: string) {
   const entries = watch<MoneyEntry[]>((onData, onError) =>
     moneyEntriesRepository.subscribeToEntries(familyId, onData, onError),
   );
-  const settlement = watch<Settlement | null>((onData, onError) =>
-    settlementsRepository.subscribeToSettlement(familyId, monthKeyOf(new Date()), onData, onError),
+  const settlements = watch<Settlement[]>((onData, onError) =>
+    settlementsRepository.subscribeToSettlements(familyId, onData, onError),
   );
 
   return {
@@ -93,8 +104,8 @@ function phoneOf(userId: string, familyId: string) {
     plan: watch<MonthPlan>((onData, onError) =>
       monthPlanRepository.subscribeToPlan(familyId, onData, onError),
     ),
-    settlement,
-    balance: () => balanceFor(entries.now(), settlement.now(), userId),
+    settlements,
+    balance: () => balanceFor(entries.now(), settlements.now(), userId),
     entries,
   };
 }
@@ -258,15 +269,91 @@ describe('two people, from signing up to leaving', () => {
       'Was it this much?',
     );
 
-    const month = monthKeyOf(new Date());
-    const ask = { familyId: house.familyId, month, amountPaise: 2000, askedById: dev.userId };
-    await settlementsRepository.askToSettle(ask);
-    expect(maraPhone.settlement.now()).toMatchObject({ status: 'asked', askedById: dev.userId });
-    await settlementsRepository.takeBack(house.familyId, month);
-    expect(maraPhone.settlement.now()).toBeNull();
-    await settlementsRepository.askToSettle(ask);
-    await settlementsRepository.agreeToSettle(house.familyId, month);
-    expect(devPhone.settlement.now()?.status).toBe('agreed');
+    const lastMonth = new Date();
+    lastMonth.setDate(0);
+    memoryDatabase.seed('moneyEntries', [
+      {
+        id: 'last-month-gas',
+        familyId: house.familyId,
+        title: 'Gas',
+        amountPaise: 10000,
+        paidById: mara.userId,
+        owedPaise: 5000,
+        part: null,
+        spentAt: lastMonth,
+        question: null,
+        isUndone: false,
+        createdAt: lastMonth,
+      },
+    ]);
+    await settle();
+    expect(countedEntriesOfMonth(maraPhone.entries.now(), monthKeyOf(lastMonth))).toHaveLength(1);
+    expect(maraPhone.balance()).toEqual({ direction: 'theyOwe', amountPaise: 3000 });
+    expect(devPhone.balance()).toEqual({ direction: 'youOwe', amountPaise: 3000 });
+    expect(canStartSettling(maraPhone.balance(), maraPhone.settlements.now())).toBe(true);
+    expect(canStartSettling(devPhone.balance(), devPhone.settlements.now())).toBe(true);
+
+    const devSaysPaid = settlementToStart({
+      settlementId: settlementIdFor(house.familyId, 'first'),
+      familyId: house.familyId,
+      balance: devPhone.balance(),
+      userId: dev.userId,
+      otherId: mara.userId,
+    });
+    expect(devSaysPaid).toMatchObject({ askedById: dev.userId, owesId: dev.userId });
+    await settlementsRepository.start(devSaysPaid);
+    await settle();
+    expect(waitingSettlementOf(maraPhone.settlements.now())).toMatchObject({
+      status: 'asked',
+      askedById: dev.userId,
+      owesId: dev.userId,
+      amountPaise: 3000,
+    });
+    expect(canStartSettling(maraPhone.balance(), maraPhone.settlements.now())).toBe(false);
+    await settlementsRepository.takeBack(devSaysPaid.settlementId);
+    await settle();
+    expect(maraPhone.settlements.now()).toEqual([]);
+    await settlementsRepository.start(devSaysPaid);
+    await settlementsRepository.agree(devSaysPaid.settlementId);
+    await settle();
+    expect(devPhone.settlements.now()[0].status).toBe('agreed');
+    expect(maraPhone.balance().direction).toBe('even');
+    expect(devPhone.balance().direction).toBe('even');
+    expect(isAllSquare(maraPhone.entries.now(), maraPhone.settlements.now(), mara.userId)).toBe(
+      true,
+    );
+    expect(
+      isMonthSettled(maraPhone.entries.now(), maraPhone.settlements.now(), monthKeyOf(lastMonth)),
+    ).toBe(true);
+
+    await moneyEntriesRepository.saveEntry({
+      entryId: 'plumber',
+      familyId: house.familyId,
+      title: 'Plumber',
+      amountPaise: 80000,
+      paidById: mara.userId,
+      owedPaise: owedPaiseFor(80000, 'half'),
+      part: null,
+      activityText: 'logged plumber',
+      activityDetail: '',
+    });
+    await settle();
+    expect(devPhone.balance()).toEqual({ direction: 'youOwe', amountPaise: 40000 });
+    const maraAsks = settlementToStart({
+      settlementId: settlementIdFor(house.familyId, 'second'),
+      familyId: house.familyId,
+      balance: maraPhone.balance(),
+      userId: mara.userId,
+      otherId: dev.userId,
+    });
+    expect(maraAsks).toMatchObject({ askedById: mara.userId, owesId: dev.userId });
+    await settlementsRepository.start(maraAsks);
+    await settlementsRepository.agree(maraAsks.settlementId);
+    await settle();
+    expect(devPhone.settlements.now().map(settlement => settlement.status)).toEqual([
+      'agreed',
+      'agreed',
+    ]);
     expect(maraPhone.balance().direction).toBe('even');
     expect(devPhone.balance().direction).toBe('even');
 
@@ -290,7 +377,7 @@ describe('two people, from signing up to leaving', () => {
     expect(maraPhone.house.now()?.memberIds).toEqual([mara.userId]);
     expect(named(maraPhone.members.now())).toEqual(['Mara']);
     expect(named(maraPhone.list.now())).toEqual(['Coffee', 'Salt/Pepper']);
-    expect(maraPhone.entries.now()).toHaveLength(2);
+    expect(maraPhone.entries.now()).toHaveLength(4);
 
     const newCode = await houseRepository.makeNewCode(maraPhone.house.now() as House);
     expect(

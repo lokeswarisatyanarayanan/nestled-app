@@ -55,3 +55,15 @@ interface GreetingLineInput {
 export function greetingLineFor({ word, name, shopperName }: GreetingLineInput): string {
   return shopperName ? `${shopperName} is at the shop` : `${word}, ${name}.`;
 }
+
+interface SettleToAnswerInput {
+  askerName: string;
+  askerOwes: boolean;
+  amount: string;
+}
+
+export function settleToAnswerTitle({ askerName, askerOwes, amount }: SettleToAnswerInput): string {
+  return askerOwes
+    ? `${askerName} says ${amount} is paid`
+    : `${askerName} asked to settle ${amount}`;
+}

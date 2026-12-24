@@ -14,8 +14,8 @@ const LOADING_SHAPES = [{ width: '100%' as const, height: 150, borderRadius: 8 }
 export function SettleScreen() {
   const settle = useSettleScreen();
 
-  if (!settle.isLoading && settle.mode === 'ask') {
-    return <SettleAsk {...settle.ask} onCancel={settle.goBack} />;
+  if (!settle.isLoading && settle.mode === 'start') {
+    return <SettleAsk {...settle.start} onCancel={settle.goBack} />;
   }
 
   if (!settle.isLoading && settle.mode === 'agree') {

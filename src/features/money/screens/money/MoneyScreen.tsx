@@ -33,6 +33,9 @@ function OwesBoxActionButton({ action, onOpenSettle, onTakeBack }: OwesBoxAction
   if (action === 'ask') {
     return <NestledButton label="Ask to settle" size="medium" onPress={onOpenSettle} />;
   }
+  if (action === 'paid') {
+    return <NestledButton label="I have paid" size="medium" onPress={onOpenSettle} />;
+  }
   if (action === 'look') {
     return (
       <NestledButton label="Have a look" variant="light" size="medium" onPress={onOpenSettle} />
@@ -76,7 +79,7 @@ export function MoneyScreen() {
               title={owesBox.title}
               number={owesBox.number ?? undefined}
               text={owesBox.text || undefined}
-              tone={owesBox.tone}
+              tone="soft"
             >
               {owesBox.action ? (
                 <OwesBoxActionButton
@@ -94,17 +97,19 @@ export function MoneyScreen() {
                 onPlan={money.isCurrentMonth ? money.planTheMonth : undefined}
               />
             ) : null}
-            {money.isCurrentMonth && money.rows.length > 0 ? (
+            {money.rows.length > 0 ? (
               <Stack gap="none">
                 {money.rows.map(({ key, ...row }) => (
-                  <ListRow key={key} {...row} showsMore />
+                  <ListRow key={key} {...row} showsMore={money.isCurrentMonth} />
                 ))}
               </Stack>
             ) : null}
             {money.isCurrentMonth && money.rows.length === 0 ? (
               <Paragraph text="Nothing logged yet. Finish a shop or log a bill." />
             ) : null}
-            {money.isCurrentMonth ? null : <Paragraph text={money.pastMonthText} />}
+            {!money.isCurrentMonth && money.pastMonthText ? (
+              <Paragraph text={money.pastMonthText} />
+            ) : null}
           </Stack>
         </>
       ) : null}

@@ -1,79 +1,95 @@
 import { formatMoney } from '@/library/money/formatMoney';
 
 import type { Balance } from '../../domain/balance';
-import type { Settlement } from '../../domain/settlement';
+import { userOwesIn, type Settlement } from '../../domain/settlement';
 
-export type OwesBoxAction = 'ask' | 'takeBack' | 'look' | null;
+export type OwesBoxAction = 'ask' | 'paid' | 'takeBack' | 'look' | null;
 
 export interface OwesBox {
   title: string;
   number: string | null;
   text: string;
-  tone: 'soft' | 'needsYou';
+  youOwe: boolean;
   isSettled: boolean;
   action: OwesBoxAction;
 }
 
 interface OwesBoxInput {
   balance: Balance;
-  settlement: Settlement | null;
+  waiting: Settlement | null;
+  isAllSquare: boolean;
   userId: string;
   otherName: string;
-  askerName: string;
 }
 
 function owesLabel(balance: Balance, otherName: string): string {
+  if (balance.direction === 'even') return 'Nobody owes anything';
   return balance.direction === 'theyOwe' ? `${otherName} owes you` : `You owe ${otherName}`;
+}
+
+interface WaitingTextInput {
+  waiting: Settlement;
+  balance: Balance;
+  userId: string;
+  otherName: string;
+}
+
+export function waitingTextFor({ waiting, balance, userId, otherName }: WaitingTextInput): string {
+  const iStarted = waiting.askedById === userId;
+  const starterOwes = userOwesIn(waiting, waiting.askedById);
+  const isSameAmount = waiting.amountPaise === balance.amountPaise;
+  const amount = formatMoney(waiting.amountPaise);
+
+  if (iStarted && starterOwes) {
+    return `You said ${isSameAmount ? 'this' : amount} is paid. Waiting for ${otherName}.`;
+  }
+  if (iStarted) {
+    return `You asked to settle${isSameAmount ? '' : ` ${amount}`}. Waiting for ${otherName}.`;
+  }
+  if (starterOwes) return `${otherName} says ${isSameAmount ? 'this' : amount} is paid.`;
+  return `${otherName} asked to settle ${isSameAmount ? 'this' : amount}.`;
 }
 
 export function owesBoxFor({
   balance,
-  settlement,
+  waiting,
+  isAllSquare,
   userId,
   otherName,
-  askerName,
 }: OwesBoxInput): OwesBox {
-  if (settlement?.status === 'agreed') {
-    const loggedSince =
-      balance.direction === 'even'
-        ? ''
-        : ` ${owesLabel(balance, otherName)} ${formatMoney(balance.amountPaise)} for what was logged since.`;
+  const number = balance.direction === 'even' ? null : formatMoney(balance.amountPaise);
+  const youOwe = balance.direction === 'youOwe';
 
+  if (waiting) {
+    return {
+      title: owesLabel(balance, otherName),
+      number,
+      text: waitingTextFor({ waiting, balance, userId, otherName }),
+      youOwe,
+      isSettled: false,
+      action: waiting.askedById === userId ? 'takeBack' : 'look',
+    };
+  }
+
+  if (isAllSquare) {
     return {
       title: 'All square',
       number: null,
-      text: `You both said yes.${loggedSince}`,
-      tone: 'soft',
+      text: 'You both said yes.',
+      youOwe: false,
       isSettled: true,
       action: null,
     };
   }
 
-  if (balance.direction === 'even') {
-    return {
-      title: 'Nobody owes anything',
-      number: null,
-      text: '',
-      tone: 'soft',
-      isSettled: false,
-      action: null,
-    };
-  }
-
-  const iAsked = settlement?.askedById === userId;
-  const isAskedOfMe = settlement !== null && !iAsked;
-  const askedText = iAsked
-    ? `You asked to settle. Waiting for ${otherName} to say yes.`
-    : `${askerName} asked to settle this.`;
-  const actionBeforeAsking: OwesBoxAction = balance.direction === 'theyOwe' ? 'ask' : null;
-  const actionAfterAsking: OwesBoxAction = iAsked ? 'takeBack' : 'look';
+  const startAction: OwesBoxAction = youOwe ? 'paid' : 'ask';
 
   return {
     title: owesLabel(balance, otherName),
-    number: formatMoney(balance.amountPaise),
-    text: settlement ? askedText : '',
-    tone: isAskedOfMe ? 'needsYou' : 'soft',
+    number,
+    text: '',
+    youOwe,
     isSettled: false,
-    action: settlement ? actionAfterAsking : actionBeforeAsking,
+    action: balance.direction === 'even' ? null : startAction,
   };
 }

@@ -26,6 +26,11 @@ export function spentTextFor(total: string, budget: string | null): string {
   return budget ? `${total} of ${budget} spent` : `${total} spent`;
 }
 
-export function pastMonthTextFor(monthName: string, totalPaise: number): string {
-  return totalPaise > 0 ? `${monthName} is settled.` : `Nothing was logged in ${monthName}.`;
+export function pastMonthTextFor(
+  monthName: string,
+  hasBills: boolean,
+  isSettled: boolean,
+): string | null {
+  if (!hasBills) return `Nothing was logged in ${monthName}.`;
+  return isSettled ? `${monthName} is settled.` : null;
 }

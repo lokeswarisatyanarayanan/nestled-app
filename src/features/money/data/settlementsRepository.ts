@@ -3,7 +3,7 @@ import type { StopListening, StoredDocument } from '@/library/database/databaseT
 
 import { SETTLEMENTS_COLLECTION } from './moneyCollections';
 import {
-  settlementIdFor,
+  newestSettlementFirst,
   type NewSettlement,
   type Settlement,
   type SettlementStatus,
@@ -14,6 +14,7 @@ interface StoredSettlement {
   month: string;
   amountPaise: number;
   askedById: string;
+  owesId?: string | null;
   status: SettlementStatus;
   createdAt: Date;
 }
@@ -25,41 +26,39 @@ function toSettlement(document: StoredDocument<StoredSettlement>): Settlement {
     month: document.month,
     amountPaise: document.amountPaise,
     askedById: document.askedById,
+    owesId: document.owesId ?? null,
     status: document.status,
     askedAt: document.createdAt instanceof Date ? document.createdAt : new Date(),
   };
 }
 
 export const settlementsRepository = {
-  subscribeToSettlement(
+  subscribeToSettlements(
     familyId: string,
-    month: string,
-    onData: (settlement: Settlement | null) => void,
+    onData: (settlements: Settlement[]) => void,
     onError: (error: Error) => void,
   ): StopListening {
-    return database.subscribeToDocument<StoredSettlement>(
+    return database.subscribeToQuery<StoredSettlement>(
       SETTLEMENTS_COLLECTION,
-      settlementIdFor(familyId, month),
-      document => onData(document ? toSettlement(document) : null),
+      [{ field: 'familyId', equals: familyId }],
+      documents => onData(documents.map(toSettlement).sort(newestSettlementFirst)),
       onError,
     );
   },
 
-  askToSettle(settlement: NewSettlement): Promise<void> {
-    return database.setDocument(
-      SETTLEMENTS_COLLECTION,
-      settlementIdFor(settlement.familyId, settlement.month),
-      { ...settlement, status: 'asked', createdAt: database.serverTime },
-    );
-  },
-
-  agreeToSettle(familyId: string, month: string): Promise<void> {
-    return database.updateDocument(SETTLEMENTS_COLLECTION, settlementIdFor(familyId, month), {
-      status: 'agreed',
+  start({ settlementId, ...settlement }: NewSettlement): Promise<void> {
+    return database.setDocument(SETTLEMENTS_COLLECTION, settlementId, {
+      ...settlement,
+      status: 'asked',
+      createdAt: database.serverTime,
     });
   },
 
-  takeBack(familyId: string, month: string): Promise<void> {
-    return database.deleteDocument(SETTLEMENTS_COLLECTION, settlementIdFor(familyId, month));
+  agree(settlementId: string): Promise<void> {
+    return database.updateDocument(SETTLEMENTS_COLLECTION, settlementId, { status: 'agreed' });
+  },
+
+  takeBack(settlementId: string): Promise<void> {
+    return database.deleteDocument(SETTLEMENTS_COLLECTION, settlementId);
   },
 };

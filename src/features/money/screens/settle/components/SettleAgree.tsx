@@ -21,35 +21,30 @@ interface SettleAgreeRow {
 }
 
 interface SettleAgreeProps {
-  title: string;
   boxTitle: string;
+  boxText: string;
+  buttonLabel: string;
   amount: string;
-  paragraph: string;
   rows: SettleAgreeRow[];
   onAgree: () => void;
   onBack: () => void;
 }
 
 export function SettleAgree({
-  title,
   boxTitle,
+  boxText,
+  buttonLabel,
   amount,
-  paragraph,
   rows,
   onAgree,
   onBack,
 }: SettleAgreeProps) {
   return (
     <Screen
-      header={<ScreenHeader title={title} back={{ label: 'Back', onPress: onBack }} />}
-      mainButton={<NestledButton label="Yes, agreed" onPress={onAgree} />}
+      header={<ScreenHeader title="Settle up" back={{ label: 'Not yet', onPress: onBack }} />}
+      mainButton={<NestledButton label={buttonLabel} onPress={onAgree} />}
     >
-      <MessageBox
-        title={boxTitle}
-        number={amount}
-        text="Pay it however you like, outside the app."
-        tone="needsYou"
-      />
+      <MessageBox title={boxTitle} number={amount} text={boxText} tone="soft" />
       <Stack gap="nextToEachOther">
         <Stack gap="none">
           <SectionHeading text="What is in it" />
@@ -57,7 +52,7 @@ export function SettleAgree({
             <ListRow key={key} {...row} showsMore />
           ))}
         </Stack>
-        <Paragraph text={paragraph} />
+        <Paragraph text="Tap a line if a number looks wrong." />
       </Stack>
     </Screen>
   );

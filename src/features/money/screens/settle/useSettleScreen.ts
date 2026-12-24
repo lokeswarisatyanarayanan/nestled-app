@@ -1,12 +1,20 @@
 import { useRouter, type Href } from 'expo-router';
 
+import { createDocumentId } from '@/library/database/createDocumentId';
 import { showToast } from '@/library/design/components/feedback/showToast';
 import { formatMoney } from '@/library/money/formatMoney';
 import { useCurrentSession } from '@/library/session/useCurrentSession';
 import { usePeople } from '@/library/session/usePeople';
-import { formatDayAndMonth, monthKeyOf, monthNameOf } from '@/library/time/formatTime';
+import { formatDayAndMonth } from '@/library/time/formatTime';
 
-import { balanceFor, canAskToSettle, countedEntriesOfMonth } from '../../domain/balance';
+import { agreeWordingFor, startWordingFor } from './settleWording';
+import { balanceFor, canStartSettling, entriesSinceLastSettled } from '../../domain/balance';
+import {
+  settlementIdFor,
+  settlementToStart,
+  userOwesIn,
+  waitingSettlementOf,
+} from '../../domain/settlement';
 import {
   useAgreeToSettleMutation,
   useTakeBackSettleMutation,
@@ -14,45 +22,47 @@ import {
 import { useAskToSettleMutation } from '../../query/useAskToSettleMutation';
 import { useMoneyQueries } from '../../query/useMoneyQueries';
 
-export type SettleMode = 'ask' | 'agree' | 'nothing';
+export type SettleMode = 'start' | 'agree' | 'nothing';
 
 const MONEY_TAB_ROUTE = '/(tabs)/money' as Href;
 
 export function useSettleScreen() {
   const router = useRouter();
-  const { familyId, userId } = useCurrentSession();
+  const { familyId, userId, other } = useCurrentSession();
   const people = usePeople();
   const money = useMoneyQueries(familyId);
-  const askToSettle = useAskToSettleMutation();
+  const startSettling = useAskToSettleMutation();
   const agreeToSettle = useAgreeToSettleMutation();
   const takeBack = useTakeBackSettleMutation();
 
-  const now = new Date();
-  const month = monthKeyOf(now);
-  const monthName = monthNameOf(now);
-  const nextMonthName = monthNameOf(new Date(now.getFullYear(), now.getMonth() + 1, 1));
-  const balance = balanceFor(money.entries, money.settlement, userId, now);
-  const amount = formatMoney(balance.amountPaise);
-  const { settlement } = money;
-  const askerName = people.nameOf(settlement?.askedById);
+  const balance = balanceFor(money.entries, money.settlements, userId);
+  const waiting = waitingSettlementOf(money.settlements);
+  const isForMeToAnswer = waiting !== null && waiting.askedById !== userId;
+  const canStart = other !== null && canStartSettling(balance, money.settlements);
+  const startMode: SettleMode = canStart ? 'start' : 'nothing';
+  const mode: SettleMode = isForMeToAnswer ? 'agree' : startMode;
 
-  const isAskedOfMe = settlement?.status === 'asked' && settlement.askedById !== userId;
-  const askMode: SettleMode = canAskToSettle(balance, settlement) ? 'ask' : 'nothing';
-  const mode: SettleMode = isAskedOfMe ? 'agree' : askMode;
-
-  const ask = () => {
-    askToSettle.mutate({ familyId, month, amountPaise: balance.amountPaise, askedById: userId });
+  const start = () => {
+    if (!other) return;
+    const settlement = settlementToStart({
+      settlementId: settlementIdFor(familyId, createDocumentId()),
+      familyId,
+      balance,
+      userId,
+      otherId: other.userId,
+    });
+    startSettling.mutate(settlement);
     router.dismissTo(MONEY_TAB_ROUTE);
     showToast.success({
-      title: `${people.otherName} has been asked`,
-      onUndo: () => takeBack.mutate({ familyId, month }),
+      title: `${people.otherName} will see it on Home`,
+      onUndo: () => takeBack.mutate(settlement.settlementId),
       footerButtons: 1,
       aboveTabBar: true,
     });
   };
 
   const agree = () => {
-    agreeToSettle.mutate({ familyId, month });
+    if (waiting) agreeToSettle.mutate(waiting.id);
     router.dismissTo(MONEY_TAB_ROUTE);
   };
 
@@ -60,21 +70,17 @@ export function useSettleScreen() {
     mode,
     isLoading: money.isLoading,
     goBack: () => router.back(),
-    ask: {
-      title: `Settle ${monthName}?`,
-      boxTitle: `${people.otherName} owes you`,
-      amount,
-      boxText: `${people.otherName} gets asked first and can question any amount. Once you both agree, ${monthName} closes.`,
-      paragraph: `The amount is fixed at ${amount} when you ask. Anything logged later counts toward ${nextMonthName}.`,
-      buttonLabel: `Ask ${people.otherName}`,
-      onAsk: ask,
+    start: {
+      ...startWordingFor(balance.direction === 'youOwe', people.otherName),
+      amount: formatMoney(balance.amountPaise),
+      youOwe: balance.direction === 'youOwe',
+      onStart: start,
     },
     agree: {
-      title: `${askerName} wants to settle ${monthName}`,
-      boxTitle: `You owe ${askerName}`,
-      amount,
-      paragraph: `Tap a line if a number looks wrong. ${monthName} stays open until you both agree.`,
-      rows: countedEntriesOfMonth(money.entries, month).map(entry => {
+      ...agreeWordingFor(waiting ? userOwesIn(waiting, userId) : false, people.otherName),
+      amount: formatMoney(waiting?.amountPaise ?? 0),
+      youOwe: waiting ? userOwesIn(waiting, userId) : false,
+      rows: entriesSinceLastSettled(money.entries, money.settlements).map(entry => {
         const payer = people.personOf(entry.paidById);
         return {
           key: entry.id,
