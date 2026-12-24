@@ -15,11 +15,11 @@ on Firebase. Jest runs on the memory database and the sample data.
   must look like, `design/design-source.html` has sizes, copy and behaviour, and `design/system/*.jpg`
   is the brand and design kit. The design wins. If a kit page and a screen picture disagree, the
   screen picture wins.
-- Legibility first, in three voices. Caprasimo is the app speaking: titles, the greeting, big
-  amounts, section names, box titles and footer buttons, never under 24. Kalam 700 is only the note
-  on the tape. Everything else is DM Sans, never under 17 except face initials. The rupee sign is
-  always DM Sans. No slanted lines: red behind a tape or under the welcome house is a straight band.
-  Oxblood as a box or a word only means needs you, out, error or delete. Links are ink and underlined.
+- Three fonts, each with one job. Young Serif is for page titles only, never numbers. Kalam 700 is
+  for notes only. DM Sans is everything else and every number, the rupee sign included. Every size,
+  colour, space and corner comes from `design/system/tokens.json` through the theme, never typed
+  into a screen. No slanted lines. Oxblood as a box or a word only means needs you, out, error or
+  delete.
 
 ## Where things go
 
