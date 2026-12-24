@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Linking, Share } from 'react-native';
 
 import { useQuery } from '@tanstack/react-query';
@@ -58,7 +57,6 @@ export function useListScreen() {
   const listQuery = useQuery(listItemsQueryOptions(familyId));
   const tripQuery = useQuery(activeTripQueryOptions(familyId));
   const startTrip = useStartTripMutation();
-  const [isTyping, setIsTyping] = useState(false);
   const items = listQuery.data ?? [];
   const trip = tripQuery.data ?? null;
   const someoneElseIsShopping = trip !== null && !people.isMe(trip.shopperId);
@@ -98,22 +96,19 @@ export function useListScreen() {
     hasFailed: listQuery.isError && !listQuery.data,
     tryAgain: () => listQuery.refetch(),
     isEmpty: items.length === 0,
-    isTyping,
-    setIsTyping,
     title: 'to get',
     count: `${countToGet(items)}`,
     addLabel: someoneElseIsShopping ? `Add before ${shopperName} pays` : 'Add something',
     shoppingNotice: someoneElseIsShopping
       ? `${shopperName} is shopping, ${countPicked(items)} of ${items.length}`
       : null,
-    suggestsOftenBought: !someoneElseIsShopping,
     groups: groupByCategory(itemsToGet(items), categoryOrder).map<ListScreenGroup>(group => ({
       heading: group.heading,
       rows: group.items.map(toRow),
     })),
     trolleyRows: itemsInTrolley(items).map(toRow),
     showsSend: !someoneElseIsShopping && countToGet(items) > 0,
-    showsStartShopping: items.length > 0 && !someoneElseIsShopping && !isTyping,
+    showsStartShopping: items.length > 0 && !someoneElseIsShopping,
     sendList,
     startShopping,
     openKitchen: () => router.push(groceryRoutes.kitchen),

@@ -1,13 +1,13 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Touchable } from '@/library/design/components/actions/Touchable';
 import { NestledText } from '@/library/design/components/foundation/NestledText';
 import { PlusIcon } from '@/library/design/icons/PlusIcon';
 import { useSurface } from '@/library/design/surface/useSurface';
 import { layout } from '@/library/design/theme/constants';
 import { radius } from '@/library/design/theme/radius';
 import { spacing } from '@/library/design/theme/spacing';
-import { haptics } from '@/library/haptics/haptics';
 
 interface OftenBoughtChipsProps {
   names: string[];
@@ -21,22 +21,21 @@ export function OftenBoughtChips({ names, onAdd }: OftenBoughtChipsProps) {
 
   return (
     <View style={styles.section}>
-      <NestledText variant="label">You often buy</NestledText>
+      <NestledText variant="heading">You often buy</NestledText>
       <View style={styles.chips}>
         {names.map(name => (
-          <Pressable
+          <Touchable
             key={name}
+            feel="chip"
+            buzz={null}
             style={[styles.chip, { borderColor: surface.fieldBorder }]}
-            onPress={() => {
-              haptics.light();
-              onAdd(name);
-            }}
+            onPress={() => onAdd(name)}
             accessibilityRole="button"
             accessibilityLabel={`Add ${name}`}
           >
             <PlusIcon color={surface.text} size={layout.icon.small} />
             <NestledText variant="chip">{name}</NestledText>
-          </Pressable>
+          </Touchable>
         ))}
       </View>
     </View>
@@ -53,12 +52,12 @@ const styles = StyleSheet.create({
     gap: layout.betweenChips,
   },
   chip: {
-    minHeight: layout.control.small,
+    minHeight: layout.control.chip,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xsmall + spacing.xxsmall,
-    paddingHorizontal: spacing.medium + spacing.xxsmall,
-    borderWidth: layout.border.medium,
-    borderRadius: radius.pill,
+    gap: spacing.small,
+    paddingHorizontal: spacing.large,
+    borderWidth: layout.border.thin,
+    borderRadius: radius.chip,
   },
 });

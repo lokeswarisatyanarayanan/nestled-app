@@ -17,8 +17,6 @@ interface ListBodyProps {
 }
 
 function UnderTheField({ list }: { list: List }) {
-  if (list.isTyping) return null;
-
   if (list.hasFailed) {
     return (
       <ErrorNote text="Could not load the list. Check your signal. You can still add something." />
@@ -39,8 +37,6 @@ function UnderTheField({ list }: { list: List }) {
 }
 
 function UnderTheList({ list }: { list: List }) {
-  if (list.isTyping) return null;
-
   if (list.hasFailed) {
     return (
       <NestledButton label="Try again" variant="outlined" size="medium" onPress={list.tryAgain} />

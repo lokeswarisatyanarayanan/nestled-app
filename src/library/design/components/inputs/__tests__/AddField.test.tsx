@@ -3,25 +3,41 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { AddField } from '../AddField';
+import { AddSearchField } from '../AddSearchField';
 import { QuantityStepper } from '../QuantityStepper';
 
 describe('AddField', () => {
-  it('adds from the chrome key and from the keyboard', async () => {
-    const onAdd = jest.fn();
+  it('is one button that opens the page for adding', async () => {
+    const onPress = jest.fn();
+    await render(<AddField label="Add to the list" onPress={onPress} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Add to the list' }));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AddSearchField', () => {
+  it('adds from the keyboard and leaves with its word', async () => {
+    const onSubmit = jest.fn();
+    const onLeave = jest.fn();
     await render(
-      <AddField
+      <AddSearchField
         label="Add to the list"
         value="Milk"
         placeholder="Milk, anything"
+        leaveWord="Done"
         onChangeText={() => undefined}
-        onAdd={onAdd}
+        onSubmit={onSubmit}
+        onLeave={onLeave}
       />,
     );
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Add it' }));
     await fireEvent(screen.getByLabelText('Add to the list'), 'submitEditing');
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
 
-    expect(onAdd).toHaveBeenCalledTimes(2);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onLeave).toHaveBeenCalledTimes(1);
   });
 });
 

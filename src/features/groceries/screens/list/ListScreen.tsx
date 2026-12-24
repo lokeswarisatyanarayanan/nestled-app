@@ -55,12 +55,7 @@ export function ListScreen() {
       }
     >
       <ListBody list={list}>
-        <AddToListField
-          label={list.addLabel}
-          aboveTabBar
-          suggestsOftenBought={list.suggestsOftenBought}
-          onTypingChange={list.setIsTyping}
-        />
+        <AddToListField label={list.addLabel} />
       </ListBody>
     </Page>
   );

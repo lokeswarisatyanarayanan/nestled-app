@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import { CassetteTape } from '@/library/design/components/boxes/CassetteTape';
 import { AddField } from '@/library/design/components/inputs/AddField';
+import { AddSearchField } from '@/library/design/components/inputs/AddSearchField';
 import { ChoiceList } from '@/library/design/components/inputs/ChoiceList';
 import { CodeField } from '@/library/design/components/inputs/CodeField';
 import { LevelButtons, type PressedLevel } from '@/library/design/components/inputs/LevelButtons';
@@ -34,12 +35,15 @@ export function InputsSection({ componentState }: GallerySectionProps) {
 
   return (
     <>
-      <AddField
+      <AddField label="Add to the list" onPress={() => undefined} />
+      <AddSearchField
         label="Add to the list"
         value={item}
         placeholder="Milk, anything"
+        leaveWord="Cancel"
         onChangeText={setItem}
-        onAdd={() => setItem('')}
+        onSubmit={() => setItem('')}
+        onLeave={() => setItem('')}
       />
       <QuantityStepper
         label="Buy"

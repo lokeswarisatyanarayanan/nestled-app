@@ -72,16 +72,22 @@ export function useBoardScreen() {
     rows: [
       {
         title: 'Shopping list',
+        subtitle: glance.toGetLine || undefined,
+        glowKey: glance.timesAdded || null,
         value: shoppingListValue({ toGet: glance.toGet, shopperName: glance.shopperName }),
         onPress: () => router.push(HOME_ROUTES.list),
       },
       {
         title: 'Kitchen',
+        subtitle: undefined,
+        glowKey: null,
         value: kitchenValue(glance.runningOut),
         onPress: () => router.push(HOME_ROUTES.kitchen),
       },
       {
         title: 'Money',
+        subtitle: undefined,
+        glowKey: null,
         value: moneyValue(glance.balance.direction, glance.balance.amountPaise, people.otherName),
         onPress: () => router.push(HOME_ROUTES.money),
       },

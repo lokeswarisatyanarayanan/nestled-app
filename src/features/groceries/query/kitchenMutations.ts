@@ -20,6 +20,10 @@ export function useTrackItemsMutation() {
   );
 }
 
+export function useStopTrackingItemsMutation() {
+  return useGroceryMutation((itemIds: string[]) => inventoryItemsRepository.stopTracking(itemIds));
+}
+
 export function useSetKitchenLevelMutation() {
   const { familyId, userId } = useCurrentSession();
   return useGroceryMutation((change: KitchenLevelChange) =>

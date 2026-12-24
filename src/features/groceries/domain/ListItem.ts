@@ -49,6 +49,12 @@ export function itemsInTrolley(items: ListItem[]): ListItem[] {
   return items.filter(item => item.isPicked);
 }
 
+export function namesToGetNewestFirst(items: ListItem[]): string[] {
+  return sortOldestFirst(itemsToGet(items))
+    .reverse()
+    .map(item => item.name);
+}
+
 export function countToGet(items: ListItem[]): number {
   return itemsToGet(items).length;
 }

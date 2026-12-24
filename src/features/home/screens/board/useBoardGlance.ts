@@ -6,6 +6,9 @@ import {
   countToGet,
   kitchenItemsQueryOptions,
   listItemsQueryOptions,
+  namesToGetNewestFirst,
+  newestNamesLine,
+  useJustAddedStore,
 } from '@/features/groceries';
 import {
   balanceFor,
@@ -28,6 +31,7 @@ export function useBoardGlance() {
   const trip = tripQuery.data ?? null;
   const settlements = settlementsQuery.data ?? [];
   const waiting = waitingSettlementOf(settlements);
+  const timesAdded = useJustAddedStore(state => state.timesAdded);
   const otherIsShopping = trip !== null && !people.isMe(trip.shopperId);
 
   return {
@@ -35,6 +39,8 @@ export function useBoardGlance() {
     hasFailed: queries.some(query => query.isError),
     tryAgain: () => queries.forEach(query => void query.refetch()),
     toGet: countToGet(listQuery.data ?? []),
+    toGetLine: newestNamesLine(namesToGetNewestFirst(listQuery.data ?? [])),
+    timesAdded,
     runningOut: countRunningOut(kitchenQuery.data ?? []),
     shopperName: otherIsShopping ? people.nameOf(trip.shopperId) : null,
     balance: balanceFor(entriesQuery.data ?? [], settlements, userId),

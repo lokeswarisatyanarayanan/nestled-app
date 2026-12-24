@@ -45,8 +45,8 @@ export function ShopScreen() {
           ))}
         </Section>
       ) : null}
-      <AddToListField startsPicked toastAboveButtons={1} onTypingChange={shop.setIsTyping} />
-      {!shop.isTyping && shop.hasBought ? (
+      <AddToListField target="shop" />
+      {shop.hasBought ? (
         <Section title={shop.trolleyHeading}>
           {shop.trolleyRows.map(row => (
             <TickRow

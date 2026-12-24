@@ -61,6 +61,12 @@ export function createInventoryItemsRepository(database: Database) {
         });
       });
     },
+
+    stopTracking(itemIds: string[]): Promise<void> {
+      return database.runBatch(batch => {
+        itemIds.forEach(itemId => batch.delete(INVENTORY_ITEMS_COLLECTION, itemId));
+      });
+    },
   };
 }
 

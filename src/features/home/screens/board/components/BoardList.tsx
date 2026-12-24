@@ -15,10 +15,17 @@ interface BoardListProps {
 export function BoardList({ addLabel, rows }: BoardListProps) {
   return (
     <Stack gap="together">
-      <AddToListField label={addLabel} aboveTabBar />
+      <AddToListField label={addLabel} />
       <Section>
         {rows.map(row => (
-          <ListRow key={row.title} title={row.title} value={row.value} onPress={row.onPress} />
+          <ListRow
+            key={row.title}
+            title={row.title}
+            subtitle={row.subtitle}
+            value={row.value}
+            glowKey={row.glowKey}
+            onPress={row.onPress}
+          />
         ))}
       </Section>
     </Stack>

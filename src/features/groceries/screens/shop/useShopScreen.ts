@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
@@ -37,7 +35,6 @@ export function useShopScreen() {
   const tripQuery = useQuery(activeTripQueryOptions(familyId));
   const setPicked = useSetPickedMutation();
   const endTrip = useEndTripMutation();
-  const [isTyping, setIsTyping] = useState(false);
   const items = listQuery.data ?? [];
   const categoryOrder = masterList.categories.map(category => category.name);
   const pickedCount = countPicked(items);
@@ -61,12 +58,10 @@ export function useShopScreen() {
   };
 
   return {
-    isTyping,
-    setIsTyping,
     title: leftCount > 0 ? 'left' : 'Got everything',
     count: leftCount > 0 ? `${leftCount}` : undefined,
     leftRows: sortByCategory(itemsToGet(items), categoryOrder).map(toRow),
-    startsWithRows: leftCount > 0 && !isTyping,
+    startsWithRows: leftCount > 0,
     trolleyHeading: `In the trolley, ${pickedCount}`,
     trolleyRows: itemsInTrolley(items).map(toRow),
     hasBought: pickedCount > 0,
