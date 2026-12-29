@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { RoundButton } from '@/library/design/components/actions/RoundButton';
 import { Face } from '@/library/design/components/foundation/Face';
 import { Stack } from '@/library/design/components/foundation/Stack';
-import { HeaderButton } from '@/library/design/components/navigation/HeaderButton';
 import { HeaderPill } from '@/library/design/components/navigation/HeaderPill';
 import { ScreenHeader } from '@/library/design/components/navigation/ScreenHeader';
 import { TabBar } from '@/library/design/components/navigation/TabBar';
@@ -38,7 +37,6 @@ export function NavigationSection() {
             }
           />
         }
-        accessory={<HeaderButton label="Write a note" onPress={doNothing} />}
       />
       <ScreenHeader
         title="to get"

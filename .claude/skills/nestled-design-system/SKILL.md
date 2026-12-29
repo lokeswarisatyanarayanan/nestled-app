@@ -26,7 +26,7 @@ components/
   boxes/      MessageBox, NoteCard, CassetteTape
   feedback/   ReelLoader, HouseLoader, HouseLoaderScreen, ChromeSkeleton, ErrorNote, MessageStrip, ScreenMessage,
               ThinBar, messageStore
-  navigation/ TabBar, ScreenHeader, HeaderPill, HeaderButton
+  navigation/ TabBar, ScreenHeader, HeaderPill
 ```
 
 `TapeNote` lives in `src/features/notes/components` and wraps `CassetteTape`. `SettledBox` and
@@ -106,7 +106,7 @@ Amounts use `formatMoney`.
   a trailing piece. `TickRow` waits 620 ms before a ticked row moves.
 - `QuantityStepper`: chrome minus and plus keys around a value.
 - `LevelButtons`: Low and Out, used by the tour only.
-- `HeaderButton` and `HeaderPill`: a word at the top right (Edit, Done), or the two faces on Home.
+- `HeaderPill`: a word at the top right (Edit, Done), or the two faces on Home.
 - `CassetteTape`: the tape on the 350 by 222 design, reels at top 126. Always straight, nothing
   behind it.
 - `ChromeKeypad`: brushed steel plate, full width oxblood wall behind.

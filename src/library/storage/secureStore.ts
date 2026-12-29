@@ -14,7 +14,3 @@ export async function getItem<T>(key: string): Promise<T | null> {
   if (!raw) return null;
   return JSON.parse(raw) as T;
 }
-
-export async function deleteItem(key: string): Promise<void> {
-  await SecureStore.deleteItemAsync(withPrefix(key));
-}

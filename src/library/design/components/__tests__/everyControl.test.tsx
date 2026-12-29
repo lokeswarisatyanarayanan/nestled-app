@@ -13,7 +13,6 @@ import { AddSearchField } from '../inputs/AddSearchField';
 import { ChipButtons } from '../inputs/ChipButtons';
 import { QuantityStepper } from '../inputs/QuantityStepper';
 import { SegmentedTabs } from '../inputs/SegmentedTabs';
-import { HeaderButton } from '../navigation/HeaderButton';
 import { HeaderPill } from '../navigation/HeaderPill';
 import { TabBar } from '../navigation/TabBar';
 import { ListRow } from '../rows/ListRow';
@@ -91,11 +90,6 @@ describe('every control is at least 44 by 44 and has a spoken name', () => {
 
   it('holds for the header and the tabs', async () => {
     await expectATapTarget(<HeaderPill label="Edit" onPress={nothing} />, 'button', 'Edit');
-    await expectATapTarget(
-      <HeaderButton label="Write a note" onPress={nothing} />,
-      'button',
-      'Write a note',
-    );
     await expectATapTarget(
       <TabBar
         items={[

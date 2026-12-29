@@ -62,14 +62,6 @@ export function balanceFor(
   return toBalance(owedToUserForBills(entries, userId) - paidBackToUser(settlements, userId));
 }
 
-export function askedBalanceFor(settlement: Settlement, userId: string): Balance {
-  if (settlement.amountPaise === 0) return EVEN;
-  return {
-    amountPaise: settlement.amountPaise,
-    direction: userOwesIn(settlement, userId) ? 'youOwe' : 'theyOwe',
-  };
-}
-
 export function canStartSettling(balance: Balance, settlements: Settlement[]): boolean {
   return balance.direction !== 'even' && waitingSettlementOf(settlements) === null;
 }

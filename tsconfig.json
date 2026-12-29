@@ -20,13 +20,10 @@
     "**/*.ts",
     "**/*.tsx",
     "eslint.config.cjs",
-    "prettier.config.js",
     "babel.config.js",
     "app.config.ts",
-    "plopfile.mjs",
     ".expo/types/**/*.ts",
-    "expo-env.d.ts",
-    "eslint.config.cjs"
+    "expo-env.d.ts"
   ],
   "exclude": ["node_modules", "commitlint.config.js"]
 }

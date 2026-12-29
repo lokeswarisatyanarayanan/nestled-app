@@ -13,7 +13,7 @@ src/
   library/            shared code: design, database, auth, query, sound and others
   mocks/              sample data, for tests only
   development/        panel and gallery, never in a release
-design/               pictures of every screen and the design system
+design/               design pictures, kept off GitHub. Only tokens.json is here, a test reads it
 ```
 
 A feature has only the folders it needs:
