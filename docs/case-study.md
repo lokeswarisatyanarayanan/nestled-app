@@ -6,10 +6,10 @@ That's 204 tests each. We may be the best tested couple you know.
 
 ![Nestled: the welcome page, Home, Shopping and Notes](case-study/app.jpg)
 
-My husband and I started with Eternal Sunshine of the Spotless Mind, a film about two people who pay
-to forget each other. We forget milk. So we made an app.
+Kaushik and I started with Eternal Sunshine of the Spotless Mind, a film about two people who pay to
+forget each other. We forget milk. So we made an app.
 
-Names in the pictures have been changed, to protect whoever finished the coffee.
+The names in the pictures are ours. The coffee is made up, for legal reasons.
 
 ## The list
 
@@ -24,8 +24,8 @@ batches: curd, eggs, oh and onions. The add page stays open until you're done.
 Then we thought about who's holding the phone. In the shop it's one hand and a basket, so there's a
 view with big rows and nothing else.
 
-And if one of us is already there, the other one's add button changes to "Add before she pays". It's
-the best button in the app and I will not be taking questions.
+And if I'm already there, Kaushik's add button changes to "Add before Sindhu pays". It's the best
+button in the app and I will not be taking questions.
 
 ## The kitchen
 
@@ -87,10 +87,6 @@ There are three typefaces and they stay in their lane. The handwriting is for no
 
 The cassette, the payphone key and the coin are the only shiny things, because they're the things you
 press or win. Main buttons clunk like a tape deck. You can turn the clunk off, but why would you.
-
-## Credits
-
-I decided what it does and how it should feel. Claude drew the screens and wrote most of the code.
 
 ## Next
 

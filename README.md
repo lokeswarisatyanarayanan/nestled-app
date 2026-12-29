@@ -2,7 +2,7 @@
 
 # Nestled
 
-Our house app. It has two users, me and my husband, and it is not looking for more.
+Our house app. It has two users, Sindhu and Kaushik, and it is not looking for more.
 
 It keeps the shopping list, what's running out in the kitchen, notes to each other, and who owes
 who. There are also a dog and four cats in this house, but they have never once paid for anything.
