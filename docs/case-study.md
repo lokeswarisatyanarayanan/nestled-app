@@ -19,8 +19,7 @@ and I will not be taking questions.
 
 We now know from the sofa. Tap curd once, it's low. Tap again, it's out. It puts itself on the list.
 
-The first design took fourteen buttons to do this. This one takes one tap. We don't talk about the
-fourteen.
+That's the whole feature. Nobody even has to move the cat.
 
 ## Case 3: who owes who
 
@@ -44,23 +43,14 @@ It could be a text. It's a cassette. You write the note, it goes on the tape, an
 
 Did it need reels? No. Have you seen the reels?
 
-## What we threw out to get here
+## Also
 
-A whole pink app, with a heart on the fridge and a drawing of us on the login page with pets.
-
-![The first version's drawings: a couple with their pets, a fridge with a heart, and a shopping list](case-study/round-one.jpg)
-
-Then three cassette ones.
-
-![Three old versions of Home, labelled too tiny, too slanty and too loud](case-study/old-homes.jpg)
-
-Then a fourth, which was so crowded I took half of it out. The one we kept has the last note, the
-shopping and the money. Every button moves when you press it, and the big ones clunk like a tape deck.
+Every button moves when you press it. The big ones clunk like a tape deck. You can turn the clunk
+off, but why would you.
 
 ## Credits
 
-I decided what it does and threw out what wasn't good enough. Claude drew the screens and wrote most
-of the code.
+I decided what it does and how it should feel. Claude drew the screens and wrote most of the code.
 
 ## Next
 
