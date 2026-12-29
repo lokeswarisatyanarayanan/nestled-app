@@ -1,0 +1,152 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myHouse() {
+      return get(/databases/$(database)/documents/familyMembers/$(request.auth.uid)).data.familyId;
+    }
+
+    function houseNow(familyId) {
+      return get(/databases/$(database)/documents/families/$(familyId)).data;
+    }
+
+    function houseAfter(familyId) {
+      return getAfter(/databases/$(database)/documents/families/$(familyId)).data;
+    }
+
+    function isOurs() {
+      return signedIn() && resource.data.familyId == myHouse();
+    }
+
+    function willBeOurs() {
+      return signedIn() && request.resource.data.familyId == myHouse();
+    }
+
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    match /groceryItems/{itemId} {
+      allow read: if signedIn();
+    }
+
+    match /groceryCategories/{categoryId} {
+      allow read: if signedIn();
+    }
+
+    match /familyMembers/{userId} {
+      allow get: if signedIn() && (request.auth.uid == userId || isOurs());
+      allow list: if isOurs();
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['name', 'initials', 'color', 'familyId'])
+        && request.auth.uid in houseAfter(request.resource.data.familyId).memberIds;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    match /families/{familyId} {
+      allow get: if signedIn()
+        && (request.auth.uid in resource.data.memberIds || resource.data.memberIds.size() < 2);
+      allow create: if signedIn()
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.createdById == request.auth.uid;
+      allow update: if signedIn() && (
+        (request.auth.uid in resource.data.memberIds
+          && changesOnly(['name', 'code', 'monthlyBudgetPaise']))
+        || (!(request.auth.uid in resource.data.memberIds)
+          && resource.data.memberIds.size() == 1
+          && request.resource.data.memberIds == resource.data.memberIds.concat([request.auth.uid])
+          && changesOnly(['memberIds']))
+        || (request.auth.uid in resource.data.memberIds
+          && request.resource.data.memberIds == resource.data.memberIds.removeAll([request.auth.uid])
+          && request.resource.data.createdById in request.resource.data.memberIds
+          && changesOnly(['memberIds', 'createdById']))
+      );
+      allow delete: if signedIn() && resource.data.memberIds == [request.auth.uid];
+    }
+
+    match /familyCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && request.auth.uid in houseAfter(request.resource.data.familyId).memberIds
+        && houseAfter(request.resource.data.familyId).code == code;
+      allow update: if signedIn()
+        && request.auth.uid in houseNow(resource.data.familyId).memberIds
+        && changesOnly(['familyName']);
+      allow delete: if signedIn()
+        && request.auth.uid in houseNow(resource.data.familyId).memberIds;
+    }
+
+    match /cartItems/{itemId} {
+      allow read: if isOurs();
+      allow create: if willBeOurs();
+      allow update: if isOurs() && willBeOurs();
+      allow delete: if signedIn() && (resource == null || isOurs());
+    }
+
+    match /inventoryItems/{itemId} {
+      allow read: if isOurs();
+      allow create: if willBeOurs();
+      allow update: if isOurs() && willBeOurs();
+      allow delete: if signedIn() && (resource == null || isOurs());
+    }
+
+    match /shoppingTrips/{tripId} {
+      allow read: if isOurs();
+      allow create: if willBeOurs() && request.resource.data.shopperId == request.auth.uid;
+      allow update: if isOurs() && willBeOurs();
+    }
+
+    match /notes/{noteId} {
+      allow read: if isOurs();
+      allow create: if willBeOurs()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 40;
+      allow update: if isOurs()
+        && resource.data.authorId == request.auth.uid
+        && changesOnly(['text'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 40;
+      allow delete: if isOurs() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /moneyEntries/{entryId} {
+      allow read: if isOurs();
+      allow create: if willBeOurs()
+        && request.resource.data.amountPaise is number
+        && request.resource.data.amountPaise > 0
+        && request.resource.data.owedPaise is number
+        && request.resource.data.owedPaise >= 0
+        && request.resource.data.owedPaise <= request.resource.data.amountPaise;
+      allow update: if isOurs() && changesOnly(['question', 'isUndone']);
+      allow delete: if signedIn() && (resource == null || isOurs());
+    }
+
+    match /settlements/{settlementId} {
+      allow get: if signedIn() && settlementId.split('_')[0] == myHouse();
+      allow create: if willBeOurs()
+        && settlementId.split('_')[0] == myHouse()
+        && request.resource.data.askedById == request.auth.uid
+        && request.resource.data.status == 'asked';
+      allow update: if isOurs()
+        && resource.data.askedById != request.auth.uid
+        && resource.data.status == 'asked'
+        && request.resource.data.status == 'agreed'
+        && changesOnly(['status']);
+      allow delete: if isOurs()
+        && resource.data.askedById == request.auth.uid
+        && resource.data.status == 'asked';
+    }
+
+    match /activity/{activityId} {
+      allow read: if isOurs();
+      allow create: if willBeOurs() && request.resource.data.actorId == request.auth.uid;
+    }
+  }
+}

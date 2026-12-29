@@ -1,0 +1,102 @@
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { SmallTickIcon } from '../../icons/SmallTickIcon';
+import { useSurface } from '../../surface/useSurface';
+import { colors } from '../../theme/colors';
+import { layout } from '../../theme/constants';
+import { radius } from '../../theme/radius';
+import { spacing } from '../../theme/spacing';
+import { Touchable } from '../actions/Touchable';
+import { NestledText } from '../foundation/NestledText';
+
+export interface ChipItem {
+  key: string;
+  label: string;
+  selected: boolean;
+}
+
+export interface ChipGroup {
+  name: string;
+  items: ChipItem[];
+}
+
+interface ChipProps {
+  item: ChipItem;
+  onToggle: (key: string) => void;
+}
+
+function Chip({ item, onToggle }: ChipProps) {
+  const surface = useSurface();
+  const foreground = item.selected ? surface.onText : surface.text;
+  const unselectedBorder = surface.name === 'ink' ? surface.text : surface.fieldBorder;
+
+  return (
+    <Touchable
+      feel="chip"
+      buzz="select"
+      style={[
+        styles.chip,
+        {
+          backgroundColor: item.selected ? surface.text : colors.transparent,
+          borderColor: item.selected ? surface.text : unselectedBorder,
+        },
+      ]}
+      onPress={() => onToggle(item.key)}
+      accessibilityRole="checkbox"
+      accessibilityLabel={item.label}
+      accessibilityState={{ checked: item.selected }}
+    >
+      {item.selected ? <SmallTickIcon color={foreground} /> : null}
+      <NestledText variant="chip" color={foreground}>
+        {item.label}
+      </NestledText>
+    </Touchable>
+  );
+}
+
+interface ChipPickerProps {
+  groups: ChipGroup[];
+  onToggle: (key: string) => void;
+}
+
+export function ChipPicker({ groups, onToggle }: ChipPickerProps) {
+  return (
+    <View style={styles.groups}>
+      {groups.map(group => (
+        <View key={group.name} style={styles.group}>
+          <NestledText variant="heading">{group.name}</NestledText>
+          <View style={styles.chips}>
+            {group.items.map(item => (
+              <Chip key={item.key} item={item} onToggle={onToggle} />
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  groups: {
+    gap: layout.gap.differentParts,
+  },
+  group: {
+    gap: layout.gap.together,
+  },
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: layout.betweenChips,
+  },
+  chip: {
+    minHeight: layout.control.chip,
+    paddingHorizontal: spacing.large,
+    paddingVertical: spacing.xsmall,
+    borderWidth: layout.border.thin,
+    borderRadius: radius.chip,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.small - 1,
+  },
+});

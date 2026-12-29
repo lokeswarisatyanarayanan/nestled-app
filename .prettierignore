@@ -6,6 +6,10 @@ build/
 .vscode/
 coverage/
 
+# Native
+ios/
+android/
+
 # Ignore minified files and bundles
 *.min.js
 *.bundle.js
