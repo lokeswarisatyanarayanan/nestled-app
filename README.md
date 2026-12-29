@@ -1,27 +1,13 @@
+![A cassette with Nestled, the anti-forgetting app written on it](docs/case-study/cover.jpg)
+
 # Nestled
 
-A house app for two people. One shopping list, the kitchen, notes and money, on both phones.
+Our house app. It has two users, me and my husband, and it is not looking for more.
 
-![Welcome, Home, Kitchen and Notes](docs/case-study/screens.jpg)
+It keeps the shopping list, what's running out in the kitchen, notes to each other, and who owes
+who. There are also a dog and four cats in this house, but they have never once paid for anything.
 
-I made it for my husband and me. We started with Eternal Sunshine of the Spotless Mind, so the
-app borrows from the film: notes are on cassette tapes, and bills are typed on a payphone.
-
-## What it does
-
-| | |
-| --- | --- |
-| Shopping | One list on both phones |
-| Kitchen | What is fine, low or out. Low and out go on the list |
-| Notes | Short notes to each other |
-| Money | Who paid, who owes, and settling up |
-| Receipts | Fills in a bill from a screenshot or a photo, on the phone |
-
-## Read more
-
-- [Case study](docs/case-study.md): the design work, what went wrong and what changed
-- [How it works](docs/how-it-works.md): structure, data, tests and tools
-- [Design files](design): every screen and the design system
+[The case for Nestled](docs/case-study.md): what it fixed, and the pink version we don't use anymore.
 
 ## Run it
 
@@ -30,15 +16,6 @@ npm install
 npx expo run:ios
 ```
 
-Use `npx expo run:android` for Android. After the first build, `npx expo start` is enough unless a
-native package, the icon or the splash changes.
+Use `run:android` for Android. After that `npx expo start` is enough.
 
-```bash
-npm run typecheck
-npm run lint
-npm test
-```
-
-## Built with
-
-Expo 58, React Native 0.88, TypeScript, TanStack Query, Firebase, Reanimated and Jest.
+Expo, React Native, TypeScript, Firebase. The rest is in [how it works](docs/how-it-works.md).

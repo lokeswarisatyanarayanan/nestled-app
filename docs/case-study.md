@@ -1,110 +1,67 @@
-# Nestled case study
+# The case for Nestled
 
-A house app for two. I designed and built it for my husband and me.
+2 users. 408 tests. ₹0 a month.
 
-| | |
-| --- | --- |
-| My part | Product, UX, UI and the app itself |
-| Users | Two people in one house |
-| First version | August 2025, a grocery list |
-| Redesign | December 2026 |
-| Tools | Claude Design, Claude Code, Expo, Firebase |
+That's 204 tests each. We may be the best tested couple you know.
 
-The pictures here are design screens with sample names. A few rows in them, like Online orders and
-Probably due, are designed but not built yet.
+My husband and I started with Eternal Sunshine of the Spotless Mind, a film about two people who pay
+to forget each other. We forget milk. So we fixed that.
 
-## The problem
+## Case 1: "I thought you were getting that"
 
-The first version was only a grocery list. A house needs more than that: what is running out at
-home, who paid for what, and small messages that are not worth a phone call. I wanted those in one
-place, quick enough to use while standing in the kitchen.
+Nobody got the milk.
 
-## Four versions of Home
+Now there's one list on both phones. Add something on one and it's on the other. If he's already at
+the shop, my add button changes to tell me to add it before he pays. It's the best button in the app
+and I will not be taking questions.
 
-![Four versions of the Home screen](case-study/home-versions.jpg)
+## Case 2: opening the fridge to see if there's curd
 
-1. Too much. Small text, two chrome buttons with no labels, and a note I could not read on the tape.
-2. Easier to read. Bigger text, a plain font on the tape, and Write a note at the top because I kept
-   looking for it.
-3. Too loud. I wanted the app to have more character, so the headings got heavy. They fought with
-   everything else, and Money fell off the bottom of the screen.
-4. Now. Lighter type, the same colours, and three groups: last note, shopping, money.
+We now know from the sofa. Tap curd once, it's low. Tap again, it's out. It puts itself on the list.
 
-## What I found by using it
+The first design took fourteen buttons to do this. This one takes one tap. We don't talk about the
+fourteen.
 
-### Adding something did not feel like adding
+## Case 3: who owes who
 
-I added an item from Home and nothing seemed to move. The suggestions also opened under the field,
-behind the keyboard.
+Other apps split bills. Other apps do not have a payphone.
 
-Now the field opens its own page with the keyboard up. You can add several things in a row, each
-with Undo. Back on Home, the list shows the newest two.
+You dial the amount, it splits in half, and either of us can say it's time to settle up.
 
-![Adding to the list, before and after](case-study/adding.jpg)
+We also caught a bug that would have wiped every unpaid bill at midnight on 1 January. We found it on
+24 December. One of us was eight days away from getting very lucky.
 
-### The kitchen had fourteen buttons for seven things
+## Case 4: nobody types in bills
 
-Every row had Low and Out, even when nothing was wrong. The page was also behind a button, so it was
-easy to forget.
+Correct. So don't.
 
-Now it sits next to the list. What is running out comes first, and each row has one label. Tapping
-it goes from Fine to Low to Out. Rows stay where they are while you tap, so the next tap does not
-land on the wrong thing.
+Give it a screenshot of the order. It reads it, fills in the bill, restocks the kitchen and deletes
+the picture. All on the phone, no subscription, no server looking at what we had for dinner.
 
-![The kitchen, before and after](case-study/kitchen.jpg)
+## Case 5: "bin night"
 
-### Most of the app did not react
+It could be a text. It's a cassette. You write the note, it goes on the tape, and the reels turn.
 
-The dial and the cassette felt good to press. Rows, tabs and small buttons did nothing. Now every
-press moves, and most have a buzz or a sound. Both can be turned off.
+Did it need reels? No. Have you seen the reels?
 
-### Unpaid money vanished on the first of the month
+## What we threw out to get here
 
-This one came from reading the code, not from the screen. The balance only counted the current
-month, so anything unpaid would have disappeared when the month changed. It now counts everything
-since the last time we settled, and either person can start settling.
+A whole pink app, with a heart on the fridge and a drawing of us on the login page with pets.
 
-## Bills from a picture
+![The first version's drawings: a couple with their pets, a fridge with a heart, and a shopping list](case-study/round-one.jpg)
 
-Typing every bill is the kind of job people stop doing. So a bill can start from a screenshot of a
-grocery app or a photo of a paper receipt.
+Then three cassette ones.
 
-The text is read on the phone and the picture is deleted straight after. Reading can go wrong, so
-nothing is saved until you have checked it.
+![Three old versions of Home, labelled too tiny, too slanty and too loud](case-study/old-homes.jpg)
 
-![Adding a bill from a picture](case-study/receipt.jpg)
+Then a fourth, which was so crowded I took half of it out. The one we kept has the last note, the
+shopping and the money. Every button moves when you press it, and the big ones clunk like a tape deck.
 
-## Rules I worked from
+## Credits
 
-I used Nielsen Norman Group's heuristics, Apple's Human Interface Guidelines and WCAG. These
-changed the design the most:
+I decided what it does and threw out what wasn't good enough. Claude drew the screens and wrote most
+of the code.
 
-| Rule | What changed |
-| --- | --- |
-| Group related things | Flat lists became titled sections |
-| Keep places visible | Kitchen moved next to the list, and the tabs stay on every main page |
-| Show the state, do not make people remember it | Each kitchen row says Fine, Low or Out |
-| Let people back out | Cancel puts your changes back |
-| Easy to press and read | Buttons are at least 44 by 44, and text contrast is at least 4.5 to 1 |
+## Next
 
-The [full list](../design/system/usability-rules.jpg) has what was broken and what it does now.
-
-## The look
-
-Paper, ink and one dark red. The cassette and the payphone come from Eternal Sunshine of the
-Spotless Mind and from old objects I had saved. When they got in the way of reading, reading won.
-That is why the tape on Home is small now.
-
-The [design system](../design/system) has the type, colours, buttons, motion and sounds.
-
-## How I worked with AI
-
-Claude drew the screens and wrote most of the code. I decided what the app should do, used it, said
-what was wrong and threw versions away. Versions 1 to 3 are here because I rejected them.
-
-## What is left
-
-- Test it properly. So far the problems came from me using it. The next step is five small jobs on
-  the second phone, with no help from me.
-- Regular buys: suggest milk before it runs out.
-- A monthly limit on online orders, so we go out and buy things more often.
+A limit on online orders, so our own app can tell us to go outside.
